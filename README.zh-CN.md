@@ -165,8 +165,8 @@ node bin/idef0.mjs build model.json --out out/ --split   # 兼容：每层一个
 ## 测试
 
 ```bash
-node --test test/
-node test/browser-smoke.mjs            # 需要 Chrome 或 Edge，驱动真实无头浏览器
+npm test                                # 4 个单元测试文件，共 34 个测试
+node test/browser-smoke.mjs             # 需要 Chrome 或 Edge，驱动真实无头浏览器
 ```
 
 34 个 Node 测试覆盖模型归一化、编号、ICOM 方向规则、正交路由（不穿越方框/信息栏）、共享主干与分支、标签摆放与容纳、确定性输出、内嵌层级路由、split 输出和 strict 模式。浏览器 smoke 测试覆盖：点击活动 → 检查器 + 分支动画、点击流标签 → 流高亮、双击/右键 → 页内下钻、Shift+右键菜单、hash 历史、面包屑、层级抽屉、主题切换和缩放。

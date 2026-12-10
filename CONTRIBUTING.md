@@ -27,7 +27,7 @@ Requirements: Node.js 18 or newer. No `npm install` is required for the core CLI
 
 ```bash
 node --version
-node --test test/
+npm test
 node test/browser-smoke.mjs
 ```
 

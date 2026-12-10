@@ -164,8 +164,8 @@ node bin/idef0.mjs build model.json --out out/ --split   # legacy one-file-per-l
 ## Tests
 
 ```bash
-node --test test/
-node test/browser-smoke.mjs            # needs Chrome or Edge; drives a real headless browser
+npm test                                # 4 unit-test files, 34 tests
+node test/browser-smoke.mjs             # needs Chrome or Edge; drives a real headless browser
 ```
 
 The 34-test Node suite covers model normalization, numbering, ICOM direction rules, orthogonal routing (no box/information-strip crossings), shared trunks and branches, label placement and containment, deterministic output, embedded-level routes, split output, and strict mode. The browser smoke test exercises click → inspector + branch animation, click → flow-label highlight, double-click/right-click → in-page drill-down, Shift+right-click menu, hash history, breadcrumb, tree drawer, theme toggle, and zoom.

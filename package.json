@@ -40,7 +40,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/model.test.mjs test/layout.test.mjs test/build.test.mjs test/template.test.mjs",
     "test:browser": "node test/browser-smoke.mjs",
     "validate:examples": "node bin/idef0.mjs validate examples/order-fulfillment.idef0.json && node bin/idef0.mjs validate examples/paper-structure.idef0.json",
     "demo": "node bin/idef0.mjs build examples/order-fulfillment.idef0.json --out demo/order-fulfillment"
