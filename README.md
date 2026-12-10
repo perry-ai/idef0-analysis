@@ -11,7 +11,7 @@ Turn a described system or process into a **multi-level IDEF0 function model**: 
 
 ## Quick start
 
-Node.js 18+ is required. No install, no dependencies, no network.
+Node.js 18+ is required. No install or dependencies.
 
 ```bash
 node bin/idef0.mjs validate examples/order-fulfillment.idef0.json

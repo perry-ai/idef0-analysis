@@ -11,7 +11,7 @@
 
 ## 快速开始
 
-需要 Node.js 18+。无需安装依赖，无需联网。
+需要 Node.js 18+。无需安装依赖。
 
 ```bash
 node bin/idef0.mjs validate examples/order-fulfillment.idef0.json
