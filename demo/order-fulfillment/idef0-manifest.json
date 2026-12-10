@@ -1,0 +1,75 @@
+{
+  "schema": "idef0-build/1",
+  "generator": "idef0-analysis",
+  "mode": "bundle",
+  "title": "订单履约管理",
+  "node": "A-0",
+  "entry": "index.html",
+  "pages": [
+    {
+      "node": "A-0",
+      "title": "订单履约管理",
+      "file": "index.html",
+      "route": "#/A-0",
+      "parent": null,
+      "depth": 0,
+      "activities": 1,
+      "flows": 12
+    },
+    {
+      "node": "A0",
+      "title": "订单履约管理",
+      "file": "index.html",
+      "route": "#/A0",
+      "parent": "#/A-0",
+      "depth": 1,
+      "activities": 6,
+      "flows": 32
+    },
+    {
+      "node": "A2",
+      "title": "库存分配",
+      "file": "index.html",
+      "route": "#/A2",
+      "parent": "#/A0",
+      "depth": 2,
+      "activities": 4,
+      "flows": 17
+    },
+    {
+      "node": "A3",
+      "title": "拣货包装",
+      "file": "index.html",
+      "route": "#/A3",
+      "parent": "#/A0",
+      "depth": 2,
+      "activities": 3,
+      "flows": 11
+    },
+    {
+      "node": "A4",
+      "title": "承运发运",
+      "file": "index.html",
+      "route": "#/A4",
+      "parent": "#/A0",
+      "depth": 2,
+      "activities": 3,
+      "flows": 11
+    }
+  ],
+  "counts": {
+    "pages": 5,
+    "activities": 16,
+    "diagrams": 4,
+    "ports": {
+      "input": 24,
+      "control": 24,
+      "output": 24,
+      "mechanism": 24
+    },
+    "flows": {
+      "boundary": 69,
+      "internal": 14
+    }
+  }
+}

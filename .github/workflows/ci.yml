@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Run unit tests
+        run: node --test test/
+
+      - name: Validate examples
+        run: |
+          node bin/idef0.mjs validate examples/order-fulfillment.idef0.json
+          node bin/idef0.mjs validate examples/paper-structure.idef0.json
+
+      - name: Build examples
+        run: |
+          node bin/idef0.mjs build examples/order-fulfillment.idef0.json --out demo/order-fulfillment
+          node bin/idef0.mjs build examples/paper-structure.idef0.json --out demo/paper-structure
+
+      - name: Check generated output changed nothing
+        run: git diff --exit-code

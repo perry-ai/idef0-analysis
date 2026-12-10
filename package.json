@@ -1,0 +1,48 @@
+{
+  "name": "idef0-analysis",
+  "version": "0.1.0",
+  "description": "IDEF0 function models as one self-contained, explorable HTML file.",
+  "keywords": [
+    "idef0",
+    "function-modeling",
+    "systems-engineering",
+    "diagram",
+    "single-file"
+  ],
+  "license": "MIT",
+  "author": "perry-ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/perry-ai/idef0-analysis.git"
+  },
+  "bugs": {
+    "url": "https://github.com/perry-ai/idef0-analysis/issues"
+  },
+  "homepage": "https://github.com/perry-ai/idef0-analysis#readme",
+  "type": "module",
+  "bin": {
+    "idef0-analysis": "bin/idef0.mjs",
+    "idef0": "bin/idef0.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "schema/",
+    "templates/",
+    "examples/",
+    "references/",
+    "README.md",
+    "README.zh-CN.md",
+    "SKILL.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "test:browser": "node test/browser-smoke.mjs",
+    "validate:examples": "node bin/idef0.mjs validate examples/order-fulfillment.idef0.json && node bin/idef0.mjs validate examples/paper-structure.idef0.json",
+    "demo": "node bin/idef0.mjs build examples/order-fulfillment.idef0.json --out demo/order-fulfillment"
+  }
+}

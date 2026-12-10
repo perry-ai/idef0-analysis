@@ -1,0 +1,315 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "title": "论文结构拆解分析",
+    "subtitle": "从投稿作者视角拆解论文的论证与章节结构",
+    "locale": "zh-CN",
+    "project": "论文结构工作台",
+    "author": "示例作者",
+    "date": "",
+    "status": "DRAFT",
+    "purpose": "检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。",
+    "viewpoint": "论文作者（准备投稿）",
+    "theme": "light"
+  },
+  "context": {
+    "label": "论文结构拆解分析",
+    "note": "以目标期刊规范和结构分析标准为约束，把论文拆成可检查的结构单元。",
+    "inputs": [
+      { "id": "manuscript", "label": "论文全文" },
+      { "id": "reviews", "label": "已有评审意见" }
+    ],
+    "controls": [
+      { "id": "rubric", "label": "结构分析标准" },
+      { "id": "venue", "label": "目标期刊规范" }
+    ],
+    "outputs": [
+      { "id": "structure_report", "label": "结构拆解报告" },
+      { "id": "issues", "label": "问题清单" },
+      { "id": "revision_plan", "label": "修改建议" }
+    ],
+    "mechanisms": [
+      { "id": "analyst", "label": "分析者" },
+      { "id": "template", "label": "拆解模板" }
+    ],
+    "decomposition": {
+      "title": "论文结构拆解",
+      "note": "五个活动：提取主张、拆解问题与贡献、核对方法与证据、拆解章节结构、汇总评估。",
+      "activities": [
+        {
+          "id": "extract",
+          "label": "提取论文主张",
+          "note": "读取题名、摘要、引言和结论，提取研究问题、主张与贡献。",
+          "inputs": [{ "id": "manuscript", "label": "论文全文" }],
+          "controls": [{ "id": "rubric", "label": "结构分析标准" }],
+          "outputs": [
+            { "id": "claims", "label": "主张与贡献" },
+            { "id": "metadata", "label": "论文元信息" }
+          ],
+          "mechanisms": [
+            { "id": "analyst", "label": "分析者" },
+            { "id": "template", "label": "拆解模板" }
+          ]
+        },
+        {
+          "id": "position",
+          "label": "拆解问题与贡献",
+          "note": "核对研究问题、贡献声明与已有工作的定位是否一致。",
+          "inputs": [
+            { "id": "claims", "label": "主张与贡献" },
+            { "id": "reviews", "label": "已有评审意见" }
+          ],
+          "controls": [
+            { "id": "rubric", "label": "结构分析标准" },
+            { "id": "venue", "label": "目标期刊规范" }
+          ],
+          "outputs": [{ "id": "problem_map", "label": "问题-贡献图谱" }],
+          "mechanisms": [{ "id": "analyst", "label": "分析者" }]
+        },
+        {
+          "id": "evidence",
+          "label": "核对方法与证据",
+          "note": "追踪研究设计、数据、评价与结论之间的证据链。",
+          "inputs": [
+            { "id": "manuscript", "label": "论文全文" },
+            { "id": "claims", "label": "主张与贡献" }
+          ],
+          "controls": [{ "id": "rubric", "label": "结构分析标准" }],
+          "outputs": [
+            { "id": "evidence_chain", "label": "方法与证据链" },
+            { "id": "evidence_gaps", "label": "证据缺口" }
+          ],
+          "mechanisms": [{ "id": "analyst", "label": "分析者" }],
+          "decomposition": {
+            "title": "方法与证据拆解",
+            "note": "识别研究设计，追踪数据与样本，核对结果是否支撑主张，并检查可复现性。",
+            "activities": [
+              {
+                "id": "design",
+                "label": "识别研究设计",
+                "note": "明确研究问题、假设、实验设计或论证路线。",
+                "inputs": [
+                  { "id": "manuscript", "label": "论文全文" },
+                  { "id": "claims", "label": "主张与贡献" }
+                ],
+                "controls": [{ "id": "rubric", "label": "结构分析标准" }],
+                "outputs": [{ "id": "design_summary", "label": "研究设计摘要" }],
+                "mechanisms": [{ "id": "analyst", "label": "分析者" }]
+              },
+              {
+                "id": "data",
+                "label": "追踪数据与样本",
+                "note": "核对数据来源、样本范围、预处理与统计口径。",
+                "inputs": [{ "id": "manuscript", "label": "论文全文" }],
+                "controls": [{ "id": "rubric", "label": "结构分析标准" }],
+                "outputs": [{ "id": "data_profile", "label": "数据与样本画像" }],
+                "mechanisms": [{ "id": "analyst", "label": "分析者" }]
+              },
+              {
+                "id": "evaluate",
+                "label": "核对结果与证据",
+                "note": "检查结果、图表和结论是否真正支撑主张，记录缺口。",
+                "inputs": [
+                  { "id": "manuscript", "label": "论文全文" },
+                  { "id": "claims", "label": "主张与贡献" },
+                  { "id": "design_summary", "label": "研究设计摘要" },
+                  { "id": "data_profile", "label": "数据与样本画像" }
+                ],
+                "controls": [{ "id": "rubric", "label": "结构分析标准" }],
+                "outputs": [
+                  { "id": "evidence_chain", "label": "方法与证据链" },
+                  { "id": "evidence_gaps", "label": "证据缺口" }
+                ],
+                "mechanisms": [{ "id": "analyst", "label": "分析者" }]
+              },
+              {
+                "id": "repro",
+                "label": "评估可复现性",
+                "note": "检查代码、数据、超参数与实验设置是否足以复现。",
+                "inputs": [
+                  { "id": "design_summary", "label": "研究设计摘要" },
+                  { "id": "data_profile", "label": "数据与样本画像" }
+                ],
+                "controls": [{ "id": "rubric", "label": "结构分析标准" }],
+                "outputs": [{ "id": "reproducibility_note", "label": "可复现性说明" }],
+                "mechanisms": [{ "id": "analyst", "label": "分析者" }]
+              }
+            ],
+            "flows": [
+              { "from": ".manuscript", "to": "design.manuscript" },
+              { "from": ".manuscript", "to": "data.manuscript" },
+              { "from": ".manuscript", "to": "evaluate.manuscript" },
+              { "from": ".claims", "to": "design.claims" },
+              { "from": ".claims", "to": "evaluate.claims" },
+              { "from": ".rubric", "to": "design.rubric" },
+              { "from": ".rubric", "to": "data.rubric" },
+              { "from": ".rubric", "to": "evaluate.rubric" },
+              { "from": ".rubric", "to": "repro.rubric" },
+              { "from": ".analyst", "to": "design.analyst" },
+              { "from": ".analyst", "to": "data.analyst" },
+              { "from": ".analyst", "to": "evaluate.analyst" },
+              { "from": ".analyst", "to": "repro.analyst" },
+              { "from": "design.design_summary", "to": "evaluate.design_summary" },
+              { "from": "design.design_summary", "to": "repro.design_summary" },
+              { "from": "data.data_profile", "to": "evaluate.data_profile" },
+              { "from": "data.data_profile", "to": "repro.data_profile" },
+              { "from": "evaluate.evidence_chain", "to": ".evidence_chain" },
+              { "from": "evaluate.evidence_gaps", "to": ".evidence_gaps" },
+              { "from": "repro.reproducibility_note", "to": ".evidence_gaps" }
+            ]
+          }
+        },
+        {
+          "id": "structure",
+          "label": "拆解章节结构",
+          "note": "按摘要、引言、相关工作、方法、实验、结论拆解章节功能与衔接。",
+          "inputs": [
+            { "id": "manuscript", "label": "论文全文" },
+            { "id": "metadata", "label": "论文元信息" }
+          ],
+          "controls": [
+            { "id": "rubric", "label": "结构分析标准" },
+            { "id": "venue", "label": "目标期刊规范" }
+          ],
+          "outputs": [
+            { "id": "section_map", "label": "章节功能图" },
+            { "id": "structure_issues", "label": "结构问题" }
+          ],
+          "mechanisms": [
+            { "id": "analyst", "label": "分析者" },
+            { "id": "template", "label": "拆解模板" }
+          ],
+          "decomposition": {
+            "title": "章节结构拆解",
+            "note": "分别拆解摘要/引言、相关工作、主体章节，再检查章节之间的衔接。",
+            "activities": [
+              {
+                "id": "intro",
+                "label": "拆解摘要与引言",
+                "note": "检查问题、缺口、贡献和路线图是否在引言中闭合。",
+                "inputs": [
+                  { "id": "manuscript", "label": "论文全文" },
+                  { "id": "metadata", "label": "论文元信息" }
+                ],
+                "controls": [{ "id": "venue", "label": "目标期刊规范" }],
+                "outputs": [{ "id": "intro_map", "label": "引言功能图" }],
+                "mechanisms": [{ "id": "template", "label": "拆解模板" }]
+              },
+              {
+                "id": "related",
+                "label": "拆解相关工作与定位",
+                "note": "检查相关工作是否覆盖关键文献，并清楚标出本文差异。",
+                "inputs": [{ "id": "manuscript", "label": "论文全文" }],
+                "controls": [{ "id": "venue", "label": "目标期刊规范" }],
+                "outputs": [{ "id": "related_map", "label": "相关工作定位图" }],
+                "mechanisms": [{ "id": "analyst", "label": "分析者" }]
+              },
+              {
+                "id": "body",
+                "label": "拆解主体章节与结论",
+                "note": "检查方法、实验、讨论、结论的章节职责与证据落点。",
+                "inputs": [{ "id": "manuscript", "label": "论文全文" }],
+                "controls": [{ "id": "venue", "label": "目标期刊规范" }],
+                "outputs": [{ "id": "body_map", "label": "主体章节功能图" }],
+                "mechanisms": [{ "id": "template", "label": "拆解模板" }]
+              },
+              {
+                "id": "coherence",
+                "label": "检查章节衔接",
+                "note": "检查章节之间的过渡、回收和论证连贯性。",
+                "inputs": [
+                  { "id": "intro_map", "label": "引言功能图" },
+                  { "id": "related_map", "label": "相关工作定位图" },
+                  { "id": "body_map", "label": "主体章节功能图" }
+                ],
+                "controls": [{ "id": "rubric", "label": "结构分析标准" }],
+                "outputs": [
+                  { "id": "section_map", "label": "章节功能图" },
+                  { "id": "structure_issues", "label": "结构问题" }
+                ],
+                "mechanisms": [{ "id": "analyst", "label": "分析者" }]
+              }
+            ],
+            "flows": [
+              { "from": ".manuscript", "to": "intro.manuscript" },
+              { "from": ".manuscript", "to": "related.manuscript" },
+              { "from": ".manuscript", "to": "body.manuscript" },
+              { "from": ".metadata", "to": "intro.metadata" },
+              { "from": ".venue", "to": "intro.venue" },
+              { "from": ".venue", "to": "related.venue" },
+              { "from": ".venue", "to": "body.venue" },
+              { "from": ".template", "to": "intro.template" },
+              { "from": ".template", "to": "body.template" },
+              { "from": ".analyst", "to": "related.analyst" },
+              { "from": ".analyst", "to": "coherence.analyst" },
+              { "from": ".rubric", "to": "coherence.rubric" },
+              { "from": "intro.intro_map", "to": "coherence.intro_map" },
+              { "from": "related.related_map", "to": "coherence.related_map" },
+              { "from": "body.body_map", "to": "coherence.body_map" },
+              { "from": "coherence.section_map", "to": ".section_map" },
+              { "from": "coherence.structure_issues", "to": ".structure_issues" }
+            ]
+          }
+        },
+        {
+          "id": "assess",
+          "label": "汇总评估与建议",
+          "note": "把问题、证据和章节结构合成报告、问题清单与修改顺序。",
+          "inputs": [
+            { "id": "problem_map", "label": "问题-贡献图谱" },
+            { "id": "evidence_chain", "label": "方法与证据链" },
+            { "id": "evidence_gaps", "label": "证据缺口" },
+            { "id": "section_map", "label": "章节功能图" },
+            { "id": "structure_issues", "label": "结构问题" }
+          ],
+          "controls": [
+            { "id": "rubric", "label": "结构分析标准" },
+            { "id": "venue", "label": "目标期刊规范" }
+          ],
+          "outputs": [
+            { "id": "structure_report", "label": "结构拆解报告" },
+            { "id": "issues", "label": "问题清单" },
+            { "id": "revision_plan", "label": "修改建议" }
+          ],
+          "mechanisms": [
+            { "id": "analyst", "label": "分析者" },
+            { "id": "template", "label": "拆解模板" }
+          ]
+        }
+      ],
+      "flows": [
+        { "from": ".manuscript", "to": "extract.manuscript" },
+        { "from": ".manuscript", "to": "evidence.manuscript" },
+        { "from": ".manuscript", "to": "structure.manuscript" },
+        { "from": ".reviews", "to": "position.reviews" },
+        { "from": ".rubric", "to": "extract.rubric" },
+        { "from": ".rubric", "to": "position.rubric" },
+        { "from": ".rubric", "to": "evidence.rubric" },
+        { "from": ".rubric", "to": "structure.rubric" },
+        { "from": ".rubric", "to": "assess.rubric" },
+        { "from": ".venue", "to": "position.venue" },
+        { "from": ".venue", "to": "structure.venue" },
+        { "from": ".venue", "to": "assess.venue" },
+        { "from": ".analyst", "to": "extract.analyst" },
+        { "from": ".analyst", "to": "position.analyst" },
+        { "from": ".analyst", "to": "evidence.analyst" },
+        { "from": ".analyst", "to": "structure.analyst" },
+        { "from": ".analyst", "to": "assess.analyst" },
+        { "from": ".template", "to": "extract.template" },
+        { "from": ".template", "to": "structure.template" },
+        { "from": ".template", "to": "assess.template" },
+        { "from": "extract.claims", "to": "position.claims" },
+        { "from": "extract.claims", "to": "evidence.claims" },
+        { "from": "extract.metadata", "to": "structure.metadata" },
+        { "from": "position.problem_map", "to": "assess.problem_map" },
+        { "from": "evidence.evidence_chain", "to": "assess.evidence_chain" },
+        { "from": "evidence.evidence_gaps", "to": "assess.evidence_gaps" },
+        { "from": "structure.section_map", "to": "assess.section_map" },
+        { "from": "structure.structure_issues", "to": "assess.structure_issues" },
+        { "from": "assess.structure_report", "to": ".structure_report" },
+        { "from": "assess.issues", "to": ".issues" },
+        { "from": "assess.revision_plan", "to": ".revision_plan" }
+      ]
+    }
+  }
+}

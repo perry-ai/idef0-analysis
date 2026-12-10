@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/perry-ai/idef0-analysis/main/schema/idef0.schema.json",
+  "title": "IDEF0 function model",
+  "description": "One hierarchical IDEF0 model: a context activity (A0) with optional recursive decompositions and ICOM flow arrows. The runtime validator in lib/model.mjs is authoritative; this schema is for editors and tooling.",
+  "type": "object",
+  "required": ["meta", "context"],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "Model schema version."
+    },
+    "meta": { "$ref": "#/$defs/meta" },
+    "context": { "$ref": "#/$defs/activity" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "meta": {
+      "type": "object",
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "subtitle": { "type": "string" },
+        "locale": { "type": "string" },
+        "project": { "type": "string" },
+        "author": { "type": "string" },
+        "date": { "type": "string" },
+        "status": { "type": "string" },
+        "purpose": { "type": "string" },
+        "viewpoint": { "type": "string" },
+        "theme": { "enum": ["auto", "light", "dark"] },
+        "theme_toggle": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "port": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "required": ["label"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "pattern": "^[^.。]+$" },
+            "label": { "type": "string", "minLength": 1 },
+            "note": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ports": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/port" }
+    },
+    "activity": {
+      "type": "object",
+      "required": ["label"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "pattern": "^[^.。]+$" },
+        "label": { "type": "string", "minLength": 1 },
+        "note": { "type": "string" },
+        "inputs": { "$ref": "#/$defs/ports" },
+        "controls": { "$ref": "#/$defs/ports" },
+        "outputs": { "$ref": "#/$defs/ports" },
+        "mechanisms": { "$ref": "#/$defs/ports" },
+        "decomposition": { "$ref": "#/$defs/decomposition" }
+      },
+      "additionalProperties": false
+    },
+    "decomposition": {
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/activity" }
+        },
+        {
+          "type": "object",
+          "required": ["activities"],
+          "properties": {
+            "title": { "type": "string" },
+            "note": { "type": "string" },
+            "activities": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/activity" }
+            },
+            "flows": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/flow" }
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "flow": {
+      "type": "object",
+      "required": ["from", "to"],
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 2,
+          "description": "\"activity.port\" for an internal output, or \".port\" for a parent boundary port."
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1,
+          "description": "\"activity.port\" for an internal input/control/mechanism, or \".port\" for a parent output."
+        },
+        "label": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,2592 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-default-theme="light" data-idef0-bundle="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>论文结构拆解分析 · IDEF0</title>
+<meta name="description" content="论文结构拆解分析。所有 IDEF0 层级内嵌在一个 HTML 中，地址栏 #/A2 可直达任意层级。">
+<meta name="generator" content="idef0-analysis">
+<script>
+(function () {
+  try {
+    var params = new URLSearchParams(location.search);
+    var requested = params.get('theme');
+    var stored = localStorage.getItem('idef0-theme');
+    var root = document.documentElement;
+    if (requested === 'light' || requested === 'dark') root.setAttribute('data-theme', requested);
+    else if (stored === 'light' || stored === 'dark') root.setAttribute('data-theme', stored);
+    else if (root.getAttribute('data-default-theme') === 'auto'
+      && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      root.setAttribute('data-theme', 'light');
+    }
+  } catch (error) {}
+})();
+</script>
+<style>
+
+:root {
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace;
+  --inch: 12px;
+  --radius: 12px;
+  --header-h: 58px;
+  --footer-h: 36px;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0e13;
+  --bg-grid: rgba(120, 152, 184, 0.075);
+  --panel: #111820;
+  --panel-2: #0d141b;
+  --panel-3: #17212c;
+  --box: #0f1721;
+  --text: #dbe4ed;
+  --text-strong: #f3f7fb;
+  --muted: #8493a5;
+  --line: #26313e;
+  --line-strong: #3a4858;
+  --frame: #cbd5e1;
+  --frame-inner: #64748b;
+  --info-bg: #0d141b;
+  --accent: #38d6cf;
+  --accent-2: #7ce7e1;
+  --accent-soft: rgba(56, 214, 207, 0.13);
+  --in: #5fa8ff;
+  --ctrl: #f0b45f;
+  --out: #57d38b;
+  --mech: #b18cff;
+  --shadow: 0 26px 70px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --sheet-shadow: rgba(0, 0, 0, 0.55);
+  --overlay: rgba(5, 9, 13, 0.62);
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e7ecf1;
+  --bg-grid: rgba(30, 60, 90, 0.1);
+  --panel: #ffffff;
+  --panel-2: #f8fafc;
+  --panel-3: #eef2f7;
+  --box: #ffffff;
+  --text: #1f2937;
+  --text-strong: #0b1220;
+  --muted: #5b6b7c;
+  --line: #cfd8e3;
+  --line-strong: #94a3b8;
+  --frame: #1f2937;
+  --frame-inner: #8fa0b3;
+  --info-bg: #f8fafc;
+  --accent: #0f766e;
+  --accent-2: #0d9488;
+  --accent-soft: rgba(15, 118, 110, 0.1);
+  --in: #1d4ed8;
+  --ctrl: #b45309;
+  --out: #15803d;
+  --mech: #7e22ce;
+  --shadow: 0 20px 50px rgba(28, 48, 70, 0.14), 0 1px 3px rgba(28, 48, 70, 0.08);
+  --sheet-shadow: rgba(30, 50, 70, 0.2);
+  --overlay: rgba(24, 40, 58, 0.34);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+.app { display: grid; grid-template-rows: var(--header-h) minmax(0, 1fr) var(--footer-h); height: 100%; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+  backdrop-filter: blur(14px) saturate(1.15);
+  position: relative;
+  z-index: 30;
+}
+.brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.brand-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 26px; padding: 0 8px;
+  border: 1px solid var(--accent); border-radius: 6px;
+  color: var(--accent); background: var(--accent-soft);
+  font: 700 11px/1 var(--font-mono); letter-spacing: 0.12em;
+}
+.brand-title {
+  font-weight: 650; font-size: 14px; color: var(--text-strong);
+  max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.brand-sub { color: var(--muted); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; }
+.crumbs { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.crumbs::-webkit-scrollbar { display: none; }
+.crumb {
+  border: 0; background: transparent; padding: 5px 8px; border-radius: 6px;
+  color: var(--muted); cursor: pointer; white-space: nowrap; font-size: 12.5px;
+}
+.crumb:hover { color: var(--text); background: var(--panel-3); }
+.crumb.is-current { color: var(--text-strong); font-weight: 600; cursor: default; }
+.crumb .crumb-node { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); margin-right: 4px; }
+.crumb-sep { color: var(--line-strong); font-size: 11px; }
+.node-chip {
+  margin-left: auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 10px;
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  font: 600 11.5px/1 var(--font-mono); color: var(--text);
+  background: var(--panel-2);
+}
+.node-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.tools { display: flex; align-items: center; gap: 4px; }
+.tool {
+  height: 30px; padding: 0 9px;
+  border: 1px solid transparent; border-radius: 8px;
+  background: transparent; color: var(--muted);
+  font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+}
+.tool:hover { color: var(--text); background: var(--panel-3); border-color: var(--line); }
+.tool.is-on { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.tool:focus-visible, .btn:focus-visible, .crumb:focus-visible, .zoom button:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+
+/* ---------- stage ---------- */
+.workspace { position: relative; min-height: 0; overflow: hidden; }
+.stage, .stage * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.inspector, .inspector * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.stage {
+  position: absolute; inset: 0;
+  padding: clamp(10px, 2vw, 26px);
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--bg-grid) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  overflow: hidden;
+  touch-action: none;
+}
+.diagram { display: block; width: 100%; height: 100%; cursor: grab; }
+.diagram.is-panning { cursor: grabbing; }
+.zoom {
+  position: absolute; left: 14px; bottom: 14px; z-index: 12;
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+}
+.zoom button {
+  min-width: 30px; height: 28px; padding: 0 8px;
+  border: 0; border-radius: 7px; background: transparent;
+  color: var(--text); cursor: pointer; font-size: 12px;
+}
+.zoom button:hover { background: var(--panel-3); }
+.zoom-level {
+  min-width: 46px; text-align: center;
+  font: 500 10.5px/1 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums;
+}
+html[data-theme="light"] .stage { background-image: none; }
+
+/* ---------- inspector ---------- */
+.inspector {
+  position: absolute; top: 14px; right: 14px; bottom: 14px; z-index: 20;
+  width: min(348px, calc(100vw - 28px));
+  display: flex; flex-direction: column;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: var(--shadow);
+  transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+.inspector[data-open="true"] { transform: translateX(0); opacity: 1; pointer-events: auto; }
+.inspector-head {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 16px 14px 12px; border-bottom: 1px solid var(--line);
+}
+.inspector-node {
+  flex: 0 0 auto; margin-top: 1px; padding: 3px 7px; border-radius: 6px;
+  border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+  font: 700 11.5px/1.2 var(--font-mono);
+}
+.inspector-head h2 { margin: 0; font-size: 16px; line-height: 1.3; color: var(--text-strong); font-weight: 650; }
+.inspector-head .sub { margin: 3px 0 0; color: var(--muted); font-size: 11px; letter-spacing: 0.04em; }
+.inspector-close {
+  margin-left: auto; width: 26px; height: 26px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1;
+}
+.inspector-close:hover { background: var(--panel-3); color: var(--text); }
+.inspector-body { padding: 14px; overflow-y: auto; }
+.inspector-note { margin: 0 0 12px; color: var(--text); font-size: 12.5px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 36px; padding: 8px 12px;
+  border-radius: 9px; border: 1px solid var(--line-strong);
+  background: var(--panel-2); color: var(--text-strong);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); background: var(--panel-3); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #062421; }
+html[data-theme="dark"] .btn.primary { color: #04201e; }
+.btn.primary:hover { background: var(--accent-2); }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.hint { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.icom { display: grid; gap: 10px; margin-top: 16px; }
+.icom section {
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--panel-2); padding: 10px 11px;
+}
+.icom h3 {
+  display: flex; align-items: center; gap: 7px;
+  margin: 0 0 7px; font-size: 11.5px; font-weight: 600; color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.icom h3 .dot { width: 7px; height: 7px; border-radius: 50%; }
+.icom h3 em {
+  margin-left: auto; font: 600 10px/1 var(--font-mono); color: var(--muted);
+  border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; font-style: normal;
+}
+.icom ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.icom li { font-size: 12.5px; color: var(--text); }
+.icom li .links { display: block; margin-top: 1px; color: var(--muted); font-size: 10.5px; }
+.icom li .links span + span::before { content: " · "; color: var(--line-strong); }
+.icom .empty { color: var(--muted); font-size: 11.5px; }
+.muted { color: var(--muted); }
+.dot.in { background: var(--in); } .dot.ctrl { background: var(--ctrl); }
+.dot.out { background: var(--out); } .dot.mech { background: var(--mech); }
+
+/* ---------- footer ---------- */
+.statusbar {
+  display: flex; align-items: center; gap: 18px;
+  padding: 0 16px; border-top: 1px solid var(--line);
+  background: var(--panel); color: var(--muted);
+  font-size: 11px; overflow: hidden;
+}
+.legend-compact { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend-line { width: 16px; height: 2px; border-radius: 2px; position: relative; }
+.legend-line::after {
+  content: ""; position: absolute; right: -1px; top: 50%; translate: 0 -50%;
+  border-left: 5px solid currentColor; border-top: 3px solid transparent; border-bottom: 3px solid transparent;
+}
+.legend-line.in { background: var(--in); color: var(--in); }
+.legend-line.ctrl { background: var(--ctrl); color: var(--ctrl); }
+.legend-line.out { background: var(--out); color: var(--out); }
+.legend-line.mech { background: var(--mech); color: var(--mech); }
+.status-text { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- context menu ---------- */
+.menu {
+  position: fixed; z-index: 60; min-width: 208px; padding: 6px;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.menu[hidden] { display: none; }
+.menu-title {
+  padding: 6px 9px 7px; color: var(--muted); font-size: 10.5px;
+  font-family: var(--font-mono); border-bottom: 1px solid var(--line); margin-bottom: 4px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.menu button {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 7px 9px; border: 0; border-radius: 7px; background: transparent;
+  color: var(--text); font-size: 12.5px; text-align: left; cursor: pointer;
+}
+.menu button:hover, .menu button:focus-visible { background: var(--panel-3); outline: none; }
+.menu button[disabled] { color: var(--muted); opacity: 0.5; cursor: not-allowed; }
+.menu kbd { margin-left: auto; }
+kbd {
+  font: 500 10px/1 var(--font-mono); color: var(--muted);
+  border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 2px 4px;
+}
+
+/* ---------- drawer / modal ---------- */
+.drawer {
+  position: fixed; z-index: 50; top: var(--header-h); bottom: var(--footer-h); left: 0;
+  width: min(336px, 86vw); padding: 14px;
+  background: var(--panel); border-right: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  transform: translateX(-102%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+}
+.drawer[data-open="true"] { transform: translateX(0); }
+.drawer h2 { margin: 2px 4px 10px; font-size: 13px; color: var(--text-strong); }
+.tree-list { list-style: none; margin: 0; padding: 0; }
+.tree-link {
+  display: flex; align-items: baseline; gap: 7px;
+  padding: 6px 8px; border-radius: 7px; text-decoration: none;
+  border: 1px solid transparent; color: var(--text);
+  font-size: 12.5px;
+}
+.tree-link:hover { background: var(--panel-3); border-color: var(--line); }
+.tree-link.is-current { background: var(--accent-soft); border-color: var(--accent); }
+.tree-node { font: 600 11px/1 var(--font-mono); color: var(--accent); flex: 0 0 auto; }
+.tree-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-count { margin-left: auto; color: var(--muted); font: 500 10px/1 var(--font-mono); }
+.tree-indent { display: inline-block; flex: 0 0 auto; }
+
+.modal { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 20px; }
+.modal[hidden] { display: none; }
+.modal-backdrop { position: absolute; inset: 0; background: var(--overlay); backdrop-filter: blur(2px); }
+.dialog {
+  position: relative; width: min(620px, 100%); max-height: 84vh; overflow-y: auto;
+  padding: 20px 22px 18px;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.dialog h2 { margin: 0 0 4px; font-size: 16px; color: var(--text-strong); }
+.dialog .lead { margin: 0 0 14px; color: var(--muted); font-size: 12.5px; }
+.dialog h3 { margin: 16px 0 7px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.dialog p, .dialog li { font-size: 12.5px; }
+.dialog ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.dialog .icom-key { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 0; }
+.dialog .icom-key div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--panel-2); font-size: 12px; }
+.dialog .icom-key b { color: var(--accent); font-family: var(--font-mono); }
+.dialog .dialog-close {
+  position: absolute; top: 12px; right: 12px; width: 28px; height: 28px;
+  border: 0; border-radius: 7px; background: transparent; color: var(--muted);
+  font-size: 18px; cursor: pointer;
+}
+.dialog .dialog-close:hover { background: var(--panel-3); color: var(--text); }
+.shortcut-grid { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; margin: 8px 0 0; font-size: 12px; }
+.shortcut-grid kbd { justify-self: start; }
+
+/* ---------- svg: classic light IDEF0 sheet ---------- */
+.diagram text { paint-order: stroke; }
+.sheet-bg { fill: var(--panel); filter: drop-shadow(0 14px 24px var(--sheet-shadow)); }
+.frame-outer { fill: none; stroke: var(--frame); stroke-width: 1.8; }
+.frame-inner { fill: none; stroke: var(--frame-inner); stroke-width: 0.8; }
+
+.info-bg { fill: var(--info-bg); }
+.info-line { stroke: var(--line-strong); stroke-width: 0.8; opacity: 0.72; }
+.info-key { font: 600 8px var(--font-mono); fill: var(--muted); letter-spacing: 0.09em; }
+.info-value { font: 400 11px var(--font-sans); fill: var(--text); }
+.info-value-strong { font-weight: 600; fill: var(--text-strong); }
+.status-chip-box { fill: transparent; stroke: var(--line); stroke-width: 0.8; }
+.status-chip-text { font: 600 7.5px var(--font-mono); fill: var(--muted); letter-spacing: 0.05em; }
+.status-chip.is-active .status-chip-box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.status-chip.is-active .status-chip-text { fill: var(--accent); font-weight: 700; }
+.bottom-node { font: 700 14px var(--font-mono); fill: var(--text-strong); letter-spacing: 0.03em; }
+.bottom-title { font: 600 16px var(--font-sans); fill: var(--text-strong); }
+.bottom-number { font: 600 11px var(--font-mono); fill: var(--text); letter-spacing: 0.04em; }
+
+.activity { outline: none; }
+.activity[data-tone="0"] { --tone: #0e7490; }
+.activity[data-tone="1"] { --tone: #1d4ed8; }
+.activity[data-tone="2"] { --tone: #6d28d9; }
+.activity[data-tone="3"] { --tone: #b45309; }
+.activity[data-tone="4"] { --tone: #15803d; }
+.activity[data-tone="5"] { --tone: #be123c; }
+.activity.is-decomposed { cursor: pointer; }
+.activity-box {
+  fill: var(--box);
+  fill: color-mix(in srgb, var(--tone) 14%, var(--box));
+  stroke: var(--line-strong);
+  stroke: color-mix(in srgb, var(--tone) 58%, var(--line-strong));
+  stroke-width: 1.4;
+  transition: stroke 0.14s ease, fill 0.14s ease;
+}
+.activity.is-decomposed:hover .activity-box {
+  fill: color-mix(in srgb, var(--tone) 22%, var(--box));
+  stroke: var(--tone);
+}
+.activity:focus-visible .activity-box { stroke: var(--tone); stroke-width: 2.2; }
+.activity.is-selected .activity-box { stroke: var(--tone); stroke-width: 2.4; }
+.activity-edge { fill: var(--tone); opacity: 0.72; }
+.activity-label { font: 650 14.5px var(--font-sans); fill: var(--text-strong); }
+.activity-note { font: 400 10.5px var(--font-sans); fill: var(--muted); }
+.activity-number { font: 700 10.5px var(--font-mono); fill: var(--tone); letter-spacing: 0.05em; }
+.badge-disc { fill: var(--panel); stroke: var(--tone); stroke-width: 1.1; }
+.badge-plus { fill: none; stroke: var(--tone); stroke-width: 1.6; stroke-linecap: round; }
+.flow-path {
+  fill: none; stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round;
+  opacity: 0.95;
+}
+.flow-in .flow-path { stroke: var(--in); }
+.flow-ctrl .flow-path { stroke: var(--ctrl); }
+.flow-out .flow-path { stroke: var(--out); }
+.flow-mech .flow-path { stroke: var(--mech); }
+.marker-in { fill: var(--in); }
+.marker-ctrl { fill: var(--ctrl); }
+.marker-out { fill: var(--out); }
+.marker-mech { fill: var(--mech); }
+.flow-label {
+  font: 600 11.5px var(--font-sans);
+  paint-order: stroke; stroke: var(--panel); stroke-width: 3.6px; stroke-linejoin: round;
+}
+.flow-label-in { fill: var(--in); }
+.flow-label-ctrl { fill: var(--ctrl); }
+.flow-label-out { fill: var(--out); }
+.flow-label-mech { fill: var(--mech); }
+.flow-label-group { cursor: pointer; outline: none; }
+.flow-label-hit { fill: transparent; }
+.flow-label-group:hover .flow-label-hit { fill: var(--panel); opacity: 0.72; }
+.flow-label-group:hover .flow-label,
+.flow-label-group.is-flow-selected .flow-label {
+  stroke-width: 5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.flow-label-group.is-flow-selected .flow-label {
+  text-decoration-thickness: 2px;
+}
+.flow-label-group:focus-visible .flow-label {
+  stroke: var(--accent);
+  stroke-width: 5px;
+}
+.flow { transition: opacity 0.14s ease; }
+.flow:hover .flow-path { stroke-width: 2.2; }
+.flow-in { color: var(--in); }
+.flow-ctrl { color: var(--ctrl); }
+.flow-out { color: var(--out); }
+.flow-mech { color: var(--mech); }
+.flow-motion {
+  fill: none;
+  stroke: currentColor;
+  stroke: color-mix(in srgb, currentColor 50%, white);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-dasharray: 4 11;
+  opacity: 0;
+  pointer-events: none;
+}
+.flow-segment.is-active .flow-path {
+  stroke-width: 2.8;
+}
+.flow-segment.is-active .flow-motion {
+  opacity: 1;
+  animation: idef0-flow 1s linear infinite;
+}
+.diagram.has-flow-focus .flow:not(.is-active) { opacity: 0.26; }
+.diagram.has-flow-focus .flow-label-group:not(.is-flow-selected) { opacity: 0.42; }
+@keyframes idef0-flow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -30; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-segment.is-active .flow-motion { animation: none; opacity: 0.8; stroke-dasharray: none; }
+}
+
+@media (max-width: 1080px) {
+  .brand-title { max-width: 170px; }
+  .status-text { display: none; }
+}
+@media (max-width: 860px) {
+  .brand-sub, .crumbs { display: none; }
+  .node-chip { margin-left: 0; }
+  .tools { margin-left: auto; }
+  .inspector {
+    top: auto; left: 10px; right: 10px; bottom: 10px; width: auto; max-height: 52vh;
+    transform: translateY(calc(100% + 24px));
+  }
+  .inspector[data-open="true"] { transform: translateY(0); }
+  .zoom { bottom: 10px; }
+}
+@media (max-width: 640px) {
+  .brand-title { display: none; }
+  .node-chip { display: none; }
+  .tool {
+    width: 30px; height: 30px; padding: 0; font-size: 0 !important;
+    justify-content: center;
+  }
+  .tool::before { font-size: 15px; line-height: 1; }
+  .tool[data-action="tree"]::before { content: "☰"; }
+  .tool[data-action="motion"]::before { content: "≋"; }
+  .tool[data-action="theme"]::before { content: "◐"; }
+  .tool[data-action="print"]::before { content: "⎙"; }
+  .tool[data-action="help"]::before { content: "?"; }
+  .topbar { gap: 8px; padding: 0 10px; }
+  .legend-compact { gap: 9px; }
+  .legend-item { font-size: 10px; }
+  .stage { padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+@media print {
+  html[data-theme] {
+    --bg: #ffffff;
+    --bg-grid: transparent;
+    --panel: #ffffff;
+    --panel-2: #ffffff;
+    --panel-3: #f4f4f4;
+    --box: #ffffff;
+    --text: #1b2430;
+    --text-strong: #000000;
+    --muted: #555e68;
+    --line: #b8c2cc;
+    --line-strong: #6b7785;
+    --frame: #111827;
+    --frame-inner: #9aa7b5;
+    --info-bg: #ffffff;
+    --sheet-shadow: transparent;
+    --accent: #0d766e;
+    --accent-2: #0d766e;
+    --accent-soft: rgba(13, 118, 110, 0.08);
+    --in: #1d63bf;
+    --ctrl: #9a5a08;
+    --out: #1c7c46;
+    --mech: #5b32b0;
+    --shadow: none;
+  }
+  html, body { overflow: visible; background: #fff; }
+  .app { display: block; height: auto; }
+  .topbar, .statusbar, .zoom, .inspector, .drawer, .menu, .modal { display: none !important; }
+  .workspace, .stage { position: static; overflow: visible; height: auto; background: #fff; }
+  .stage {
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 180mm;
+  }
+  .diagram { width: 100%; height: auto; max-height: 180mm; }
+  .flow-motion { display: none !important; }
+  .diagram.has-flow-focus .flow,
+  .diagram.has-flow-focus .flow-label-group { opacity: 1 !important; }
+  .flow-segment.is-active .flow-path { filter: none; stroke-width: 1.6; }
+  #viewport { transform: none !important; }
+  .sheet-bg { filter: none; }
+}
+
+.sheet-host { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">IDEF0</span>
+      <span class="brand-sub">功能模型</span>
+      <span class="brand-title" title="论文结构拆解分析">论文结构拆解分析</span>
+    </div>
+    <nav class="crumbs" id="crumbs" aria-label="层级导航"></nav>
+    <span class="node-chip" id="node-chip" title="当前图节点">A-0</span>
+    <div class="tools">
+      <button type="button" class="tool" data-action="tree" title="层级树 (G)">层级</button>
+      <button type="button" class="tool" data-action="motion" title="箭头流动效果 (M)" aria-pressed="false">流动</button>
+      <button type="button" class="tool" data-action="theme" title="切换主题 (T)">主题</button>
+      <button type="button" class="tool" data-action="print" title="打印当前层级">打印</button>
+      <button type="button" class="tool" data-action="help" title="读图说明 (?)">说明</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage" id="stage" aria-label="IDEF0 图">
+      <div class="sheet-host" id="sheet-host"></div>
+      <div class="zoom" role="group" aria-label="缩放">
+        <button type="button" data-action="zoom-out" title="缩小">−</button>
+        <button type="button" data-action="zoom-fit" title="适应窗口 (F)">适应</button>
+        <button type="button" data-action="zoom-in" title="放大">+</button>
+        <span class="zoom-level" aria-live="polite">100%</span>
+      </div>
+    </section>
+
+    <aside class="inspector" aria-hidden="true" aria-label="活动详情"></aside>
+  </main>
+
+  <footer class="statusbar">
+    <div class="legend-compact" aria-label="ICOM 图例">
+      <span class="legend-item"><span class="legend-line in"></span>输入 I</span>
+      <span class="legend-item"><span class="legend-line ctrl"></span>控制 C</span>
+      <span class="legend-item"><span class="legend-line out"></span>输出 O</span>
+      <span class="legend-item"><span class="legend-line mech"></span>机制 M</span>
+    </div>
+    <span class="status-text" id="status-text"></span>
+  </footer>
+</div>
+
+<noscript><div style="padding:24px;font-family:sans-serif">这个单文件 IDEF0 阅读器需要 JavaScript 才能切换层级。</div></noscript>
+
+<div class="menu" id="context-menu" role="menu" hidden>
+  <div class="menu-title">活动</div>
+  <button type="button" data-menu="open" role="menuitem">打开拆解图</button>
+  <button type="button" data-menu="details" role="menuitem">查看详情</button>
+  <button type="button" data-menu="copy" role="menuitem">复制活动编号</button>
+  <button type="button" data-menu="parent" role="menuitem">返回上层图</button>
+</div>
+
+<aside class="drawer" id="tree-drawer" aria-hidden="true" aria-label="层级树">
+  <h2>层级树 · 4 张图</h2>
+  <ul class="tree-list"></ul>
+  <button type="button" class="btn" data-close-drawer style="margin-top:12px">关闭</button>
+</aside>
+
+<div class="modal" id="help-modal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <button type="button" class="dialog-close" data-close-modal aria-label="关闭">×</button>
+    <h2 id="help-title">IDEF0 读图与操作</h2>
+    <p class="lead">论文结构拆解分析 · 所有层级已内嵌在这一个 HTML 中。地址栏的 <code>#/A2</code> 可直接分享某一层，浏览器前进/后退可切换层级。</p>
+    <p class="hint"><b>快速操作：</b>单击活动看详情与流动；双击 / Enter / 右键打开拆解；Shift + 右键打开菜单。</p>
+    <div class="icom-key">
+      <div><b>I</b> 输入 · 左：被活动转换的事物</div>
+      <div><b>C</b> 控制 · 上：约束活动如何做的规则</div>
+      <div><b>O</b> 输出 · 右：活动产生的结果</div>
+      <div><b>M</b> 机制 · 下：执行活动的资源</div>
+    </div>
+    <h3>读图</h3>
+    <ul>
+      <li>方框右下角的编号是活动节点号：上下文图为 A-0，其唯一活动为 A0，下一层为 A1、A2…，再下一层为 A11、A12…</li>
+      <li>右上角带 <b>＋</b> 的方框有下一层拆解图；双击、右键或选中后按 Enter 打开，页面不会离开当前文件。</li>
+      <li>单击活动会展示它的 ICOM，并只让实际进入或离开该活动的那条分支产生流动；共享主干以及到该分支为止的母线保持高亮，越过该分叉点的母线和其他分支不会联动。按 <b>M</b> 或“流动”按钮可让全图持续流动。</li>
+      <li>上层边界的箭头在子图中延续；同一输出可以分支，多个输出也可以汇合。</li>
+      <li>顶部信息栏给出 used at、作者、项目、日期、版本、状态与上下文；底部信息栏给出节点号、标题与页码。</li>
+    </ul>
+    <h3>操作</h3>
+    <div class="shortcut-grid">
+      <kbd>单击</kbd><span>查看活动详情，只让实际进出该活动的分支流动</span>
+      <kbd>流标签</kbd><span>高亮这条流；再次点击或点空白处取消</span>
+      <kbd>双击 / Enter</kbd><span>在当前 HTML 内打开下一层</span>
+      <kbd>右键</kbd><span>直接打开下一层；叶子活动打开菜单</span>
+      <kbd>Shift + 右键</kbd><span>操作菜单：拆解图、详情、复制编号、返回上层</span>
+      <kbd>M</kbd><span>全图流动效果</span>
+      <kbd>G</kbd><span>层级树</span>
+      <kbd>F / 0</kbd><span>适应窗口</span>
+      <kbd>T</kbd><span>切换明暗主题</span>
+      <kbd>?</kbd><span>打开本说明</span>
+    </div>
+    <h3>模型</h3>
+    <ul>
+      <li>项目：论文结构工作台 · 作者：示例作者 · 状态：DRAFT · 日期：—</li>
+      <li>目的：检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。</li>
+      <li>观点：论文作者（准备投稿）</li>
+      <li>共 4 张图 · 13 个活动 · 3 层 · 单个 HTML</li>
+    </ul>
+  </div>
+</div>
+
+<template data-node="A-0"><svg class="diagram" viewBox="0 0 1060 534" data-sheet-width="1060" data-sheet-height="534" data-idef0-node="A-0" role="img" aria-labelledby="idef0-title idef0-desc">
+      <title id="idef0-title">A-0 论文结构拆解分析</title>
+      <desc id="idef0-desc">IDEF0 功能分解图：论文结构拆解分析。1 个活动。双击可拆解的活动打开下一层。</desc>
+      <defs>
+        <marker id="arrow-in" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-in" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-ctrl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-ctrl" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-out" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-out" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-mech" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-mech" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+      </defs>
+      <g class="viewport" id="viewport">
+        <g class="sheet">
+          <rect class="sheet-bg" x="12" y="12" width="1036" height="510" rx="8"/>
+          <g class="info-block top-info">
+        <rect class="info-bg" x="24" y="24" width="1012" height="94"/>
+        <line class="info-line" x1="24" y1="24" x2="24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="32" y="35" text-anchor="start">USED AT · IDEF0</text>
+<text class="info-value" x="32" y="48" font-size="10.5" text-anchor="start">论文结构工作台</text>
+        </g>
+<line class="info-line" x1="297.24" y1="24" x2="297.24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="305.24" y="35" text-anchor="start">AUTHOR</text>
+<text class="info-value" x="305.24" y="48" font-size="10.5" text-anchor="start">示例作者</text>
+        </g>
+<line class="info-line" x1="449.04" y1="24" x2="449.04" y2="54"/><g class="info-cell">
+          <text class="info-key" x="457.04" y="35" text-anchor="start">PROJECT</text>
+<text class="info-value" x="457.04" y="48" font-size="10.5" text-anchor="start">论文结构工作台</text>
+        </g>
+<line class="info-line" x1="681.8" y1="24" x2="681.8" y2="54"/><g class="info-cell">
+          <text class="info-key" x="689.8" y="35" text-anchor="start">DATE</text>
+<text class="info-value" x="689.8" y="48" font-size="10.5" text-anchor="start">—</text>
+        </g>
+<line class="info-line" x1="803.24" y1="24" x2="803.24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="811.24" y="35" text-anchor="start">REV</text>
+<text class="info-value" x="811.24" y="48" font-size="10.5" text-anchor="start">1</text>
+        </g>
+<line class="info-line" x1="884.2" y1="24" x2="884.2" y2="54"/><g class="info-cell">
+          <text class="info-key" x="892.2" y="35" text-anchor="start">CONTEXT</text>
+<text class="info-value" x="892.2" y="48" font-size="10.5" text-anchor="start">A-0</text>
+        </g>
+        <line class="info-line" x1="24" y1="54" x2="1036" y2="54"/>
+        <line class="info-line" x1="24" y1="54" x2="24" y2="84"/><g class="info-cell">
+          <text class="info-key" x="32" y="65" text-anchor="start">NOTES</text>
+<text class="info-value" x="32" y="78" font-size="10.5" text-anchor="start">检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。</text>
+        </g>
+<line class="info-line" x1="610.96" y1="54" x2="610.96" y2="84"/><g class="info-cell">
+          <text class="info-key" x="618.96" y="65" text-anchor="start">READER</text>
+<text class="info-value" x="618.96" y="78" font-size="10.5" text-anchor="start">论文作者（准备投稿）</text>
+        </g>
+<line class="info-line" x1="874.08" y1="54" x2="874.08" y2="84"/><g class="info-cell">
+          <text class="info-key" x="882.08" y="65" text-anchor="start">STATUS</text>
+<text class="info-value" x="882.08" y="78" font-size="10.5" text-anchor="start">DRAFT</text>
+        </g>
+        <line class="info-line" x1="24" y1="84" x2="1036" y2="84"/>
+        <text class="info-key" x="34" y="97">STATUS</text>
+        <g class="status-chip" transform="translate(86 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">WORKING</text>
+          </g><g class="status-chip is-active" transform="translate(194 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">DRAFT</text>
+          </g><g class="status-chip" transform="translate(302 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">RECOMMENDED</text>
+          </g><g class="status-chip" transform="translate(410 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">PUBLICATION</text>
+          </g>
+        <text class="info-key" x="1026" y="97" text-anchor="end">SHEET 1 / 4</text>
+      </g>
+          <g class="info-block bottom-info">
+        <rect class="info-bg" x="24" y="454" width="1012" height="56"/>
+        <line class="info-line" x1="24" y1="454" x2="1036" y2="454"/>
+        <line class="info-line" x1="174" y1="454" x2="174" y2="510"/>
+        <line class="info-line" x1="896" y1="454" x2="896" y2="510"/>
+        <text class="info-key" x="34" y="470">NODE</text>
+        <text class="bottom-node" x="34" y="496">A-0</text>
+        <text class="info-key" x="186" y="470">TITLE</text>
+        <text class="bottom-title" x="535" y="493" text-anchor="middle">论文结构拆解分析</text>
+        <text class="info-key" x="908" y="470">NUMBER</text>
+        <text class="bottom-number" x="908" y="494">1 / 4</text>
+      </g>
+          <rect class="frame-outer" x="18" y="18" width="1024" height="498"/>
+          <rect class="frame-inner" x="24" y="24" width="1012" height="486"/>
+
+          <g class="activities">
+      <g class="activity" data-tone="0" data-activity-id="a0" data-number="A0" data-label="论文结构拆解分析" data-page="#/A0" tabindex="0" role="button" aria-label="A0 论文结构拆解分析，可拆解，双击或右键打开 A0 拆解图">
+        <rect class="activity-box" x="320" y="208" width="420" height="160" rx="3"/>
+        <rect class="activity-edge" x="320" y="208" width="3.5" height="160" rx="1.5"/>
+<text class="activity-label" x="530" y="283.5" text-anchor="middle">论文结构拆解分析</text>
+<text class="activity-note" x="530" y="306.5" text-anchor="middle">以目标期刊规范和结构分析标准为约束，把论文拆成可检查的结构单元。</text>
+        <text class="activity-number" x="731" y="361" text-anchor="end">A0</text>
+<g class="decomp-badge" aria-hidden="true" transform="translate(722 215)">
+          <rect class="badge-disc" width="11" height="11" rx="2.5"/>
+          <path class="badge-plus" d="M5.5 2.4v6.2M2.4 5.5h6.2"/>
+        </g>
+        <title>A0 论文结构拆解分析 — 以目标期刊规范和结构分析标准为约束，把论文拆成可检查的结构单元。（双击打开拆解图）</title>
+      </g>
+          </g>
+
+          <g class="flows">
+      <g class="flow flow-in" data-flow-id="boundary-input-manuscript" data-flow-mode="single" data-flow-to="a0">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 261.33 L320 261.33" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M24 261.33 L320 261.33"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-input-manuscript" data-flow-label="论文全文" role="button" tabindex="0" aria-label="高亮流：论文全文" aria-pressed="false">
+        <rect class="flow-label-hit" x="146.08" y="241.33" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="172" y="252.33" text-anchor="middle">论文全文</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="boundary-input-reviews" data-flow-mode="single" data-flow-to="a0">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 314.67 L320 314.67" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M24 314.67 L320 314.67"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-input-reviews" data-flow-label="已有评审意见" role="button" tabindex="0" aria-label="高亮流：已有评审意见" aria-pressed="false">
+        <rect class="flow-label-hit" x="134.12" y="294.67" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="172" y="305.67" text-anchor="middle">已有评审意见</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="boundary-control-rubric" data-flow-mode="single" data-flow-to="a0">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M460 128 L460 208" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M460 128 L460 208"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-control-rubric" data-flow-label="结构分析标准" role="button" tabindex="0" aria-label="高亮流：结构分析标准" aria-pressed="false">
+        <rect class="flow-label-hit" x="465" y="157" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="467" y="168" text-anchor="start">结构分析标准</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="boundary-control-venue" data-flow-mode="single" data-flow-to="a0">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M600 128 L600 208" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M600 128 L600 208"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-control-venue" data-flow-label="目标期刊规范" role="button" tabindex="0" aria-label="高亮流：目标期刊规范" aria-pressed="false">
+        <rect class="flow-label-hit" x="605" y="157" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="607" y="168" text-anchor="start">目标期刊规范</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="boundary-output-structure_report" data-flow-mode="single" data-flow-from="a0">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M740 248 L1036 248" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M740 248 L1036 248"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-output-structure_report" data-flow-label="结构拆解报告" role="button" tabindex="0" aria-label="高亮流：结构拆解报告" aria-pressed="false">
+        <rect class="flow-label-hit" x="850.12" y="228" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="888" y="239" text-anchor="middle">结构拆解报告</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="boundary-output-issues" data-flow-mode="single" data-flow-from="a0">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M740 288 L1036 288" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M740 288 L1036 288"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-output-issues" data-flow-label="问题清单" role="button" tabindex="0" aria-label="高亮流：问题清单" aria-pressed="false">
+        <rect class="flow-label-hit" x="862.08" y="268" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="888" y="279" text-anchor="middle">问题清单</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="boundary-output-revision_plan" data-flow-mode="single" data-flow-from="a0">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M740 328 L1036 328" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M740 328 L1036 328"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-output-revision_plan" data-flow-label="修改建议" role="button" tabindex="0" aria-label="高亮流：修改建议" aria-pressed="false">
+        <rect class="flow-label-hit" x="862.08" y="308" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="888" y="319" text-anchor="middle">修改建议</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="boundary-mechanism-analyst" data-flow-mode="single" data-flow-to="a0">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M460 444 L460 368" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M460 444 L460 368"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-mechanism-analyst" data-flow-label="分析者" role="button" tabindex="0" aria-label="高亮流：分析者" aria-pressed="false">
+        <rect class="flow-label-hit" x="465" y="395" width="39.88" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="467" y="406" text-anchor="start">分析者</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="boundary-mechanism-template" data-flow-mode="single" data-flow-to="a0">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M600 444 L600 368" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M600 444 L600 368"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-mechanism-template" data-flow-label="拆解模板" role="button" tabindex="0" aria-label="高亮流：拆解模板" aria-pressed="false">
+        <rect class="flow-label-hit" x="605" y="395" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="607" y="406" text-anchor="start">拆解模板</text>
+      </g>
+          </g>
+        </g>
+      </g>
+    </svg></template>
+<template data-node="A0"><svg class="diagram" viewBox="0 0 1430 896" data-sheet-width="1430" data-sheet-height="896" data-idef0-node="A0" role="img" aria-labelledby="idef0-title idef0-desc">
+      <title id="idef0-title">A0 论文结构拆解</title>
+      <desc id="idef0-desc">IDEF0 功能分解图：论文结构拆解。5 个活动。双击可拆解的活动打开下一层。</desc>
+      <defs>
+        <marker id="arrow-in" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-in" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-ctrl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-ctrl" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-out" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-out" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-mech" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-mech" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+      </defs>
+      <g class="viewport" id="viewport">
+        <g class="sheet">
+          <rect class="sheet-bg" x="12" y="12" width="1406" height="872" rx="8"/>
+          <g class="info-block top-info">
+        <rect class="info-bg" x="24" y="24" width="1382" height="94"/>
+        <line class="info-line" x1="24" y1="24" x2="24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="32" y="35" text-anchor="start">USED AT · IDEF0</text>
+<text class="info-value" x="32" y="48" font-size="10.5" text-anchor="start">论文结构工作台</text>
+        </g>
+<line class="info-line" x1="397.14" y1="24" x2="397.14" y2="54"/><g class="info-cell">
+          <text class="info-key" x="405.14" y="35" text-anchor="start">AUTHOR</text>
+<text class="info-value" x="405.14" y="48" font-size="10.5" text-anchor="start">示例作者</text>
+        </g>
+<line class="info-line" x1="604.44" y1="24" x2="604.44" y2="54"/><g class="info-cell">
+          <text class="info-key" x="612.44" y="35" text-anchor="start">PROJECT</text>
+<text class="info-value" x="612.44" y="48" font-size="10.5" text-anchor="start">论文结构工作台</text>
+        </g>
+<line class="info-line" x1="922.3" y1="24" x2="922.3" y2="54"/><g class="info-cell">
+          <text class="info-key" x="930.3" y="35" text-anchor="start">DATE</text>
+<text class="info-value" x="930.3" y="48" font-size="10.5" text-anchor="start">—</text>
+        </g>
+<line class="info-line" x1="1088.14" y1="24" x2="1088.14" y2="54"/><g class="info-cell">
+          <text class="info-key" x="1096.14" y="35" text-anchor="start">REV</text>
+<text class="info-value" x="1096.14" y="48" font-size="10.5" text-anchor="start">1</text>
+        </g>
+<line class="info-line" x1="1198.7" y1="24" x2="1198.7" y2="54"/><g class="info-cell">
+          <text class="info-key" x="1206.7" y="35" text-anchor="start">CONTEXT</text>
+<text class="info-value" x="1206.7" y="48" font-size="10.5" text-anchor="start">A-0</text>
+        </g>
+        <line class="info-line" x1="24" y1="54" x2="1406" y2="54"/>
+        <line class="info-line" x1="24" y1="54" x2="24" y2="84"/><g class="info-cell">
+          <text class="info-key" x="32" y="65" text-anchor="start">NOTES</text>
+<text class="info-value" x="32" y="78" font-size="10.5" text-anchor="start">检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。</text>
+        </g>
+<line class="info-line" x1="825.56" y1="54" x2="825.56" y2="84"/><g class="info-cell">
+          <text class="info-key" x="833.56" y="65" text-anchor="start">READER</text>
+<text class="info-value" x="833.56" y="78" font-size="10.5" text-anchor="start">论文作者（准备投稿）</text>
+        </g>
+<line class="info-line" x1="1184.88" y1="54" x2="1184.88" y2="84"/><g class="info-cell">
+          <text class="info-key" x="1192.88" y="65" text-anchor="start">STATUS</text>
+<text class="info-value" x="1192.88" y="78" font-size="10.5" text-anchor="start">DRAFT</text>
+        </g>
+        <line class="info-line" x1="24" y1="84" x2="1406" y2="84"/>
+        <text class="info-key" x="34" y="97">STATUS</text>
+        <g class="status-chip" transform="translate(86 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">WORKING</text>
+          </g><g class="status-chip is-active" transform="translate(194 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">DRAFT</text>
+          </g><g class="status-chip" transform="translate(302 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">RECOMMENDED</text>
+          </g><g class="status-chip" transform="translate(410 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">PUBLICATION</text>
+          </g>
+        <text class="info-key" x="1396" y="97" text-anchor="end">SHEET 2 / 4</text>
+      </g>
+          <g class="info-block bottom-info">
+        <rect class="info-bg" x="24" y="816" width="1382" height="56"/>
+        <line class="info-line" x1="24" y1="816" x2="1406" y2="816"/>
+        <line class="info-line" x1="174" y1="816" x2="174" y2="872"/>
+        <line class="info-line" x1="1266" y1="816" x2="1266" y2="872"/>
+        <text class="info-key" x="34" y="832">NODE</text>
+        <text class="bottom-node" x="34" y="858">A0</text>
+        <text class="info-key" x="186" y="832">TITLE</text>
+        <text class="bottom-title" x="720" y="855" text-anchor="middle">论文结构拆解</text>
+        <text class="info-key" x="1278" y="832">NUMBER</text>
+        <text class="bottom-number" x="1278" y="856">2 / 4</text>
+      </g>
+          <rect class="frame-outer" x="18" y="18" width="1394" height="860"/>
+          <rect class="frame-inner" x="24" y="24" width="1382" height="848"/>
+
+          <g class="activities">
+      <g class="activity" data-tone="0" data-activity-id="extract" data-number="A1" data-label="提取论文主张" tabindex="0" role="button" aria-label="A1 提取论文主张，查看详情">
+        <rect class="activity-box" x="172" y="240" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="172" y="240" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="254" y="271.5" text-anchor="middle">提取论文主张</text>
+<text class="activity-note" x="254" y="294.5" text-anchor="middle">读取题名、摘要、引言</text><text class="activity-note" x="254" y="306.5" text-anchor="middle">和结论，提取研究问</text>
+        <text class="activity-number" x="327" y="317" text-anchor="end">A1</text>
+
+        <title>A1 提取论文主张 — 读取题名、摘要、引言和结论，提取研究问题、主张与贡献。</title>
+      </g>
+      <g class="activity" data-tone="1" data-activity-id="position" data-number="A2" data-label="拆解问题与贡献" tabindex="0" role="button" aria-label="A2 拆解问题与贡献，查看详情">
+        <rect class="activity-box" x="400" y="332" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="400" y="332" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="482" y="363.5" text-anchor="middle">拆解问题与贡献</text>
+<text class="activity-note" x="482" y="386.5" text-anchor="middle">核对研究问题、贡献声</text><text class="activity-note" x="482" y="398.5" text-anchor="middle">明与已有工作的定位是</text>
+        <text class="activity-number" x="555" y="409" text-anchor="end">A2</text>
+
+        <title>A2 拆解问题与贡献 — 核对研究问题、贡献声明与已有工作的定位是否一致。</title>
+      </g>
+      <g class="activity" data-tone="2" data-activity-id="evidence" data-number="A3" data-label="核对方法与证据" data-page="#/A3" tabindex="0" role="button" aria-label="A3 核对方法与证据，可拆解，双击或右键打开 A3 拆解图">
+        <rect class="activity-box" x="628" y="424" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="628" y="424" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="710" y="455.5" text-anchor="middle">核对方法与证据</text>
+<text class="activity-note" x="710" y="478.5" text-anchor="middle">追踪研究设计、数据、</text><text class="activity-note" x="710" y="490.5" text-anchor="middle">评价与结论之间的证据</text>
+        <text class="activity-number" x="783" y="501" text-anchor="end">A3</text>
+<g class="decomp-badge" aria-hidden="true" transform="translate(774 431)">
+          <rect class="badge-disc" width="11" height="11" rx="2.5"/>
+          <path class="badge-plus" d="M5.5 2.4v6.2M2.4 5.5h6.2"/>
+        </g>
+        <title>A3 核对方法与证据 — 追踪研究设计、数据、评价与结论之间的证据链。（双击打开拆解图）</title>
+      </g>
+      <g class="activity" data-tone="3" data-activity-id="structure" data-number="A4" data-label="拆解章节结构" data-page="#/A4" tabindex="0" role="button" aria-label="A4 拆解章节结构，可拆解，双击或右键打开 A4 拆解图">
+        <rect class="activity-box" x="856" y="516" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="856" y="516" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="938" y="547.5" text-anchor="middle">拆解章节结构</text>
+<text class="activity-note" x="938" y="570.5" text-anchor="middle">按摘要、引言、相关工</text><text class="activity-note" x="938" y="582.5" text-anchor="middle">作、方法、实验、结论</text>
+        <text class="activity-number" x="1011" y="593" text-anchor="end">A4</text>
+<g class="decomp-badge" aria-hidden="true" transform="translate(1002 523)">
+          <rect class="badge-disc" width="11" height="11" rx="2.5"/>
+          <path class="badge-plus" d="M5.5 2.4v6.2M2.4 5.5h6.2"/>
+        </g>
+        <title>A4 拆解章节结构 — 按摘要、引言、相关工作、方法、实验、结论拆解章节功能与衔接。（双击打开拆解图）</title>
+      </g>
+      <g class="activity" data-tone="4" data-activity-id="assess" data-number="A5" data-label="汇总评估与建议" tabindex="0" role="button" aria-label="A5 汇总评估与建议，查看详情">
+        <rect class="activity-box" x="1084" y="608" width="164" height="138" rx="3"/>
+        <rect class="activity-edge" x="1084" y="608" width="3.5" height="138" rx="1.5"/>
+<text class="activity-label" x="1166" y="666.5" text-anchor="middle">汇总评估与建议</text>
+<text class="activity-note" x="1166" y="689.5" text-anchor="middle">把问题、证据和章节结</text><text class="activity-note" x="1166" y="701.5" text-anchor="middle">构合成报告、问题清单</text>
+        <text class="activity-number" x="1239" y="739" text-anchor="end">A5</text>
+
+        <title>A5 汇总评估与建议 — 把问题、证据和章节结构合成报告、问题清单与修改顺序。</title>
+      </g>
+          </g>
+
+          <g class="flows">
+      <g class="flow flow-in" data-flow-id="A0-flow-4" data-flow-mode="single" data-flow-to="position">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 388 L400 388" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M24 388 L400 388"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-4" data-flow-label="已有评审意见" role="button" tabindex="0" aria-label="高亮流：已有评审意见" aria-pressed="false">
+        <rect class="flow-label-hit" x="52" y="368" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="54" y="379" text-anchor="start">已有评审意见</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A0-flow-29" data-flow-mode="single" data-flow-from="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1248 642.5 L1406 642.5" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1248 642.5 L1406 642.5"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-29" data-flow-label="结构拆解报告" role="button" tabindex="0" aria-label="高亮流：结构拆解报告" aria-pressed="false">
+        <rect class="flow-label-hit" x="1322.24" y="622.5" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1396" y="633.5" text-anchor="end">结构拆解报告</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A0-flow-30" data-flow-mode="single" data-flow-from="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1248 677 L1406 677" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1248 677 L1406 677"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-30" data-flow-label="问题清单" role="button" tabindex="0" aria-label="高亮流：问题清单" aria-pressed="false">
+        <rect class="flow-label-hit" x="1346.16" y="657" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1396" y="668" text-anchor="end">问题清单</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A0-flow-31" data-flow-mode="single" data-flow-from="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1248 711.5 L1406 711.5" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1248 711.5 L1406 711.5"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-31" data-flow-label="修改建议" role="button" tabindex="0" aria-label="高亮流：修改建议" aria-pressed="false">
+        <rect class="flow-label-hit" x="1346.16" y="691.5" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1396" y="702.5" text-anchor="end">修改建议</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-23" data-flow-mode="single" data-flow-from="extract" data-flow-to="structure">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M336 268 L348 268 L348 194 L844 194 L844 544 L856 544" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M336 268 L348 268 L348 194 L844 194 L844 544 L856 544"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-23" data-flow-label="论文元信息" role="button" tabindex="0" aria-label="高亮流：论文元信息" aria-pressed="false">
+        <rect class="flow-label-hit" x="564.1" y="174" width="63.8" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="596" y="185" text-anchor="middle">论文元信息</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-24" data-flow-mode="single" data-flow-from="position" data-flow-to="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M564 374 L576 374 L576 266 L1072 266 L1072 631 L1084 631" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M564 374 L576 374 L576 266 L1072 266 L1072 631 L1084 631"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-24" data-flow-label="问题-贡献图谱" role="button" tabindex="0" aria-label="高亮流：问题-贡献图谱" aria-pressed="false">
+        <rect class="flow-label-hit" x="763.13" y="246" width="81.74" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="804" y="257" text-anchor="middle">问题-贡献图谱</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-25" data-flow-mode="single" data-flow-from="evidence" data-flow-to="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M792 452 L804 452 L804 378 L1072 378 L1072 654 L1084 654" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M792 452 L804 452 L804 378 L1072 378 L1072 654 L1084 654"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-25" data-flow-label="方法与证据链" role="button" tabindex="0" aria-label="高亮流：方法与证据链" aria-pressed="false">
+        <rect class="flow-label-hit" x="900.12" y="358" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="938" y="369" text-anchor="middle">方法与证据链</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-26" data-flow-mode="single" data-flow-from="evidence" data-flow-to="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M792 480 L810 480 L810 360 L1066 360 L1066 677 L1084 677" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M792 480 L810 480 L810 360 L1066 360 L1066 677 L1084 677"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-26" data-flow-label="证据缺口" role="button" tabindex="0" aria-label="高亮流：证据缺口" aria-pressed="false">
+        <rect class="flow-label-hit" x="912.08" y="340" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="938" y="351" text-anchor="middle">证据缺口</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-27" data-flow-mode="single" data-flow-from="structure" data-flow-to="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1020 544 L1038 544 L1038 700 L1084 700" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M1020 544 L1038 544 L1038 700 L1084 700"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-27" data-flow-label="章节功能图" role="button" tabindex="0" aria-label="高亮流：章节功能图" aria-pressed="false">
+        <rect class="flow-label-hit" x="966.2" y="616" width="63.8" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="1028" y="627" text-anchor="end">章节功能图</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-28" data-flow-mode="single" data-flow-from="structure" data-flow-to="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1020 572 L1038 572 L1038 723 L1084 723" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M1020 572 L1038 572 L1038 723 L1084 723"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-28" data-flow-label="结构问题" role="button" tabindex="0" aria-label="高亮流：结构问题" aria-pressed="false">
+        <rect class="flow-label-hit" x="978.16" y="641.5" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="1028" y="652.5" text-anchor="end">结构问题</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="bundle-input-manuscript" data-flow-mode="fanout" data-flow-targets="extract evidence structure">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 282 L42 282"/>
+          <path class="flow-motion" d="M24 282 L42 282"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evidence structure">
+          <path class="flow-path" d="M42 282 L42 480"/>
+          <path class="flow-motion" d="M42 282 L42 480"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="structure">
+          <path class="flow-path" d="M42 480 L42 572"/>
+          <path class="flow-motion" d="M42 480 L42 572"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="extract">
+          <path class="flow-path" d="M42 282 L172 282" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 282 L172 282"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evidence">
+          <path class="flow-path" d="M42 480 L628 480" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 480 L628 480"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="structure">
+          <path class="flow-path" d="M42 572 L856 572" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 572 L856 572"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-input-manuscript" data-flow-label="论文全文" role="button" tabindex="0" aria-label="高亮流：论文全文" aria-pressed="false">
+        <rect class="flow-label-hit" x="32" y="261" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="34" y="272" text-anchor="start">论文全文</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-rubric" data-flow-mode="fanout" data-flow-targets="extract position evidence structure assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M254 128 L254 142"/>
+          <path class="flow-motion" d="M254 128 L254 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="position evidence structure assess">
+          <path class="flow-path" d="M254 142 L454.67 142"/>
+          <path class="flow-motion" d="M254 142 L454.67 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evidence structure assess">
+          <path class="flow-path" d="M454.67 142 L710 142"/>
+          <path class="flow-motion" d="M454.67 142 L710 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="structure assess">
+          <path class="flow-path" d="M710 142 L910.67 142"/>
+          <path class="flow-motion" d="M710 142 L910.67 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="assess">
+          <path class="flow-path" d="M910.67 142 L1138.67 142"/>
+          <path class="flow-motion" d="M910.67 142 L1138.67 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="extract">
+          <path class="flow-path" d="M254 142 L254 240" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M254 142 L254 240"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="position">
+          <path class="flow-path" d="M454.67 142 L454.67 332" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M454.67 142 L454.67 332"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evidence">
+          <path class="flow-path" d="M710 142 L710 424" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M710 142 L710 424"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="structure">
+          <path class="flow-path" d="M910.67 142 L910.67 516" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M910.67 142 L910.67 516"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="assess">
+          <path class="flow-path" d="M1138.67 142 L1138.67 608" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M1138.67 142 L1138.67 608"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-control-rubric" data-flow-label="结构分析标准" role="button" tabindex="0" aria-label="高亮流：结构分析标准" aria-pressed="false">
+        <rect class="flow-label-hit" x="258" y="147" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="260" y="158" text-anchor="start">结构分析标准</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-venue" data-flow-mode="fanout" data-flow-targets="position structure assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M509.33 128 L509.33 160"/>
+          <path class="flow-motion" d="M509.33 128 L509.33 160"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="structure assess">
+          <path class="flow-path" d="M509.33 160 L965.33 160"/>
+          <path class="flow-motion" d="M509.33 160 L965.33 160"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="assess">
+          <path class="flow-path" d="M965.33 160 L1193.33 160"/>
+          <path class="flow-motion" d="M965.33 160 L1193.33 160"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="position">
+          <path class="flow-path" d="M509.33 160 L509.33 332" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M509.33 160 L509.33 332"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="structure">
+          <path class="flow-path" d="M965.33 160 L965.33 516" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M965.33 160 L965.33 516"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="assess">
+          <path class="flow-path" d="M1193.33 160 L1193.33 608" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M1193.33 160 L1193.33 608"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-control-venue" data-flow-label="目标期刊规范" role="button" tabindex="0" aria-label="高亮流：目标期刊规范" aria-pressed="false">
+        <rect class="flow-label-hit" x="513.33" y="145" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="515.33" y="156" text-anchor="start">目标期刊规范</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-analyst" data-flow-mode="fanout" data-flow-targets="extract position evidence structure assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M226.67 806 L226.67 768"/>
+          <path class="flow-motion" d="M226.67 806 L226.67 768"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="position evidence structure assess">
+          <path class="flow-path" d="M226.67 768 L482 768"/>
+          <path class="flow-motion" d="M226.67 768 L482 768"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evidence structure assess">
+          <path class="flow-path" d="M482 768 L710 768"/>
+          <path class="flow-motion" d="M482 768 L710 768"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="structure assess">
+          <path class="flow-path" d="M710 768 L910.67 768"/>
+          <path class="flow-motion" d="M710 768 L910.67 768"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="assess">
+          <path class="flow-path" d="M910.67 768 L1138.67 768"/>
+          <path class="flow-motion" d="M910.67 768 L1138.67 768"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="extract">
+          <path class="flow-path" d="M226.67 768 L226.67 324" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M226.67 768 L226.67 324"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="position">
+          <path class="flow-path" d="M482 768 L482 416" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M482 768 L482 416"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evidence">
+          <path class="flow-path" d="M710 768 L710 508" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M710 768 L710 508"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="structure">
+          <path class="flow-path" d="M910.67 768 L910.67 600" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M910.67 768 L910.67 600"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="assess">
+          <path class="flow-path" d="M1138.67 768 L1138.67 746" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M1138.67 768 L1138.67 746"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-mechanism-analyst" data-flow-label="分析者" role="button" tabindex="0" aria-label="高亮流：分析者" aria-pressed="false">
+        <rect class="flow-label-hit" x="230.67" y="781" width="39.88" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="232.67" y="792" text-anchor="start">分析者</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-template" data-flow-mode="fanout" data-flow-targets="extract structure assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M281.33 806 L281.33 786"/>
+          <path class="flow-motion" d="M281.33 806 L281.33 786"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="structure assess">
+          <path class="flow-path" d="M281.33 786 L965.33 786"/>
+          <path class="flow-motion" d="M281.33 786 L965.33 786"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="assess">
+          <path class="flow-path" d="M965.33 786 L1193.33 786"/>
+          <path class="flow-motion" d="M965.33 786 L1193.33 786"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="extract">
+          <path class="flow-path" d="M281.33 786 L281.33 324" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M281.33 786 L281.33 324"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="structure">
+          <path class="flow-path" d="M965.33 786 L965.33 600" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M965.33 786 L965.33 600"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="assess">
+          <path class="flow-path" d="M1193.33 786 L1193.33 746" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M1193.33 786 L1193.33 746"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-mechanism-template" data-flow-label="拆解模板" role="button" tabindex="0" aria-label="高亮流：拆解模板" aria-pressed="false">
+        <rect class="flow-label-hit" x="285.33" y="767" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="287.33" y="778" text-anchor="start">拆解模板</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="bundle-internal-extract.claims" data-flow-mode="fanout" data-flow-targets="position evidence" data-flow-sources="extract">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M336 296 L348 296 L348 176"/>
+          <path class="flow-motion" d="M336 296 L348 296 L348 176"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="position evidence">
+          <path class="flow-path" d="M348 176 L388 176"/>
+          <path class="flow-motion" d="M348 176 L388 176"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evidence">
+          <path class="flow-path" d="M388 176 L616 176"/>
+          <path class="flow-motion" d="M388 176 L616 176"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="position" data-segment-sources="extract">
+          <path class="flow-path" d="M388 176 L388 360 L400 360" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M388 176 L388 360 L400 360"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evidence" data-segment-sources="extract">
+          <path class="flow-path" d="M616 176 L616 452 L628 452" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M616 176 L616 452 L628 452"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-internal-extract.claims" data-flow-label="主张与贡献" role="button" tabindex="0" aria-label="高亮流：主张与贡献" aria-pressed="false">
+        <rect class="flow-label-hit" x="352" y="156" width="63.8" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="354" y="167" text-anchor="start">主张与贡献</text>
+      </g>
+          </g>
+        </g>
+      </g>
+    </svg></template>
+<template data-node="A3"><svg class="diagram" viewBox="0 0 1202 726" data-sheet-width="1202" data-sheet-height="726" data-idef0-node="A3" role="img" aria-labelledby="idef0-title idef0-desc">
+      <title id="idef0-title">A3 方法与证据拆解</title>
+      <desc id="idef0-desc">IDEF0 功能分解图：方法与证据拆解。4 个活动。双击可拆解的活动打开下一层。</desc>
+      <defs>
+        <marker id="arrow-in" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-in" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-ctrl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-ctrl" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-out" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-out" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-mech" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-mech" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+      </defs>
+      <g class="viewport" id="viewport">
+        <g class="sheet">
+          <rect class="sheet-bg" x="12" y="12" width="1178" height="702" rx="8"/>
+          <g class="info-block top-info">
+        <rect class="info-bg" x="24" y="24" width="1154" height="94"/>
+        <line class="info-line" x1="24" y1="24" x2="24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="32" y="35" text-anchor="start">USED AT · IDEF0</text>
+<text class="info-value" x="32" y="48" font-size="10.5" text-anchor="start">论文结构工作台</text>
+        </g>
+<line class="info-line" x1="335.58" y1="24" x2="335.58" y2="54"/><g class="info-cell">
+          <text class="info-key" x="343.58" y="35" text-anchor="start">AUTHOR</text>
+<text class="info-value" x="343.58" y="48" font-size="10.5" text-anchor="start">示例作者</text>
+        </g>
+<line class="info-line" x1="508.68" y1="24" x2="508.68" y2="54"/><g class="info-cell">
+          <text class="info-key" x="516.68" y="35" text-anchor="start">PROJECT</text>
+<text class="info-value" x="516.68" y="48" font-size="10.5" text-anchor="start">论文结构工作台</text>
+        </g>
+<line class="info-line" x1="774.1" y1="24" x2="774.1" y2="54"/><g class="info-cell">
+          <text class="info-key" x="782.1" y="35" text-anchor="start">DATE</text>
+<text class="info-value" x="782.1" y="48" font-size="10.5" text-anchor="start">—</text>
+        </g>
+<line class="info-line" x1="912.58" y1="24" x2="912.58" y2="54"/><g class="info-cell">
+          <text class="info-key" x="920.58" y="35" text-anchor="start">REV</text>
+<text class="info-value" x="920.58" y="48" font-size="10.5" text-anchor="start">1</text>
+        </g>
+<line class="info-line" x1="1004.9" y1="24" x2="1004.9" y2="54"/><g class="info-cell">
+          <text class="info-key" x="1012.9" y="35" text-anchor="start">CONTEXT</text>
+<text class="info-value" x="1012.9" y="48" font-size="10.5" text-anchor="start">A-0</text>
+        </g>
+        <line class="info-line" x1="24" y1="54" x2="1178" y2="54"/>
+        <line class="info-line" x1="24" y1="54" x2="24" y2="84"/><g class="info-cell">
+          <text class="info-key" x="32" y="65" text-anchor="start">NOTES</text>
+<text class="info-value" x="32" y="78" font-size="10.5" text-anchor="start">检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。</text>
+        </g>
+<line class="info-line" x1="693.32" y1="54" x2="693.32" y2="84"/><g class="info-cell">
+          <text class="info-key" x="701.32" y="65" text-anchor="start">READER</text>
+<text class="info-value" x="701.32" y="78" font-size="10.5" text-anchor="start">论文作者（准备投稿）</text>
+        </g>
+<line class="info-line" x1="993.36" y1="54" x2="993.36" y2="84"/><g class="info-cell">
+          <text class="info-key" x="1001.36" y="65" text-anchor="start">STATUS</text>
+<text class="info-value" x="1001.36" y="78" font-size="10.5" text-anchor="start">DRAFT</text>
+        </g>
+        <line class="info-line" x1="24" y1="84" x2="1178" y2="84"/>
+        <text class="info-key" x="34" y="97">STATUS</text>
+        <g class="status-chip" transform="translate(86 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">WORKING</text>
+          </g><g class="status-chip is-active" transform="translate(194 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">DRAFT</text>
+          </g><g class="status-chip" transform="translate(302 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">RECOMMENDED</text>
+          </g><g class="status-chip" transform="translate(410 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">PUBLICATION</text>
+          </g>
+        <text class="info-key" x="1168" y="97" text-anchor="end">SHEET 3 / 4</text>
+      </g>
+          <g class="info-block bottom-info">
+        <rect class="info-bg" x="24" y="646" width="1154" height="56"/>
+        <line class="info-line" x1="24" y1="646" x2="1178" y2="646"/>
+        <line class="info-line" x1="174" y1="646" x2="174" y2="702"/>
+        <line class="info-line" x1="1038" y1="646" x2="1038" y2="702"/>
+        <text class="info-key" x="34" y="662">NODE</text>
+        <text class="bottom-node" x="34" y="688">A3</text>
+        <text class="info-key" x="186" y="662">TITLE</text>
+        <text class="bottom-title" x="606" y="685" text-anchor="middle">方法与证据拆解</text>
+        <text class="info-key" x="1050" y="662">NUMBER</text>
+        <text class="bottom-number" x="1050" y="686">3 / 4</text>
+      </g>
+          <rect class="frame-outer" x="18" y="18" width="1166" height="690"/>
+          <rect class="frame-inner" x="24" y="24" width="1154" height="678"/>
+
+          <g class="activities">
+      <g class="activity" data-tone="0" data-activity-id="design" data-number="A31" data-label="识别研究设计" tabindex="0" role="button" aria-label="A31 识别研究设计，查看详情">
+        <rect class="activity-box" x="172" y="204" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="172" y="204" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="254" y="235.5" text-anchor="middle">识别研究设计</text>
+<text class="activity-note" x="254" y="258.5" text-anchor="middle">明确研究问题、假设、</text><text class="activity-note" x="254" y="270.5" text-anchor="middle">实验设计或论证路线。</text>
+        <text class="activity-number" x="327" y="281" text-anchor="end">A31</text>
+
+        <title>A31 识别研究设计 — 明确研究问题、假设、实验设计或论证路线。</title>
+      </g>
+      <g class="activity" data-tone="1" data-activity-id="data" data-number="A32" data-label="追踪数据与样本" tabindex="0" role="button" aria-label="A32 追踪数据与样本，查看详情">
+        <rect class="activity-box" x="400" y="296" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="400" y="296" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="482" y="327.5" text-anchor="middle">追踪数据与样本</text>
+<text class="activity-note" x="482" y="350.5" text-anchor="middle">核对数据来源、样本范</text><text class="activity-note" x="482" y="362.5" text-anchor="middle">围、预处理与统计口</text>
+        <text class="activity-number" x="555" y="373" text-anchor="end">A32</text>
+
+        <title>A32 追踪数据与样本 — 核对数据来源、样本范围、预处理与统计口径。</title>
+      </g>
+      <g class="activity" data-tone="2" data-activity-id="evaluate" data-number="A33" data-label="核对结果与证据" tabindex="0" role="button" aria-label="A33 核对结果与证据，查看详情">
+        <rect class="activity-box" x="628" y="388" width="164" height="114" rx="3"/>
+        <rect class="activity-edge" x="628" y="388" width="3.5" height="114" rx="1.5"/>
+<text class="activity-label" x="710" y="434.5" text-anchor="middle">核对结果与证据</text>
+<text class="activity-note" x="710" y="457.5" text-anchor="middle">检查结果、图表和结论</text><text class="activity-note" x="710" y="469.5" text-anchor="middle">是否真正支撑主张，记</text>
+        <text class="activity-number" x="783" y="495" text-anchor="end">A33</text>
+
+        <title>A33 核对结果与证据 — 检查结果、图表和结论是否真正支撑主张，记录缺口。</title>
+      </g>
+      <g class="activity" data-tone="3" data-activity-id="repro" data-number="A34" data-label="评估可复现性" tabindex="0" role="button" aria-label="A34 评估可复现性，查看详情">
+        <rect class="activity-box" x="856" y="510" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="856" y="510" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="938" y="541.5" text-anchor="middle">评估可复现性</text>
+<text class="activity-note" x="938" y="564.5" text-anchor="middle">检查代码、数据、超参</text><text class="activity-note" x="938" y="576.5" text-anchor="middle">数与实验设置是否足以</text>
+        <text class="activity-number" x="1011" y="587" text-anchor="end">A34</text>
+
+        <title>A34 评估可复现性 — 检查代码、数据、超参数与实验设置是否足以复现。</title>
+      </g>
+          </g>
+
+          <g class="flows">
+      <g class="flow flow-out" data-flow-id="A3-flow-18" data-flow-mode="single" data-flow-from="evaluate">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M792 426 L1178 426" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M792 426 L1178 426"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A3-flow-18" data-flow-label="方法与证据链" role="button" tabindex="0" aria-label="高亮流：方法与证据链" aria-pressed="false">
+        <rect class="flow-label-hit" x="1094.24" y="406" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1168" y="417" text-anchor="end">方法与证据链</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="bundle-input-manuscript" data-flow-mode="fanout" data-flow-targets="design data evaluate">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 232 L42 232"/>
+          <path class="flow-motion" d="M24 232 L42 232"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="data evaluate">
+          <path class="flow-path" d="M42 232 L42 338"/>
+          <path class="flow-motion" d="M42 232 L42 338"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evaluate">
+          <path class="flow-path" d="M42 338 L42 456.4"/>
+          <path class="flow-motion" d="M42 338 L42 456.4"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="design">
+          <path class="flow-path" d="M42 232 L172 232" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 232 L172 232"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="data">
+          <path class="flow-path" d="M42 338 L400 338" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 338 L400 338"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evaluate">
+          <path class="flow-path" d="M42 456.4 L628 456.4" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 456.4 L628 456.4"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-input-manuscript" data-flow-label="论文全文" role="button" tabindex="0" aria-label="高亮流：论文全文" aria-pressed="false">
+        <rect class="flow-label-hit" x="32" y="211" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="34" y="222" text-anchor="start">论文全文</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="bundle-input-claims" data-flow-mode="fanout" data-flow-targets="design evaluate">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 260 L58 260"/>
+          <path class="flow-motion" d="M24 260 L58 260"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evaluate">
+          <path class="flow-path" d="M58 260 L58 479.2"/>
+          <path class="flow-motion" d="M58 260 L58 479.2"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="design">
+          <path class="flow-path" d="M58 260 L172 260" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M58 260 L172 260"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evaluate">
+          <path class="flow-path" d="M58 479.2 L628 479.2" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M58 479.2 L628 479.2"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-input-claims" data-flow-label="主张与贡献" role="button" tabindex="0" aria-label="高亮流：主张与贡献" aria-pressed="false">
+        <rect class="flow-label-hit" x="52" y="239" width="63.8" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="54" y="250" text-anchor="start">主张与贡献</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-rubric" data-flow-mode="fanout" data-flow-targets="design data evaluate repro">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M254 128 L254 142"/>
+          <path class="flow-motion" d="M254 128 L254 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="data evaluate repro">
+          <path class="flow-path" d="M254 142 L482 142"/>
+          <path class="flow-motion" d="M254 142 L482 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evaluate repro">
+          <path class="flow-path" d="M482 142 L710 142"/>
+          <path class="flow-motion" d="M482 142 L710 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="repro">
+          <path class="flow-path" d="M710 142 L938 142"/>
+          <path class="flow-motion" d="M710 142 L938 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="design">
+          <path class="flow-path" d="M254 142 L254 204" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M254 142 L254 204"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="data">
+          <path class="flow-path" d="M482 142 L482 296" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M482 142 L482 296"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evaluate">
+          <path class="flow-path" d="M710 142 L710 388" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M710 142 L710 388"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="repro">
+          <path class="flow-path" d="M938 142 L938 510" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M938 142 L938 510"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-control-rubric" data-flow-label="结构分析标准" role="button" tabindex="0" aria-label="高亮流：结构分析标准" aria-pressed="false">
+        <rect class="flow-label-hit" x="258" y="147" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="260" y="158" text-anchor="start">结构分析标准</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-analyst" data-flow-mode="fanout" data-flow-targets="design data evaluate repro">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M254 636 L254 616"/>
+          <path class="flow-motion" d="M254 636 L254 616"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="data evaluate repro">
+          <path class="flow-path" d="M254 616 L482 616"/>
+          <path class="flow-motion" d="M254 616 L482 616"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evaluate repro">
+          <path class="flow-path" d="M482 616 L710 616"/>
+          <path class="flow-motion" d="M482 616 L710 616"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="repro">
+          <path class="flow-path" d="M710 616 L938 616"/>
+          <path class="flow-motion" d="M710 616 L938 616"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="design">
+          <path class="flow-path" d="M254 616 L254 288" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M254 616 L254 288"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="data">
+          <path class="flow-path" d="M482 616 L482 380" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M482 616 L482 380"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evaluate">
+          <path class="flow-path" d="M710 616 L710 502" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M710 616 L710 502"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="repro">
+          <path class="flow-path" d="M938 616 L938 594" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M938 616 L938 594"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-mechanism-analyst" data-flow-label="分析者" role="button" tabindex="0" aria-label="高亮流：分析者" aria-pressed="false">
+        <rect class="flow-label-hit" x="258" y="595" width="39.88" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="260" y="606" text-anchor="start">分析者</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="bundle-output-evidence_gaps" data-flow-mode="join" data-flow-sources="evaluate repro">
+        <g class="flow-segment" data-segment-role="branch" data-segment-sources="evaluate">
+          <path class="flow-path" d="M792 464 L1160 464"/>
+          <path class="flow-motion" d="M792 464 L1160 464"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-sources="repro">
+          <path class="flow-path" d="M1020 552 L1160 552"/>
+          <path class="flow-motion" d="M1020 552 L1160 552"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-sources="repro">
+          <path class="flow-path" d="M1160 464 L1160 552"/>
+          <path class="flow-motion" d="M1160 464 L1160 552"/>
+        </g>
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1160 464 L1178 464" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1160 464 L1178 464"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-output-evidence_gaps" data-flow-label="证据缺口" role="button" tabindex="0" aria-label="高亮流：证据缺口" aria-pressed="false">
+        <rect class="flow-label-hit" x="1118.16" y="444" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1168" y="455" text-anchor="end">证据缺口</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="bundle-internal-design.design_summary" data-flow-mode="fanout" data-flow-targets="evaluate repro" data-flow-sources="design">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M336 246 L348 246 L348 158"/>
+          <path class="flow-motion" d="M336 246 L348 246 L348 158"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evaluate repro">
+          <path class="flow-path" d="M348 158 L616 158"/>
+          <path class="flow-motion" d="M348 158 L616 158"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="repro">
+          <path class="flow-path" d="M616 158 L844 158"/>
+          <path class="flow-motion" d="M616 158 L844 158"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evaluate" data-segment-sources="design">
+          <path class="flow-path" d="M616 158 L616 410.8 L628 410.8" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M616 158 L616 410.8 L628 410.8"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="repro" data-segment-sources="design">
+          <path class="flow-path" d="M844 158 L844 538 L856 538" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M844 158 L844 538 L856 538"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-internal-design.design_summary" data-flow-label="研究设计摘要" role="button" tabindex="0" aria-label="高亮流：研究设计摘要" aria-pressed="false">
+        <rect class="flow-label-hit" x="558.12" y="138" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="596" y="149" text-anchor="middle">研究设计摘要</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="bundle-internal-data.data_profile" data-flow-mode="fanout" data-flow-targets="evaluate repro" data-flow-sources="data">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M564 338 L576 338 L576 250"/>
+          <path class="flow-motion" d="M564 338 L576 338 L576 250"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evaluate repro">
+          <path class="flow-path" d="M576 250 L616 250"/>
+          <path class="flow-motion" d="M576 250 L616 250"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="repro">
+          <path class="flow-path" d="M616 250 L844 250"/>
+          <path class="flow-motion" d="M616 250 L844 250"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evaluate" data-segment-sources="data">
+          <path class="flow-path" d="M616 250 L616 433.6 L628 433.6" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M616 250 L616 433.6 L628 433.6"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="repro" data-segment-sources="data">
+          <path class="flow-path" d="M844 250 L844 566 L856 566" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M844 250 L844 566 L856 566"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-internal-data.data_profile" data-flow-label="数据与样本画像" role="button" tabindex="0" aria-label="高亮流：数据与样本画像" aria-pressed="false">
+        <rect class="flow-label-hit" x="666.14" y="230" width="87.72" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="710" y="241" text-anchor="middle">数据与样本画像</text>
+      </g>
+          </g>
+        </g>
+      </g>
+    </svg></template>
+<template data-node="A4"><svg class="diagram" viewBox="0 0 1202 720" data-sheet-width="1202" data-sheet-height="720" data-idef0-node="A4" role="img" aria-labelledby="idef0-title idef0-desc">
+      <title id="idef0-title">A4 章节结构拆解</title>
+      <desc id="idef0-desc">IDEF0 功能分解图：章节结构拆解。4 个活动。双击可拆解的活动打开下一层。</desc>
+      <defs>
+        <marker id="arrow-in" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-in" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-ctrl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-ctrl" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-out" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-out" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-mech" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-mech" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+      </defs>
+      <g class="viewport" id="viewport">
+        <g class="sheet">
+          <rect class="sheet-bg" x="12" y="12" width="1178" height="696" rx="8"/>
+          <g class="info-block top-info">
+        <rect class="info-bg" x="24" y="24" width="1154" height="94"/>
+        <line class="info-line" x1="24" y1="24" x2="24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="32" y="35" text-anchor="start">USED AT · IDEF0</text>
+<text class="info-value" x="32" y="48" font-size="10.5" text-anchor="start">论文结构工作台</text>
+        </g>
+<line class="info-line" x1="335.58" y1="24" x2="335.58" y2="54"/><g class="info-cell">
+          <text class="info-key" x="343.58" y="35" text-anchor="start">AUTHOR</text>
+<text class="info-value" x="343.58" y="48" font-size="10.5" text-anchor="start">示例作者</text>
+        </g>
+<line class="info-line" x1="508.68" y1="24" x2="508.68" y2="54"/><g class="info-cell">
+          <text class="info-key" x="516.68" y="35" text-anchor="start">PROJECT</text>
+<text class="info-value" x="516.68" y="48" font-size="10.5" text-anchor="start">论文结构工作台</text>
+        </g>
+<line class="info-line" x1="774.1" y1="24" x2="774.1" y2="54"/><g class="info-cell">
+          <text class="info-key" x="782.1" y="35" text-anchor="start">DATE</text>
+<text class="info-value" x="782.1" y="48" font-size="10.5" text-anchor="start">—</text>
+        </g>
+<line class="info-line" x1="912.58" y1="24" x2="912.58" y2="54"/><g class="info-cell">
+          <text class="info-key" x="920.58" y="35" text-anchor="start">REV</text>
+<text class="info-value" x="920.58" y="48" font-size="10.5" text-anchor="start">1</text>
+        </g>
+<line class="info-line" x1="1004.9" y1="24" x2="1004.9" y2="54"/><g class="info-cell">
+          <text class="info-key" x="1012.9" y="35" text-anchor="start">CONTEXT</text>
+<text class="info-value" x="1012.9" y="48" font-size="10.5" text-anchor="start">A-0</text>
+        </g>
+        <line class="info-line" x1="24" y1="54" x2="1178" y2="54"/>
+        <line class="info-line" x1="24" y1="54" x2="24" y2="84"/><g class="info-cell">
+          <text class="info-key" x="32" y="65" text-anchor="start">NOTES</text>
+<text class="info-value" x="32" y="78" font-size="10.5" text-anchor="start">检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。</text>
+        </g>
+<line class="info-line" x1="693.32" y1="54" x2="693.32" y2="84"/><g class="info-cell">
+          <text class="info-key" x="701.32" y="65" text-anchor="start">READER</text>
+<text class="info-value" x="701.32" y="78" font-size="10.5" text-anchor="start">论文作者（准备投稿）</text>
+        </g>
+<line class="info-line" x1="993.36" y1="54" x2="993.36" y2="84"/><g class="info-cell">
+          <text class="info-key" x="1001.36" y="65" text-anchor="start">STATUS</text>
+<text class="info-value" x="1001.36" y="78" font-size="10.5" text-anchor="start">DRAFT</text>
+        </g>
+        <line class="info-line" x1="24" y1="84" x2="1178" y2="84"/>
+        <text class="info-key" x="34" y="97">STATUS</text>
+        <g class="status-chip" transform="translate(86 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">WORKING</text>
+          </g><g class="status-chip is-active" transform="translate(194 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">DRAFT</text>
+          </g><g class="status-chip" transform="translate(302 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">RECOMMENDED</text>
+          </g><g class="status-chip" transform="translate(410 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">PUBLICATION</text>
+          </g>
+        <text class="info-key" x="1168" y="97" text-anchor="end">SHEET 4 / 4</text>
+      </g>
+          <g class="info-block bottom-info">
+        <rect class="info-bg" x="24" y="640" width="1154" height="56"/>
+        <line class="info-line" x1="24" y1="640" x2="1178" y2="640"/>
+        <line class="info-line" x1="174" y1="640" x2="174" y2="696"/>
+        <line class="info-line" x1="1038" y1="640" x2="1038" y2="696"/>
+        <text class="info-key" x="34" y="656">NODE</text>
+        <text class="bottom-node" x="34" y="682">A4</text>
+        <text class="info-key" x="186" y="656">TITLE</text>
+        <text class="bottom-title" x="606" y="679" text-anchor="middle">章节结构拆解</text>
+        <text class="info-key" x="1050" y="656">NUMBER</text>
+        <text class="bottom-number" x="1050" y="680">4 / 4</text>
+      </g>
+          <rect class="frame-outer" x="18" y="18" width="1166" height="684"/>
+          <rect class="frame-inner" x="24" y="24" width="1154" height="672"/>
+
+          <g class="activities">
+      <g class="activity" data-tone="0" data-activity-id="intro" data-number="A41" data-label="拆解摘要与引言" tabindex="0" role="button" aria-label="A41 拆解摘要与引言，查看详情">
+        <rect class="activity-box" x="172" y="204" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="172" y="204" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="254" y="235.5" text-anchor="middle">拆解摘要与引言</text>
+<text class="activity-note" x="254" y="258.5" text-anchor="middle">检查问题、缺口、贡献</text><text class="activity-note" x="254" y="270.5" text-anchor="middle">和路线图是否在引言中</text>
+        <text class="activity-number" x="327" y="281" text-anchor="end">A41</text>
+
+        <title>A41 拆解摘要与引言 — 检查问题、缺口、贡献和路线图是否在引言中闭合。</title>
+      </g>
+      <g class="activity" data-tone="1" data-activity-id="related" data-number="A42" data-label="拆解相关工作与定位" tabindex="0" role="button" aria-label="A42 拆解相关工作与定位，查看详情">
+        <rect class="activity-box" x="400" y="296" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="400" y="296" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="482" y="327.5" text-anchor="middle">拆解相关工作与定位</text>
+<text class="activity-note" x="482" y="350.5" text-anchor="middle">检查相关工作是否覆盖</text><text class="activity-note" x="482" y="362.5" text-anchor="middle">关键文献，并清楚标出</text>
+        <text class="activity-number" x="555" y="373" text-anchor="end">A42</text>
+
+        <title>A42 拆解相关工作与定位 — 检查相关工作是否覆盖关键文献，并清楚标出本文差异。</title>
+      </g>
+      <g class="activity" data-tone="2" data-activity-id="body" data-number="A43" data-label="拆解主体章节与结论" tabindex="0" role="button" aria-label="A43 拆解主体章节与结论，查看详情">
+        <rect class="activity-box" x="628" y="388" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="628" y="388" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="710" y="419.5" text-anchor="middle">拆解主体章节与结论</text>
+<text class="activity-note" x="710" y="442.5" text-anchor="middle">检查方法、实验、讨</text><text class="activity-note" x="710" y="454.5" text-anchor="middle">论、结论的章节职责与</text>
+        <text class="activity-number" x="783" y="465" text-anchor="end">A43</text>
+
+        <title>A43 拆解主体章节与结论 — 检查方法、实验、讨论、结论的章节职责与证据落点。</title>
+      </g>
+      <g class="activity" data-tone="3" data-activity-id="coherence" data-number="A44" data-label="检查章节衔接" tabindex="0" role="button" aria-label="A44 检查章节衔接，查看详情">
+        <rect class="activity-box" x="856" y="480" width="164" height="90" rx="3"/>
+        <rect class="activity-edge" x="856" y="480" width="3.5" height="90" rx="1.5"/>
+<text class="activity-label" x="938" y="514.5" text-anchor="middle">检查章节衔接</text>
+<text class="activity-note" x="938" y="537.5" text-anchor="middle">检查章节之间的过渡、</text><text class="activity-note" x="938" y="549.5" text-anchor="middle">回收和论证连贯性。</text>
+        <text class="activity-number" x="1011" y="563" text-anchor="end">A44</text>
+
+        <title>A44 检查章节衔接 — 检查章节之间的过渡、回收和论证连贯性。</title>
+      </g>
+          </g>
+
+          <g class="flows">
+      <g class="flow flow-in" data-flow-id="A4-flow-4" data-flow-mode="single" data-flow-to="intro">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 260 L172 260" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M24 260 L172 260"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-4" data-flow-label="论文元信息" role="button" tabindex="0" aria-label="高亮流：论文元信息" aria-pressed="false">
+        <rect class="flow-label-hit" x="52" y="240" width="63.8" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="54" y="251" text-anchor="start">论文元信息</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="A4-flow-12" data-flow-mode="single" data-flow-to="coherence">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M938 128 L938 480" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M938 128 L938 480"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-12" data-flow-label="结构分析标准" role="button" tabindex="0" aria-label="高亮流：结构分析标准" aria-pressed="false">
+        <rect class="flow-label-hit" x="943" y="131" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="945" y="142" text-anchor="start">结构分析标准</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A4-flow-16" data-flow-mode="single" data-flow-from="coherence">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1020 510 L1178 510" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1020 510 L1178 510"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-16" data-flow-label="章节功能图" role="button" tabindex="0" aria-label="高亮流：章节功能图" aria-pressed="false">
+        <rect class="flow-label-hit" x="1106.2" y="490" width="63.8" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1168" y="501" text-anchor="end">章节功能图</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A4-flow-17" data-flow-mode="single" data-flow-from="coherence">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1020 540 L1178 540" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1020 540 L1178 540"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-17" data-flow-label="结构问题" role="button" tabindex="0" aria-label="高亮流：结构问题" aria-pressed="false">
+        <rect class="flow-label-hit" x="1118.16" y="520" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1168" y="531" text-anchor="end">结构问题</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A4-flow-13" data-flow-mode="single" data-flow-from="intro" data-flow-to="coherence">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M336 246 L348 246 L348 158 L844 158 L844 502.5 L856 502.5" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M336 246 L348 246 L348 158 L844 158 L844 502.5 L856 502.5"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-13" data-flow-label="引言功能图" role="button" tabindex="0" aria-label="高亮流：引言功能图" aria-pressed="false">
+        <rect class="flow-label-hit" x="564.1" y="170" width="63.8" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="596" y="181" text-anchor="middle">引言功能图</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A4-flow-14" data-flow-mode="single" data-flow-from="related" data-flow-to="coherence">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M564 338 L576 338 L576 250 L844 250 L844 525 L856 525" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M564 338 L576 338 L576 250 L844 250 L844 525 L856 525"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-14" data-flow-label="相关工作定位图" role="button" tabindex="0" aria-label="高亮流：相关工作定位图" aria-pressed="false">
+        <rect class="flow-label-hit" x="580" y="318" width="87.72" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="582" y="329" text-anchor="start">相关工作定位图</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A4-flow-15" data-flow-mode="single" data-flow-from="body" data-flow-to="coherence">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M792 430 L810 430 L810 547.5 L856 547.5" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M792 430 L810 430 L810 547.5 L856 547.5"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-15" data-flow-label="主体章节功能图" role="button" tabindex="0" aria-label="高亮流：主体章节功能图" aria-pressed="false">
+        <rect class="flow-label-hit" x="714.28" y="482.75" width="87.72" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="800" y="493.75" text-anchor="end">主体章节功能图</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="bundle-input-manuscript" data-flow-mode="fanout" data-flow-targets="intro related body">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 232 L42 232"/>
+          <path class="flow-motion" d="M24 232 L42 232"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="related body">
+          <path class="flow-path" d="M42 232 L42 338"/>
+          <path class="flow-motion" d="M42 232 L42 338"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="body">
+          <path class="flow-path" d="M42 338 L42 430"/>
+          <path class="flow-motion" d="M42 338 L42 430"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="intro">
+          <path class="flow-path" d="M42 232 L172 232" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 232 L172 232"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="related">
+          <path class="flow-path" d="M42 338 L400 338" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 338 L400 338"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="body">
+          <path class="flow-path" d="M42 430 L628 430" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 430 L628 430"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-input-manuscript" data-flow-label="论文全文" role="button" tabindex="0" aria-label="高亮流：论文全文" aria-pressed="false">
+        <rect class="flow-label-hit" x="32" y="211" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="34" y="222" text-anchor="start">论文全文</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-venue" data-flow-mode="fanout" data-flow-targets="intro related body">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M254 128 L254 142"/>
+          <path class="flow-motion" d="M254 128 L254 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="related body">
+          <path class="flow-path" d="M254 142 L482 142"/>
+          <path class="flow-motion" d="M254 142 L482 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="body">
+          <path class="flow-path" d="M482 142 L710 142"/>
+          <path class="flow-motion" d="M482 142 L710 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="intro">
+          <path class="flow-path" d="M254 142 L254 204" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M254 142 L254 204"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="related">
+          <path class="flow-path" d="M482 142 L482 296" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M482 142 L482 296"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="body">
+          <path class="flow-path" d="M710 142 L710 388" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M710 142 L710 388"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-control-venue" data-flow-label="目标期刊规范" role="button" tabindex="0" aria-label="高亮流：目标期刊规范" aria-pressed="false">
+        <rect class="flow-label-hit" x="258" y="147" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="260" y="158" text-anchor="start">目标期刊规范</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-template" data-flow-mode="fanout" data-flow-targets="intro body">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M254 630 L254 592"/>
+          <path class="flow-motion" d="M254 630 L254 592"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="body">
+          <path class="flow-path" d="M254 592 L710 592"/>
+          <path class="flow-motion" d="M254 592 L710 592"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="intro">
+          <path class="flow-path" d="M254 592 L254 288" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M254 592 L254 288"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="body">
+          <path class="flow-path" d="M710 592 L710 472" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M710 592 L710 472"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-mechanism-template" data-flow-label="拆解模板" role="button" tabindex="0" aria-label="高亮流：拆解模板" aria-pressed="false">
+        <rect class="flow-label-hit" x="258" y="605" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="260" y="616" text-anchor="start">拆解模板</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-analyst" data-flow-mode="fanout" data-flow-targets="related coherence">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M482 630 L482 610"/>
+          <path class="flow-motion" d="M482 630 L482 610"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="coherence">
+          <path class="flow-path" d="M482 610 L938 610"/>
+          <path class="flow-motion" d="M482 610 L938 610"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="related">
+          <path class="flow-path" d="M482 610 L482 380" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M482 610 L482 380"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="coherence">
+          <path class="flow-path" d="M938 610 L938 570" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M938 610 L938 570"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-mechanism-analyst" data-flow-label="分析者" role="button" tabindex="0" aria-label="高亮流：分析者" aria-pressed="false">
+        <rect class="flow-label-hit" x="486" y="591" width="39.88" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="488" y="602" text-anchor="start">分析者</text>
+      </g>
+          </g>
+        </g>
+      </g>
+    </svg></template>
+
+<script type="application/json" id="idef0-bundle-data">{"modelTitle":"论文结构拆解分析","meta":{"title":"论文结构拆解分析","subtitle":"从投稿作者视角拆解论文的论证与章节结构","locale":"zh-CN","project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true,"node":"A-0","pageCount":4,"activityCount":13,"depth":3},"stats":{"pages":4,"activities":13,"diagrams":3},"initial":"A-0","tree":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","depth":0,"activities":1,"decomposed":1},{"node":"A0","title":"论文结构拆解","file":"#/A0","depth":1,"activities":5,"decomposed":2},{"node":"A3","title":"方法与证据拆解","file":"#/A3","depth":2,"activities":4,"decomposed":0},{"node":"A4","title":"章节结构拆解","file":"#/A4","depth":2,"activities":4,"decomposed":0}],"pages":{"A-0":{"schema":"idef0-page/1","file":"#/A-0","node":"A-0","title":"论文结构拆解分析","note":"从投稿作者视角拆解论文的论证与章节结构","modelTitle":"论文结构拆解分析","meta":{"project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","href":"#/A-0","current":true}],"parent":null,"tree":[],"stats":{"pages":4,"activities":13,"diagrams":3},"layout":{"width":1060,"height":534,"activities":1,"flows":9},"activities":[{"id":"a0","number":"A0","label":"论文结构拆解分析","note":"以目标期刊规范和结构分析标准为约束，把论文拆成可检查的结构单元。","page":"#/A0","pageNode":"A0","ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"reviews","label":"已有评审意见","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]},{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"structure_report","label":"结构拆解报告","note":"","links":["输出到上层边界"]},{"id":"issues","label":"问题清单","note":"","links":["输出到上层边界"]},{"id":"revision_plan","label":"修改建议","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]},{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}}]},"A0":{"schema":"idef0-page/1","file":"#/A0","node":"A0","title":"论文结构拆解","note":"五个活动：提取主张、拆解问题与贡献、核对方法与证据、拆解章节结构、汇总评估。","modelTitle":"论文结构拆解分析","meta":{"project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","href":"#/A-0","current":false},{"node":"A0","title":"论文结构拆解","file":"#/A0","href":"#/A0","current":true}],"parent":{"file":"#/A-0","href":"#/A-0","node":"A-0","title":"论文结构拆解分析"},"tree":[],"stats":{"pages":4,"activities":13,"diagrams":3},"layout":{"width":1430,"height":896,"activities":5,"flows":31},"activities":[{"id":"extract","number":"A1","label":"提取论文主张","note":"读取题名、摘要、引言和结论，提取研究问题、主张与贡献。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"claims","label":"主张与贡献","note":"","links":["去往 A2 · 主张与贡献","去往 A3 · 主张与贡献"]},{"id":"metadata","label":"论文元信息","note":"","links":["去往 A4 · 论文元信息"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]},{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"position","number":"A2","label":"拆解问题与贡献","note":"核对研究问题、贡献声明与已有工作的定位是否一致。","page":null,"pageNode":null,"ports":{"input":[{"id":"claims","label":"主张与贡献","note":"","links":["来自 A1 · 主张与贡献"]},{"id":"reviews","label":"已有评审意见","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]},{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"problem_map","label":"问题-贡献图谱","note":"","links":["去往 A5 · 问题-贡献图谱"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"evidence","number":"A3","label":"核对方法与证据","note":"追踪研究设计、数据、评价与结论之间的证据链。","page":"#/A3","pageNode":"A3","ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"claims","label":"主张与贡献","note":"","links":["来自 A1 · 主张与贡献"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"evidence_chain","label":"方法与证据链","note":"","links":["去往 A5 · 方法与证据链"]},{"id":"evidence_gaps","label":"证据缺口","note":"","links":["去往 A5 · 证据缺口"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"structure","number":"A4","label":"拆解章节结构","note":"按摘要、引言、相关工作、方法、实验、结论拆解章节功能与衔接。","page":"#/A4","pageNode":"A4","ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"metadata","label":"论文元信息","note":"","links":["来自 A1 · 论文元信息"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]},{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"section_map","label":"章节功能图","note":"","links":["去往 A5 · 章节功能图"]},{"id":"structure_issues","label":"结构问题","note":"","links":["去往 A5 · 结构问题"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]},{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"assess","number":"A5","label":"汇总评估与建议","note":"把问题、证据和章节结构合成报告、问题清单与修改顺序。","page":null,"pageNode":null,"ports":{"input":[{"id":"problem_map","label":"问题-贡献图谱","note":"","links":["来自 A2 · 问题-贡献图谱"]},{"id":"evidence_chain","label":"方法与证据链","note":"","links":["来自 A3 · 方法与证据链"]},{"id":"evidence_gaps","label":"证据缺口","note":"","links":["来自 A3 · 证据缺口"]},{"id":"section_map","label":"章节功能图","note":"","links":["来自 A4 · 章节功能图"]},{"id":"structure_issues","label":"结构问题","note":"","links":["来自 A4 · 结构问题"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]},{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"structure_report","label":"结构拆解报告","note":"","links":["输出到上层边界"]},{"id":"issues","label":"问题清单","note":"","links":["输出到上层边界"]},{"id":"revision_plan","label":"修改建议","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]},{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}}]},"A3":{"schema":"idef0-page/1","file":"#/A3","node":"A3","title":"方法与证据拆解","note":"识别研究设计，追踪数据与样本，核对结果是否支撑主张，并检查可复现性。","modelTitle":"论文结构拆解分析","meta":{"project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","href":"#/A-0","current":false},{"node":"A0","title":"论文结构拆解","file":"#/A0","href":"#/A0","current":false},{"node":"A3","title":"方法与证据拆解","file":"#/A3","href":"#/A3","current":true}],"parent":{"file":"#/A0","href":"#/A0","node":"A0","title":"论文结构拆解"},"tree":[],"stats":{"pages":4,"activities":13,"diagrams":3},"layout":{"width":1202,"height":726,"activities":4,"flows":20},"activities":[{"id":"design","number":"A31","label":"识别研究设计","note":"明确研究问题、假设、实验设计或论证路线。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"claims","label":"主张与贡献","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"design_summary","label":"研究设计摘要","note":"","links":["去往 A33 · 研究设计摘要","去往 A34 · 研究设计摘要"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"data","number":"A32","label":"追踪数据与样本","note":"核对数据来源、样本范围、预处理与统计口径。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"data_profile","label":"数据与样本画像","note":"","links":["去往 A33 · 数据与样本画像","去往 A34 · 数据与样本画像"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"evaluate","number":"A33","label":"核对结果与证据","note":"检查结果、图表和结论是否真正支撑主张，记录缺口。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"claims","label":"主张与贡献","note":"","links":["来自上层边界 · 输入"]},{"id":"design_summary","label":"研究设计摘要","note":"","links":["来自 A31 · 研究设计摘要"]},{"id":"data_profile","label":"数据与样本画像","note":"","links":["来自 A32 · 数据与样本画像"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"evidence_chain","label":"方法与证据链","note":"","links":["输出到上层边界"]},{"id":"evidence_gaps","label":"证据缺口","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"repro","number":"A34","label":"评估可复现性","note":"检查代码、数据、超参数与实验设置是否足以复现。","page":null,"pageNode":null,"ports":{"input":[{"id":"design_summary","label":"研究设计摘要","note":"","links":["来自 A31 · 研究设计摘要"]},{"id":"data_profile","label":"数据与样本画像","note":"","links":["来自 A32 · 数据与样本画像"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"reproducibility_note","label":"可复现性说明","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}}]},"A4":{"schema":"idef0-page/1","file":"#/A4","node":"A4","title":"章节结构拆解","note":"分别拆解摘要/引言、相关工作、主体章节，再检查章节之间的衔接。","modelTitle":"论文结构拆解分析","meta":{"project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","href":"#/A-0","current":false},{"node":"A0","title":"论文结构拆解","file":"#/A0","href":"#/A0","current":false},{"node":"A4","title":"章节结构拆解","file":"#/A4","href":"#/A4","current":true}],"parent":{"file":"#/A0","href":"#/A0","node":"A0","title":"论文结构拆解"},"tree":[],"stats":{"pages":4,"activities":13,"diagrams":3},"layout":{"width":1202,"height":720,"activities":4,"flows":17},"activities":[{"id":"intro","number":"A41","label":"拆解摘要与引言","note":"检查问题、缺口、贡献和路线图是否在引言中闭合。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"metadata","label":"论文元信息","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"intro_map","label":"引言功能图","note":"","links":["去往 A44 · 引言功能图"]}],"mechanism":[{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"related","number":"A42","label":"拆解相关工作与定位","note":"检查相关工作是否覆盖关键文献，并清楚标出本文差异。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"related_map","label":"相关工作定位图","note":"","links":["去往 A44 · 相关工作定位图"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"body","number":"A43","label":"拆解主体章节与结论","note":"检查方法、实验、讨论、结论的章节职责与证据落点。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"body_map","label":"主体章节功能图","note":"","links":["去往 A44 · 主体章节功能图"]}],"mechanism":[{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"coherence","number":"A44","label":"检查章节衔接","note":"检查章节之间的过渡、回收和论证连贯性。","page":null,"pageNode":null,"ports":{"input":[{"id":"intro_map","label":"引言功能图","note":"","links":["来自 A41 · 引言功能图"]},{"id":"related_map","label":"相关工作定位图","note":"","links":["来自 A42 · 相关工作定位图"]},{"id":"body_map","label":"主体章节功能图","note":"","links":["来自 A43 · 主体章节功能图"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"section_map","label":"章节功能图","note":"","links":["输出到上层边界"]},{"id":"structure_issues","label":"结构问题","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}}]}}}</script>
+<script>
+
+(function () {
+  'use strict';
+  var dataEl = document.getElementById('idef0-bundle-data');
+  if (!dataEl) return;
+  var DATA = JSON.parse(dataEl.textContent);
+  var root = document.documentElement;
+  var stage = document.getElementById('stage');
+  var host = document.getElementById('sheet-host');
+  var inspector = document.querySelector('.inspector');
+  var menu = document.getElementById('context-menu');
+  var drawer = document.getElementById('tree-drawer');
+  var modal = document.getElementById('help-modal');
+  var zoomLabel = document.querySelector('.zoom-level');
+  var crumbsEl = document.getElementById('crumbs');
+  var nodeChip = document.getElementById('node-chip');
+  var statusText = document.getElementById('status-text');
+  var templates = {};
+  Array.prototype.forEach.call(document.querySelectorAll('template[data-node]'), function (template) {
+    templates[template.getAttribute('data-node')] = template;
+  });
+  var current = null;
+  var svg = null;
+  var viewport = null;
+  var sheet = { w: 1200, h: 700 };
+  var view = { x: 0, y: 0, s: 1, w: 0, h: 0, base: 1 };
+  var selected = null;
+  var highlightedFlowId = null;
+  var menuActivity = null;
+  var drag = null;
+  var suppressClick = false;
+  var liveMotion = false;
+  try { liveMotion = localStorage.getItem('idef0-motion') === 'live'; } catch (error) {}
+
+  function text(value) { return document.createTextNode(String(value == null ? '' : value)); }
+  function el(tag, className, value) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.appendChild(text(value));
+    return node;
+  }
+  function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
+  function currentPage() { return current; }
+  function findActivity(id) {
+    if (!current) return null;
+    return current.activities.filter(function (activity) { return activity.id === id; })[0] || null;
+  }
+
+  /* ---------- theme ---------- */
+  function currentTheme() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+  function setTheme(theme, remember) {
+    root.setAttribute('data-theme', theme);
+    if (remember) { try { localStorage.setItem('idef0-theme', theme); } catch (error) {} }
+  }
+  var themeButton = document.querySelector('[data-action="theme"]');
+  if (DATA.meta.themeToggle === false && themeButton) themeButton.hidden = true;
+  if (themeButton) themeButton.addEventListener('click', function () {
+    setTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
+  });
+
+  /* ---------- motion ---------- */
+  var motionButton = document.querySelector('[data-action="motion"]');
+  function splitList(value) {
+    return (value || '').split(/\s+/).filter(Boolean);
+  }
+  function flowMatchesSelection(flow, id) {
+    if (!id) return false;
+    if (flow.getAttribute('data-flow-from') === id || flow.getAttribute('data-flow-to') === id) return true;
+    var targets = splitList(flow.getAttribute('data-flow-targets'));
+    var sources = splitList(flow.getAttribute('data-flow-sources'));
+    return targets.indexOf(id) !== -1 || sources.indexOf(id) !== -1;
+  }
+  function applyMotion() {
+    if (!host) return;
+    var id = selected ? selected.getAttribute('data-activity-id') : '';
+    Array.prototype.forEach.call(host.querySelectorAll('.flow'), function (flow) {
+      var flowSelected = Boolean(highlightedFlowId && flow.getAttribute('data-flow-id') === highlightedFlowId);
+      var match = Boolean(liveMotion || flowSelected || flowMatchesSelection(flow, id));
+      flow.classList.toggle('is-active', match);
+      var from = flow.getAttribute('data-flow-from') || '';
+      var to = flow.getAttribute('data-flow-to') || '';
+      var mode = flow.getAttribute('data-flow-mode') || 'single';
+      var targets = splitList(flow.getAttribute('data-flow-targets'));
+      var sources = splitList(flow.getAttribute('data-flow-sources'));
+      var sourceSelected = Boolean(id) && (from === id || sources.indexOf(id) !== -1);
+      var targetSelected = Boolean(id) && (to === id || targets.indexOf(id) !== -1);
+      Array.prototype.forEach.call(flow.querySelectorAll('.flow-segment'), function (segment) {
+        var active = Boolean(liveMotion || flowSelected);
+        if (!active && match) {
+          var role = segment.getAttribute('data-segment-role');
+          var segmentTargets = splitList(segment.getAttribute('data-segment-targets'));
+          var segmentSources = splitList(segment.getAttribute('data-segment-sources'));
+          if (role === 'branch' || role === 'bus') {
+            if (mode === 'fanout') {
+              if (sourceSelected) active = true;
+              else if (targetSelected) active = segmentTargets.indexOf(id) !== -1;
+            } else if (mode === 'join') {
+              if (sourceSelected) active = segmentSources.indexOf(id) !== -1;
+              else if (targetSelected) active = true;
+            } else {
+              active = true;
+            }
+          } else {
+            active = true;
+          }
+        }
+        segment.classList.toggle('is-active', active);
+      });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('.flow-label-group'), function (group) {
+      var on = Boolean(highlightedFlowId && group.getAttribute('data-flow-id') === highlightedFlowId);
+      group.classList.toggle('is-flow-selected', on);
+      group.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (svg) svg.classList.toggle('has-flow-focus', Boolean(highlightedFlowId));
+    if (motionButton) {
+      motionButton.classList.toggle('is-on', liveMotion);
+      motionButton.setAttribute('aria-pressed', liveMotion ? 'true' : 'false');
+    }
+  }
+  if (motionButton) motionButton.addEventListener('click', function () {
+    liveMotion = !liveMotion;
+    try { localStorage.setItem('idef0-motion', liveMotion ? 'live' : 'selection'); } catch (error) {}
+    applyMotion();
+  });
+
+  /* ---------- viewport ---------- */
+  function stageSize() {
+    if (!svg) return;
+    var svgRect = svg.getBoundingClientRect();
+    var stageRect = stage.getBoundingClientRect();
+    view.w = Math.max(320, Math.round(svgRect.width || stageRect.width));
+    view.h = Math.max(240, Math.round(svgRect.height || stageRect.height));
+    view.base = Math.min(view.w / sheet.w, view.h / sheet.h);
+  }
+  function sheetOrigin() {
+    var rect = svg.getBoundingClientRect();
+    return {
+      left: rect.left + (rect.width - sheet.w * view.base) / 2,
+      top: rect.top + (rect.height - sheet.h * view.base) / 2
+    };
+  }
+  function apply() {
+    if (viewport) viewport.setAttribute('transform', 'translate(' + view.x + ' ' + view.y + ') scale(' + view.s + ')');
+    if (zoomLabel) zoomLabel.textContent = Math.round(view.s * 100) + '%';
+  }
+  function fit() { view.s = 1; view.x = 0; view.y = 0; apply(); }
+  function zoomAt(factor, clientX, clientY) {
+    if (!svg) return;
+    var next = clamp(view.s * factor, 0.2, 4);
+    if (Math.abs(next - view.s) < 0.0001) return;
+    var origin = sheetOrigin();
+    var ux = (clientX - origin.left) / view.base;
+    var uy = (clientY - origin.top) / view.base;
+    view.x = ux - (ux - view.x) * (next / view.s);
+    view.y = uy - (uy - view.y) * (next / view.s);
+    view.s = next;
+    apply();
+  }
+  function stageCenter() {
+    var rect = stage.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
+  stage.addEventListener('wheel', function (event) {
+    event.preventDefault();
+    zoomAt(Math.exp(-event.deltaY * 0.0014), event.clientX, event.clientY);
+  }, { passive: false });
+  stage.addEventListener('pointerdown', function (event) {
+    if (event.button !== 0) return;
+    if (event.target.closest && event.target.closest('.activity')) return;
+    if (event.target.closest && event.target.closest('.flow-label-group')) return;
+    if (event.target.closest && event.target.closest('a,button')) return;
+    drag = { x: event.clientX, y: event.clientY, vx: view.x, vy: view.y, moved: false };
+    suppressClick = false;
+    stage.setPointerCapture(event.pointerId);
+    stage.classList.add('is-panning');
+  });
+  stage.addEventListener('pointermove', function (event) {
+    if (!drag) return;
+    var dx = event.clientX - drag.x;
+    var dy = event.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+    if (!drag.moved) return;
+    view.x = drag.vx + dx / view.base;
+    view.y = drag.vy + dy / view.base;
+    apply();
+  });
+  function endDrag(event) {
+    if (!drag) return;
+    suppressClick = drag.moved;
+    drag = null;
+    stage.classList.remove('is-panning');
+    try { stage.releasePointerCapture(event.pointerId); } catch (error) {}
+  }
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  document.querySelector('[data-action="zoom-in"]').addEventListener('click', function () {
+    var center = stageCenter();
+    zoomAt(1.2, center.x, center.y);
+  });
+  document.querySelector('[data-action="zoom-out"]').addEventListener('click', function () {
+    var center = stageCenter();
+    zoomAt(1 / 1.2, center.x, center.y);
+  });
+  document.querySelector('[data-action="zoom-fit"]').addEventListener('click', fit);
+  window.addEventListener('resize', function () { stageSize(); apply(); });
+
+  /* ---------- routing ---------- */
+  function nodeFromHash() {
+    var raw = (location.hash || '').replace(/^#\/?/u, '');
+    try { raw = decodeURIComponent(raw); } catch (error) {}
+    return Object.prototype.hasOwnProperty.call(DATA.pages, raw) ? raw : 'A-0';
+  }
+  function renderCrumbs() {
+    if (!current) return;
+    crumbsEl.textContent = '';
+    current.crumbs.forEach(function (crumb, index) {
+      if (index > 0) crumbsEl.appendChild(el('span', 'crumb-sep', '/'));
+      if (crumb.current) {
+        var currentCrumb = el('span', 'crumb is-current');
+        currentCrumb.appendChild(el('span', 'crumb-node', crumb.node));
+        currentCrumb.appendChild(text(crumb.title));
+        crumbsEl.appendChild(currentCrumb);
+        return;
+      }
+      var link = el('a', 'crumb');
+      link.href = crumb.file;
+      link.appendChild(el('span', 'crumb-node', crumb.node));
+      link.appendChild(text(crumb.title));
+      crumbsEl.appendChild(link);
+    });
+  }
+  function updateTree() {
+    if (!current) return;
+    Array.prototype.forEach.call(drawer.querySelectorAll('.tree-link'), function (link) {
+      link.classList.toggle('is-current', link.getAttribute('data-node') === current.node);
+    });
+  }
+  function renderRoute(node) {
+    if (!Object.prototype.hasOwnProperty.call(DATA.pages, node)) node = 'A-0';
+    var template = templates[node];
+    if (!template) return;
+    current = DATA.pages[node];
+    host.textContent = '';
+    host.appendChild(template.content.cloneNode(true));
+    svg = host.querySelector('svg');
+    viewport = host.querySelector('#viewport');
+    sheet = {
+      w: parseFloat(svg.getAttribute('data-sheet-width')) || 1200,
+      h: parseFloat(svg.getAttribute('data-sheet-height')) || 700
+    };
+    selected = null;
+    highlightedFlowId = null;
+    suppressClick = false;
+    closeInspector();
+    hideMenu();
+    closeDrawer();
+    stageSize();
+    fit();
+    nodeChip.textContent = current.node;
+    renderCrumbs();
+    updateTree();
+    document.title = current.node + ' · ' + current.title + ' · IDEF0';
+    statusText.textContent = DATA.modelTitle + ' · 单个 HTML · ' + DATA.stats.pages + ' 张图 / ' + DATA.stats.activities + ' 个活动';
+    applyMotion();
+    applyFocus();
+  }
+  function navigate(node) {
+    var hash = '#/' + node;
+    if (location.hash === hash) renderRoute(node);
+    else location.hash = hash;
+  }
+  function applyFocus() {
+    var focus = null;
+    try { focus = new URLSearchParams(location.search).get('focus'); } catch (error) {}
+    if (!focus || !current) return;
+    var activity = current.activities.filter(function (entry) {
+      return entry.number === focus || entry.id === focus;
+    })[0];
+    if (!activity) return;
+    var node = host.querySelector('[data-activity-id="' + activity.id + '"]');
+    if (node) select(node);
+  }
+  window.addEventListener('hashchange', function () { renderRoute(nodeFromHash()); });
+
+  /* ---------- tree drawer ---------- */
+  function buildTree() {
+    var list = drawer.querySelector('.tree-list');
+    list.textContent = '';
+    DATA.tree.forEach(function (page) {
+      var item = el('li');
+      var link = el('a', 'tree-link');
+      link.href = page.file;
+      link.setAttribute('data-node', page.node);
+      var indent = el('span', 'tree-indent');
+      indent.style.width = (page.depth * 14) + 'px';
+      link.appendChild(indent);
+      link.appendChild(el('span', 'tree-node', page.node));
+      link.appendChild(el('span', 'tree-title', page.title));
+      link.appendChild(el('span', 'tree-count', page.activities + ' 活动'));
+      item.appendChild(link);
+      list.appendChild(item);
+    });
+  }
+  function openDrawer() {
+    drawer.setAttribute('data-open', 'true');
+    drawer.setAttribute('aria-hidden', 'false');
+  }
+  function closeDrawer() {
+    drawer.setAttribute('data-open', 'false');
+    drawer.setAttribute('aria-hidden', 'true');
+  }
+  drawer.querySelectorAll('[data-close-drawer]').forEach(function (button) {
+    button.addEventListener('click', closeDrawer);
+  });
+
+  /* ---------- inspector ---------- */
+  function clearSelection() {
+    if (selected) selected.classList.remove('is-selected');
+    selected = null;
+    highlightedFlowId = null;
+    applyMotion();
+  }
+  function icomSection(kind, title, letter, ports) {
+    var section = el('section');
+    var head = el('h3');
+    head.appendChild(el('span', 'dot ' + kind));
+    head.appendChild(text(title));
+    head.appendChild(el('em', null, letter));
+    section.appendChild(head);
+    var list = el('ul');
+    if (!ports || !ports.length) {
+      list.appendChild(el('li', 'empty', '（无）'));
+    } else {
+      ports.forEach(function (port) {
+        var item = el('li');
+        item.appendChild(text(port.label || port.id));
+        if (port.note) item.appendChild(el('span', 'muted', ' — ' + port.note));
+        if (port.links && port.links.length) {
+          var row = el('span', 'links');
+          port.links.forEach(function (link) { row.appendChild(el('span', null, link)); });
+          item.appendChild(row);
+        }
+        list.appendChild(item);
+      });
+    }
+    section.appendChild(list);
+    return section;
+  }
+  function renderInspector(activity) {
+    inspector.textContent = '';
+    var head = el('div', 'inspector-head');
+    head.appendChild(el('span', 'inspector-node', activity.number));
+    var headText = el('div');
+    headText.appendChild(el('h2', null, activity.label));
+    headText.appendChild(el('p', 'sub', activity.page ? '可拆解 · 下一层 ' + activity.pageNode : '叶子活动 · 无下一层'));
+    head.appendChild(headText);
+    var close = el('button', 'inspector-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', '关闭详情');
+    close.addEventListener('click', closeInspector);
+    head.appendChild(close);
+    inspector.appendChild(head);
+
+    var body = el('div', 'inspector-body');
+    if (activity.note) body.appendChild(el('p', 'inspector-note', activity.note));
+    if (activity.page) {
+      var open = el('button', 'btn primary');
+      open.type = 'button';
+      open.appendChild(text('打开 ' + activity.pageNode + ' 拆解图'));
+      open.appendChild(el('span', null, '→'));
+      open.addEventListener('click', function () { location.href = activity.page; });
+      body.appendChild(open);
+      body.appendChild(el('p', 'hint', '双击活动、右键菜单或 Enter 也可以打开下一层。'));
+    } else {
+      body.appendChild(el('p', 'hint', '该活动没有下一层拆解；ICOM 箭头说明了它所需的输入、控制、机制与产生的输出。'));
+    }
+    var ports = activity.ports || {};
+    var grid = el('div', 'icom');
+    grid.appendChild(icomSection('in', '输入', 'I', ports.input));
+    grid.appendChild(icomSection('ctrl', '控制', 'C', ports.control));
+    grid.appendChild(icomSection('out', '输出', 'O', ports.output));
+    grid.appendChild(icomSection('mech', '机制', 'M', ports.mechanism));
+    body.appendChild(grid);
+    inspector.appendChild(body);
+    inspector.setAttribute('data-open', 'true');
+    inspector.setAttribute('aria-hidden', 'false');
+  }
+  function select(activityEl) {
+    clearSelection();
+    selected = activityEl;
+    activityEl.classList.add('is-selected');
+    var activity = findActivity(activityEl.getAttribute('data-activity-id'));
+    if (activity) renderInspector(activity);
+    applyMotion();
+  }
+  function selectFlow(flowId) {
+    if (!flowId) return;
+    if (highlightedFlowId === flowId) { clearSelection(); return; }
+    if (selected) selected.classList.remove('is-selected');
+    selected = null;
+    inspector.setAttribute('data-open', 'false');
+    inspector.setAttribute('aria-hidden', 'true');
+    highlightedFlowId = flowId;
+    hideMenu();
+    applyMotion();
+  }
+  function closeInspector() {
+    inspector.setAttribute('data-open', 'false');
+    inspector.setAttribute('aria-hidden', 'true');
+    clearSelection();
+  }
+  inspector.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
+  function openActivity(activityEl) {
+    var page = activityEl.getAttribute('data-page');
+    if (page) { location.href = page; return; }
+    select(activityEl);
+  }
+
+  /* ---------- stage delegation ---------- */
+  stage.addEventListener('click', function (event) {
+    if (suppressClick) { suppressClick = false; return; }
+    var labelEl = event.target.closest && event.target.closest('.flow-label-group');
+    if (labelEl) {
+      selectFlow(labelEl.getAttribute('data-flow-id'));
+      return;
+    }
+    var activityEl = event.target.closest && event.target.closest('.activity');
+    if (activityEl) {
+      select(activityEl);
+      return;
+    }
+    closeInspector();
+    hideMenu();
+  });
+  stage.addEventListener('dblclick', function (event) {
+    var activityEl = event.target.closest && event.target.closest('.activity');
+    if (!activityEl) return;
+    event.preventDefault();
+    openActivity(activityEl);
+  });
+  stage.addEventListener('contextmenu', function (event) {
+    var activityEl = event.target.closest && event.target.closest('.activity');
+    if (!activityEl) return;
+    event.preventDefault();
+    var page = activityEl.getAttribute('data-page');
+    if (page && !event.shiftKey) { location.href = page; return; }
+    showMenu(event.clientX, event.clientY, activityEl);
+  });
+  stage.addEventListener('keydown', function (event) {
+    var labelEl = event.target.closest && event.target.closest('.flow-label-group');
+    if (labelEl && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      selectFlow(labelEl.getAttribute('data-flow-id'));
+      return;
+    }
+    if (event.key === 'Escape') {
+      closeInspector();
+      hideMenu();
+      return;
+    }
+    var activityEl = event.target.closest && event.target.closest('.activity');
+    if (!activityEl) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openActivity(activityEl);
+    }
+  });
+
+  /* ---------- context menu ---------- */
+  function showMenu(x, y, activityEl) {
+    menuActivity = activityEl;
+    var activity = findActivity(activityEl.getAttribute('data-activity-id'));
+    if (!activity) return;
+    menu.querySelector('.menu-title').textContent = activity.number + ' · ' + activity.label;
+    var open = menu.querySelector('[data-menu="open"]');
+    open.disabled = !activity.page;
+    open.textContent = activity.page ? '打开 ' + activity.pageNode + ' 拆解图' : '没有下一层拆解';
+    var back = menu.querySelector('[data-menu="parent"]');
+    back.disabled = !current.parent;
+    menu.hidden = false;
+    var rect = menu.getBoundingClientRect();
+    menu.style.left = clamp(x, 8, window.innerWidth - rect.width - 8) + 'px';
+    menu.style.top = clamp(y, 8, window.innerHeight - rect.height - 8) + 'px';
+  }
+  function hideMenu() {
+    menu.hidden = true;
+    menuActivity = null;
+  }
+  menu.addEventListener('click', function (event) {
+    var button = event.target.closest('button[data-menu]');
+    if (!button || button.disabled || !menuActivity) return;
+    var action = button.getAttribute('data-menu');
+    var activity = findActivity(menuActivity.getAttribute('data-activity-id'));
+    if (action === 'open' && activity && activity.page) location.href = activity.page;
+    else if (action === 'details') { select(menuActivity); hideMenu(); }
+    else if (action === 'copy' && activity) { copyText(activity.number, button); return; }
+    else if (action === 'parent' && current.parent) location.href = current.parent.file;
+    hideMenu();
+  });
+  menu.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
+  document.addEventListener('pointerdown', function (event) {
+    if (!menu.hidden && !menu.contains(event.target)) hideMenu();
+    if (drawer.getAttribute('data-open') === 'true' && !drawer.contains(event.target)
+      && !(event.target.closest && event.target.closest('[data-action="tree"]'))) closeDrawer();
+  });
+  function copyText(value, button) {
+    var done = function () {
+      var previous = button.textContent;
+      button.textContent = '已复制 ' + value;
+      setTimeout(function () { button.textContent = previous; }, 900);
+    };
+    var fallback = function () {
+      try {
+        var area = document.createElement('textarea');
+        area.value = value;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        var copied = document.execCommand && document.execCommand('copy');
+        document.body.removeChild(area);
+        if (copied) done();
+      } catch (error) {}
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(done).catch(fallback);
+    } else fallback();
+  }
+
+  /* ---------- modal / actions ---------- */
+  function openModal() {
+    modal.hidden = false;
+    var close = modal.querySelector('.dialog-close');
+    if (close) close.focus();
+  }
+  function closeModal() { modal.hidden = true; }
+  modal.querySelector('.modal-backdrop').addEventListener('click', closeModal);
+  modal.querySelectorAll('[data-close-modal]').forEach(function (button) {
+    button.addEventListener('click', closeModal);
+  });
+  var actions = {
+    tree: function () { if (drawer.getAttribute('data-open') === 'true') closeDrawer(); else openDrawer(); },
+    help: openModal,
+    print: function () { window.print(); }
+  };
+  Object.keys(actions).forEach(function (name) {
+    var button = document.querySelector('[data-action="' + name + '"]');
+    if (button) button.addEventListener('click', actions[name]);
+  });
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener('keydown', function (event) {
+    var target = event.target;
+    var typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+    if (typing) return;
+    if (event.key === 'Escape') {
+      closeModal(); hideMenu(); closeDrawer(); closeInspector();
+    } else if (!event.metaKey && !event.ctrlKey && !event.altKey) {
+      if (event.key === '?' || event.key === 'h' || event.key === 'H') { event.preventDefault(); openModal(); }
+      else if (event.key === 'g' || event.key === 'G') { event.preventDefault(); actions.tree(); }
+      else if (event.key === 'm' || event.key === 'M') { event.preventDefault(); if (motionButton) motionButton.click(); }
+      else if (event.key === 't' || event.key === 'T') { event.preventDefault(); if (themeButton) themeButton.click(); }
+      else if (event.key === 'f' || event.key === 'F' || event.key === '0') { event.preventDefault(); fit(); }
+      else if (event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        var plus = stageCenter();
+        zoomAt(1.2, plus.x, plus.y);
+      } else if (event.key === '-' || event.key === '_') {
+        event.preventDefault();
+        var minus = stageCenter();
+        zoomAt(1 / 1.2, minus.x, minus.y);
+      }
+    }
+  });
+
+  /* ---------- print ---------- */
+  var printState = null;
+  window.addEventListener('beforeprint', function () {
+    if (viewport) {
+      printState = viewport.getAttribute('transform');
+      viewport.setAttribute('transform', 'translate(0 0) scale(1)');
+    }
+  });
+  window.addEventListener('afterprint', function () {
+    if (!printState || !viewport) return;
+    viewport.setAttribute('transform', printState);
+    printState = null;
+  });
+
+  /* ---------- init ---------- */
+  buildTree();
+  if (!location.hash) history.replaceState(null, '', '#/' + (DATA.initial || 'A-0'));
+  renderRoute(nodeFromHash());
+})();
+
+</script>
+</body>
+</html>

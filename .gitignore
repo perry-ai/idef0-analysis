@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# build/test scratch
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+*.log
+tmp-*
+*.tmp
+out/
+
+# editor and OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+
+# local environment
+.env
+.env.*
+*.local
+
+# generated model output kept outside the examples
+.idef0/

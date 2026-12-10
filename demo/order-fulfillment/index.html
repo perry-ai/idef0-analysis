@@ -1,0 +1,2785 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-default-theme="light" data-idef0-bundle="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>订单履约管理 · IDEF0</title>
+<meta name="description" content="订单履约管理。所有 IDEF0 层级内嵌在一个 HTML 中，地址栏 #/A2 可直达任意层级。">
+<meta name="generator" content="idef0-analysis">
+<script>
+(function () {
+  try {
+    var params = new URLSearchParams(location.search);
+    var requested = params.get('theme');
+    var stored = localStorage.getItem('idef0-theme');
+    var root = document.documentElement;
+    if (requested === 'light' || requested === 'dark') root.setAttribute('data-theme', requested);
+    else if (stored === 'light' || stored === 'dark') root.setAttribute('data-theme', stored);
+    else if (root.getAttribute('data-default-theme') === 'auto'
+      && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      root.setAttribute('data-theme', 'light');
+    }
+  } catch (error) {}
+})();
+</script>
+<style>
+
+:root {
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace;
+  --inch: 12px;
+  --radius: 12px;
+  --header-h: 58px;
+  --footer-h: 36px;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0e13;
+  --bg-grid: rgba(120, 152, 184, 0.075);
+  --panel: #111820;
+  --panel-2: #0d141b;
+  --panel-3: #17212c;
+  --box: #0f1721;
+  --text: #dbe4ed;
+  --text-strong: #f3f7fb;
+  --muted: #8493a5;
+  --line: #26313e;
+  --line-strong: #3a4858;
+  --frame: #cbd5e1;
+  --frame-inner: #64748b;
+  --info-bg: #0d141b;
+  --accent: #38d6cf;
+  --accent-2: #7ce7e1;
+  --accent-soft: rgba(56, 214, 207, 0.13);
+  --in: #5fa8ff;
+  --ctrl: #f0b45f;
+  --out: #57d38b;
+  --mech: #b18cff;
+  --shadow: 0 26px 70px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --sheet-shadow: rgba(0, 0, 0, 0.55);
+  --overlay: rgba(5, 9, 13, 0.62);
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e7ecf1;
+  --bg-grid: rgba(30, 60, 90, 0.1);
+  --panel: #ffffff;
+  --panel-2: #f8fafc;
+  --panel-3: #eef2f7;
+  --box: #ffffff;
+  --text: #1f2937;
+  --text-strong: #0b1220;
+  --muted: #5b6b7c;
+  --line: #cfd8e3;
+  --line-strong: #94a3b8;
+  --frame: #1f2937;
+  --frame-inner: #8fa0b3;
+  --info-bg: #f8fafc;
+  --accent: #0f766e;
+  --accent-2: #0d9488;
+  --accent-soft: rgba(15, 118, 110, 0.1);
+  --in: #1d4ed8;
+  --ctrl: #b45309;
+  --out: #15803d;
+  --mech: #7e22ce;
+  --shadow: 0 20px 50px rgba(28, 48, 70, 0.14), 0 1px 3px rgba(28, 48, 70, 0.08);
+  --sheet-shadow: rgba(30, 50, 70, 0.2);
+  --overlay: rgba(24, 40, 58, 0.34);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+.app { display: grid; grid-template-rows: var(--header-h) minmax(0, 1fr) var(--footer-h); height: 100%; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+  backdrop-filter: blur(14px) saturate(1.15);
+  position: relative;
+  z-index: 30;
+}
+.brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.brand-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 26px; padding: 0 8px;
+  border: 1px solid var(--accent); border-radius: 6px;
+  color: var(--accent); background: var(--accent-soft);
+  font: 700 11px/1 var(--font-mono); letter-spacing: 0.12em;
+}
+.brand-title {
+  font-weight: 650; font-size: 14px; color: var(--text-strong);
+  max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.brand-sub { color: var(--muted); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; }
+.crumbs { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.crumbs::-webkit-scrollbar { display: none; }
+.crumb {
+  border: 0; background: transparent; padding: 5px 8px; border-radius: 6px;
+  color: var(--muted); cursor: pointer; white-space: nowrap; font-size: 12.5px;
+}
+.crumb:hover { color: var(--text); background: var(--panel-3); }
+.crumb.is-current { color: var(--text-strong); font-weight: 600; cursor: default; }
+.crumb .crumb-node { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); margin-right: 4px; }
+.crumb-sep { color: var(--line-strong); font-size: 11px; }
+.node-chip {
+  margin-left: auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 10px;
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  font: 600 11.5px/1 var(--font-mono); color: var(--text);
+  background: var(--panel-2);
+}
+.node-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.tools { display: flex; align-items: center; gap: 4px; }
+.tool {
+  height: 30px; padding: 0 9px;
+  border: 1px solid transparent; border-radius: 8px;
+  background: transparent; color: var(--muted);
+  font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+}
+.tool:hover { color: var(--text); background: var(--panel-3); border-color: var(--line); }
+.tool.is-on { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.tool:focus-visible, .btn:focus-visible, .crumb:focus-visible, .zoom button:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+
+/* ---------- stage ---------- */
+.workspace { position: relative; min-height: 0; overflow: hidden; }
+.stage, .stage * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.inspector, .inspector * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.stage {
+  position: absolute; inset: 0;
+  padding: clamp(10px, 2vw, 26px);
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--bg-grid) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  overflow: hidden;
+  touch-action: none;
+}
+.diagram { display: block; width: 100%; height: 100%; cursor: grab; }
+.diagram.is-panning { cursor: grabbing; }
+.zoom {
+  position: absolute; left: 14px; bottom: 14px; z-index: 12;
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+}
+.zoom button {
+  min-width: 30px; height: 28px; padding: 0 8px;
+  border: 0; border-radius: 7px; background: transparent;
+  color: var(--text); cursor: pointer; font-size: 12px;
+}
+.zoom button:hover { background: var(--panel-3); }
+.zoom-level {
+  min-width: 46px; text-align: center;
+  font: 500 10.5px/1 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums;
+}
+html[data-theme="light"] .stage { background-image: none; }
+
+/* ---------- inspector ---------- */
+.inspector {
+  position: absolute; top: 14px; right: 14px; bottom: 14px; z-index: 20;
+  width: min(348px, calc(100vw - 28px));
+  display: flex; flex-direction: column;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: var(--shadow);
+  transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+.inspector[data-open="true"] { transform: translateX(0); opacity: 1; pointer-events: auto; }
+.inspector-head {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 16px 14px 12px; border-bottom: 1px solid var(--line);
+}
+.inspector-node {
+  flex: 0 0 auto; margin-top: 1px; padding: 3px 7px; border-radius: 6px;
+  border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+  font: 700 11.5px/1.2 var(--font-mono);
+}
+.inspector-head h2 { margin: 0; font-size: 16px; line-height: 1.3; color: var(--text-strong); font-weight: 650; }
+.inspector-head .sub { margin: 3px 0 0; color: var(--muted); font-size: 11px; letter-spacing: 0.04em; }
+.inspector-close {
+  margin-left: auto; width: 26px; height: 26px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1;
+}
+.inspector-close:hover { background: var(--panel-3); color: var(--text); }
+.inspector-body { padding: 14px; overflow-y: auto; }
+.inspector-note { margin: 0 0 12px; color: var(--text); font-size: 12.5px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 36px; padding: 8px 12px;
+  border-radius: 9px; border: 1px solid var(--line-strong);
+  background: var(--panel-2); color: var(--text-strong);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); background: var(--panel-3); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #062421; }
+html[data-theme="dark"] .btn.primary { color: #04201e; }
+.btn.primary:hover { background: var(--accent-2); }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.hint { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.icom { display: grid; gap: 10px; margin-top: 16px; }
+.icom section {
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--panel-2); padding: 10px 11px;
+}
+.icom h3 {
+  display: flex; align-items: center; gap: 7px;
+  margin: 0 0 7px; font-size: 11.5px; font-weight: 600; color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.icom h3 .dot { width: 7px; height: 7px; border-radius: 50%; }
+.icom h3 em {
+  margin-left: auto; font: 600 10px/1 var(--font-mono); color: var(--muted);
+  border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; font-style: normal;
+}
+.icom ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.icom li { font-size: 12.5px; color: var(--text); }
+.icom li .links { display: block; margin-top: 1px; color: var(--muted); font-size: 10.5px; }
+.icom li .links span + span::before { content: " · "; color: var(--line-strong); }
+.icom .empty { color: var(--muted); font-size: 11.5px; }
+.muted { color: var(--muted); }
+.dot.in { background: var(--in); } .dot.ctrl { background: var(--ctrl); }
+.dot.out { background: var(--out); } .dot.mech { background: var(--mech); }
+
+/* ---------- footer ---------- */
+.statusbar {
+  display: flex; align-items: center; gap: 18px;
+  padding: 0 16px; border-top: 1px solid var(--line);
+  background: var(--panel); color: var(--muted);
+  font-size: 11px; overflow: hidden;
+}
+.legend-compact { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend-line { width: 16px; height: 2px; border-radius: 2px; position: relative; }
+.legend-line::after {
+  content: ""; position: absolute; right: -1px; top: 50%; translate: 0 -50%;
+  border-left: 5px solid currentColor; border-top: 3px solid transparent; border-bottom: 3px solid transparent;
+}
+.legend-line.in { background: var(--in); color: var(--in); }
+.legend-line.ctrl { background: var(--ctrl); color: var(--ctrl); }
+.legend-line.out { background: var(--out); color: var(--out); }
+.legend-line.mech { background: var(--mech); color: var(--mech); }
+.status-text { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- context menu ---------- */
+.menu {
+  position: fixed; z-index: 60; min-width: 208px; padding: 6px;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.menu[hidden] { display: none; }
+.menu-title {
+  padding: 6px 9px 7px; color: var(--muted); font-size: 10.5px;
+  font-family: var(--font-mono); border-bottom: 1px solid var(--line); margin-bottom: 4px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.menu button {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 7px 9px; border: 0; border-radius: 7px; background: transparent;
+  color: var(--text); font-size: 12.5px; text-align: left; cursor: pointer;
+}
+.menu button:hover, .menu button:focus-visible { background: var(--panel-3); outline: none; }
+.menu button[disabled] { color: var(--muted); opacity: 0.5; cursor: not-allowed; }
+.menu kbd { margin-left: auto; }
+kbd {
+  font: 500 10px/1 var(--font-mono); color: var(--muted);
+  border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 2px 4px;
+}
+
+/* ---------- drawer / modal ---------- */
+.drawer {
+  position: fixed; z-index: 50; top: var(--header-h); bottom: var(--footer-h); left: 0;
+  width: min(336px, 86vw); padding: 14px;
+  background: var(--panel); border-right: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  transform: translateX(-102%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+}
+.drawer[data-open="true"] { transform: translateX(0); }
+.drawer h2 { margin: 2px 4px 10px; font-size: 13px; color: var(--text-strong); }
+.tree-list { list-style: none; margin: 0; padding: 0; }
+.tree-link {
+  display: flex; align-items: baseline; gap: 7px;
+  padding: 6px 8px; border-radius: 7px; text-decoration: none;
+  border: 1px solid transparent; color: var(--text);
+  font-size: 12.5px;
+}
+.tree-link:hover { background: var(--panel-3); border-color: var(--line); }
+.tree-link.is-current { background: var(--accent-soft); border-color: var(--accent); }
+.tree-node { font: 600 11px/1 var(--font-mono); color: var(--accent); flex: 0 0 auto; }
+.tree-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-count { margin-left: auto; color: var(--muted); font: 500 10px/1 var(--font-mono); }
+.tree-indent { display: inline-block; flex: 0 0 auto; }
+
+.modal { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 20px; }
+.modal[hidden] { display: none; }
+.modal-backdrop { position: absolute; inset: 0; background: var(--overlay); backdrop-filter: blur(2px); }
+.dialog {
+  position: relative; width: min(620px, 100%); max-height: 84vh; overflow-y: auto;
+  padding: 20px 22px 18px;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.dialog h2 { margin: 0 0 4px; font-size: 16px; color: var(--text-strong); }
+.dialog .lead { margin: 0 0 14px; color: var(--muted); font-size: 12.5px; }
+.dialog h3 { margin: 16px 0 7px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.dialog p, .dialog li { font-size: 12.5px; }
+.dialog ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.dialog .icom-key { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 0; }
+.dialog .icom-key div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--panel-2); font-size: 12px; }
+.dialog .icom-key b { color: var(--accent); font-family: var(--font-mono); }
+.dialog .dialog-close {
+  position: absolute; top: 12px; right: 12px; width: 28px; height: 28px;
+  border: 0; border-radius: 7px; background: transparent; color: var(--muted);
+  font-size: 18px; cursor: pointer;
+}
+.dialog .dialog-close:hover { background: var(--panel-3); color: var(--text); }
+.shortcut-grid { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; margin: 8px 0 0; font-size: 12px; }
+.shortcut-grid kbd { justify-self: start; }
+
+/* ---------- svg: classic light IDEF0 sheet ---------- */
+.diagram text { paint-order: stroke; }
+.sheet-bg { fill: var(--panel); filter: drop-shadow(0 14px 24px var(--sheet-shadow)); }
+.frame-outer { fill: none; stroke: var(--frame); stroke-width: 1.8; }
+.frame-inner { fill: none; stroke: var(--frame-inner); stroke-width: 0.8; }
+
+.info-bg { fill: var(--info-bg); }
+.info-line { stroke: var(--line-strong); stroke-width: 0.8; opacity: 0.72; }
+.info-key { font: 600 8px var(--font-mono); fill: var(--muted); letter-spacing: 0.09em; }
+.info-value { font: 400 11px var(--font-sans); fill: var(--text); }
+.info-value-strong { font-weight: 600; fill: var(--text-strong); }
+.status-chip-box { fill: transparent; stroke: var(--line); stroke-width: 0.8; }
+.status-chip-text { font: 600 7.5px var(--font-mono); fill: var(--muted); letter-spacing: 0.05em; }
+.status-chip.is-active .status-chip-box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.status-chip.is-active .status-chip-text { fill: var(--accent); font-weight: 700; }
+.bottom-node { font: 700 14px var(--font-mono); fill: var(--text-strong); letter-spacing: 0.03em; }
+.bottom-title { font: 600 16px var(--font-sans); fill: var(--text-strong); }
+.bottom-number { font: 600 11px var(--font-mono); fill: var(--text); letter-spacing: 0.04em; }
+
+.activity { outline: none; }
+.activity[data-tone="0"] { --tone: #0e7490; }
+.activity[data-tone="1"] { --tone: #1d4ed8; }
+.activity[data-tone="2"] { --tone: #6d28d9; }
+.activity[data-tone="3"] { --tone: #b45309; }
+.activity[data-tone="4"] { --tone: #15803d; }
+.activity[data-tone="5"] { --tone: #be123c; }
+.activity.is-decomposed { cursor: pointer; }
+.activity-box {
+  fill: var(--box);
+  fill: color-mix(in srgb, var(--tone) 14%, var(--box));
+  stroke: var(--line-strong);
+  stroke: color-mix(in srgb, var(--tone) 58%, var(--line-strong));
+  stroke-width: 1.4;
+  transition: stroke 0.14s ease, fill 0.14s ease;
+}
+.activity.is-decomposed:hover .activity-box {
+  fill: color-mix(in srgb, var(--tone) 22%, var(--box));
+  stroke: var(--tone);
+}
+.activity:focus-visible .activity-box { stroke: var(--tone); stroke-width: 2.2; }
+.activity.is-selected .activity-box { stroke: var(--tone); stroke-width: 2.4; }
+.activity-edge { fill: var(--tone); opacity: 0.72; }
+.activity-label { font: 650 14.5px var(--font-sans); fill: var(--text-strong); }
+.activity-note { font: 400 10.5px var(--font-sans); fill: var(--muted); }
+.activity-number { font: 700 10.5px var(--font-mono); fill: var(--tone); letter-spacing: 0.05em; }
+.badge-disc { fill: var(--panel); stroke: var(--tone); stroke-width: 1.1; }
+.badge-plus { fill: none; stroke: var(--tone); stroke-width: 1.6; stroke-linecap: round; }
+.flow-path {
+  fill: none; stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round;
+  opacity: 0.95;
+}
+.flow-in .flow-path { stroke: var(--in); }
+.flow-ctrl .flow-path { stroke: var(--ctrl); }
+.flow-out .flow-path { stroke: var(--out); }
+.flow-mech .flow-path { stroke: var(--mech); }
+.marker-in { fill: var(--in); }
+.marker-ctrl { fill: var(--ctrl); }
+.marker-out { fill: var(--out); }
+.marker-mech { fill: var(--mech); }
+.flow-label {
+  font: 600 11.5px var(--font-sans);
+  paint-order: stroke; stroke: var(--panel); stroke-width: 3.6px; stroke-linejoin: round;
+}
+.flow-label-in { fill: var(--in); }
+.flow-label-ctrl { fill: var(--ctrl); }
+.flow-label-out { fill: var(--out); }
+.flow-label-mech { fill: var(--mech); }
+.flow-label-group { cursor: pointer; outline: none; }
+.flow-label-hit { fill: transparent; }
+.flow-label-group:hover .flow-label-hit { fill: var(--panel); opacity: 0.72; }
+.flow-label-group:hover .flow-label,
+.flow-label-group.is-flow-selected .flow-label {
+  stroke-width: 5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.flow-label-group.is-flow-selected .flow-label {
+  text-decoration-thickness: 2px;
+}
+.flow-label-group:focus-visible .flow-label {
+  stroke: var(--accent);
+  stroke-width: 5px;
+}
+.flow { transition: opacity 0.14s ease; }
+.flow:hover .flow-path { stroke-width: 2.2; }
+.flow-in { color: var(--in); }
+.flow-ctrl { color: var(--ctrl); }
+.flow-out { color: var(--out); }
+.flow-mech { color: var(--mech); }
+.flow-motion {
+  fill: none;
+  stroke: currentColor;
+  stroke: color-mix(in srgb, currentColor 50%, white);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-dasharray: 4 11;
+  opacity: 0;
+  pointer-events: none;
+}
+.flow-segment.is-active .flow-path {
+  stroke-width: 2.8;
+}
+.flow-segment.is-active .flow-motion {
+  opacity: 1;
+  animation: idef0-flow 1s linear infinite;
+}
+.diagram.has-flow-focus .flow:not(.is-active) { opacity: 0.26; }
+.diagram.has-flow-focus .flow-label-group:not(.is-flow-selected) { opacity: 0.42; }
+@keyframes idef0-flow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -30; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-segment.is-active .flow-motion { animation: none; opacity: 0.8; stroke-dasharray: none; }
+}
+
+@media (max-width: 1080px) {
+  .brand-title { max-width: 170px; }
+  .status-text { display: none; }
+}
+@media (max-width: 860px) {
+  .brand-sub, .crumbs { display: none; }
+  .node-chip { margin-left: 0; }
+  .tools { margin-left: auto; }
+  .inspector {
+    top: auto; left: 10px; right: 10px; bottom: 10px; width: auto; max-height: 52vh;
+    transform: translateY(calc(100% + 24px));
+  }
+  .inspector[data-open="true"] { transform: translateY(0); }
+  .zoom { bottom: 10px; }
+}
+@media (max-width: 640px) {
+  .brand-title { display: none; }
+  .node-chip { display: none; }
+  .tool {
+    width: 30px; height: 30px; padding: 0; font-size: 0 !important;
+    justify-content: center;
+  }
+  .tool::before { font-size: 15px; line-height: 1; }
+  .tool[data-action="tree"]::before { content: "☰"; }
+  .tool[data-action="motion"]::before { content: "≋"; }
+  .tool[data-action="theme"]::before { content: "◐"; }
+  .tool[data-action="print"]::before { content: "⎙"; }
+  .tool[data-action="help"]::before { content: "?"; }
+  .topbar { gap: 8px; padding: 0 10px; }
+  .legend-compact { gap: 9px; }
+  .legend-item { font-size: 10px; }
+  .stage { padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+@media print {
+  html[data-theme] {
+    --bg: #ffffff;
+    --bg-grid: transparent;
+    --panel: #ffffff;
+    --panel-2: #ffffff;
+    --panel-3: #f4f4f4;
+    --box: #ffffff;
+    --text: #1b2430;
+    --text-strong: #000000;
+    --muted: #555e68;
+    --line: #b8c2cc;
+    --line-strong: #6b7785;
+    --frame: #111827;
+    --frame-inner: #9aa7b5;
+    --info-bg: #ffffff;
+    --sheet-shadow: transparent;
+    --accent: #0d766e;
+    --accent-2: #0d766e;
+    --accent-soft: rgba(13, 118, 110, 0.08);
+    --in: #1d63bf;
+    --ctrl: #9a5a08;
+    --out: #1c7c46;
+    --mech: #5b32b0;
+    --shadow: none;
+  }
+  html, body { overflow: visible; background: #fff; }
+  .app { display: block; height: auto; }
+  .topbar, .statusbar, .zoom, .inspector, .drawer, .menu, .modal { display: none !important; }
+  .workspace, .stage { position: static; overflow: visible; height: auto; background: #fff; }
+  .stage {
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 180mm;
+  }
+  .diagram { width: 100%; height: auto; max-height: 180mm; }
+  .flow-motion { display: none !important; }
+  .diagram.has-flow-focus .flow,
+  .diagram.has-flow-focus .flow-label-group { opacity: 1 !important; }
+  .flow-segment.is-active .flow-path { filter: none; stroke-width: 1.6; }
+  #viewport { transform: none !important; }
+  .sheet-bg { filter: none; }
+}
+
+.sheet-host { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">IDEF0</span>
+      <span class="brand-sub">功能模型</span>
+      <span class="brand-title" title="订单履约管理">订单履约管理</span>
+    </div>
+    <nav class="crumbs" id="crumbs" aria-label="层级导航"></nav>
+    <span class="node-chip" id="node-chip" title="当前图节点">A-0</span>
+    <div class="tools">
+      <button type="button" class="tool" data-action="tree" title="层级树 (G)">层级</button>
+      <button type="button" class="tool" data-action="motion" title="箭头流动效果 (M)" aria-pressed="false">流动</button>
+      <button type="button" class="tool" data-action="theme" title="切换主题 (T)">主题</button>
+      <button type="button" class="tool" data-action="print" title="打印当前层级">打印</button>
+      <button type="button" class="tool" data-action="help" title="读图说明 (?)">说明</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage" id="stage" aria-label="IDEF0 图">
+      <div class="sheet-host" id="sheet-host"></div>
+      <div class="zoom" role="group" aria-label="缩放">
+        <button type="button" data-action="zoom-out" title="缩小">−</button>
+        <button type="button" data-action="zoom-fit" title="适应窗口 (F)">适应</button>
+        <button type="button" data-action="zoom-in" title="放大">+</button>
+        <span class="zoom-level" aria-live="polite">100%</span>
+      </div>
+    </section>
+
+    <aside class="inspector" aria-hidden="true" aria-label="活动详情"></aside>
+  </main>
+
+  <footer class="statusbar">
+    <div class="legend-compact" aria-label="ICOM 图例">
+      <span class="legend-item"><span class="legend-line in"></span>输入 I</span>
+      <span class="legend-item"><span class="legend-line ctrl"></span>控制 C</span>
+      <span class="legend-item"><span class="legend-line out"></span>输出 O</span>
+      <span class="legend-item"><span class="legend-line mech"></span>机制 M</span>
+    </div>
+    <span class="status-text" id="status-text"></span>
+  </footer>
+</div>
+
+<noscript><div style="padding:24px;font-family:sans-serif">这个单文件 IDEF0 阅读器需要 JavaScript 才能切换层级。</div></noscript>
+
+<div class="menu" id="context-menu" role="menu" hidden>
+  <div class="menu-title">活动</div>
+  <button type="button" data-menu="open" role="menuitem">打开拆解图</button>
+  <button type="button" data-menu="details" role="menuitem">查看详情</button>
+  <button type="button" data-menu="copy" role="menuitem">复制活动编号</button>
+  <button type="button" data-menu="parent" role="menuitem">返回上层图</button>
+</div>
+
+<aside class="drawer" id="tree-drawer" aria-hidden="true" aria-label="层级树">
+  <h2>层级树 · 5 张图</h2>
+  <ul class="tree-list"></ul>
+  <button type="button" class="btn" data-close-drawer style="margin-top:12px">关闭</button>
+</aside>
+
+<div class="modal" id="help-modal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <button type="button" class="dialog-close" data-close-modal aria-label="关闭">×</button>
+    <h2 id="help-title">IDEF0 读图与操作</h2>
+    <p class="lead">订单履约管理 · 所有层级已内嵌在这一个 HTML 中。地址栏的 <code>#/A2</code> 可直接分享某一层，浏览器前进/后退可切换层级。</p>
+    <p class="hint"><b>快速操作：</b>单击活动看详情与流动；双击 / Enter / 右键打开拆解；Shift + 右键打开菜单。</p>
+    <div class="icom-key">
+      <div><b>I</b> 输入 · 左：被活动转换的事物</div>
+      <div><b>C</b> 控制 · 上：约束活动如何做的规则</div>
+      <div><b>O</b> 输出 · 右：活动产生的结果</div>
+      <div><b>M</b> 机制 · 下：执行活动的资源</div>
+    </div>
+    <h3>读图</h3>
+    <ul>
+      <li>方框右下角的编号是活动节点号：上下文图为 A-0，其唯一活动为 A0，下一层为 A1、A2…，再下一层为 A11、A12…</li>
+      <li>右上角带 <b>＋</b> 的方框有下一层拆解图；双击、右键或选中后按 Enter 打开，页面不会离开当前文件。</li>
+      <li>单击活动会展示它的 ICOM，并只让实际进入或离开该活动的那条分支产生流动；共享主干以及到该分支为止的母线保持高亮，越过该分叉点的母线和其他分支不会联动。按 <b>M</b> 或“流动”按钮可让全图持续流动。</li>
+      <li>上层边界的箭头在子图中延续；同一输出可以分支，多个输出也可以汇合。</li>
+      <li>顶部信息栏给出 used at、作者、项目、日期、版本、状态与上下文；底部信息栏给出节点号、标题与页码。</li>
+    </ul>
+    <h3>操作</h3>
+    <div class="shortcut-grid">
+      <kbd>单击</kbd><span>查看活动详情，只让实际进出该活动的分支流动</span>
+      <kbd>流标签</kbd><span>高亮这条流；再次点击或点空白处取消</span>
+      <kbd>双击 / Enter</kbd><span>在当前 HTML 内打开下一层</span>
+      <kbd>右键</kbd><span>直接打开下一层；叶子活动打开菜单</span>
+      <kbd>Shift + 右键</kbd><span>操作菜单：拆解图、详情、复制编号、返回上层</span>
+      <kbd>M</kbd><span>全图流动效果</span>
+      <kbd>G</kbd><span>层级树</span>
+      <kbd>F / 0</kbd><span>适应窗口</span>
+      <kbd>T</kbd><span>切换明暗主题</span>
+      <kbd>?</kbd><span>打开本说明</span>
+    </div>
+    <h3>模型</h3>
+    <ul>
+      <li>项目：订单履约数字化 · 作者：示例作者 · 状态：DRAFT · 日期：2026-12-10</li>
+      <li>目的：说明订单履约从接单到结算的功能分解、ICOM 约束与异常反馈。</li>
+      <li>观点：履约运营与系统架构</li>
+      <li>共 5 张图 · 16 个活动 · 3 层 · 单个 HTML</li>
+    </ul>
+  </div>
+</div>
+
+<template data-node="A-0"><svg class="diagram" viewBox="0 0 1060 594" data-sheet-width="1060" data-sheet-height="594" data-idef0-node="A-0" role="img" aria-labelledby="idef0-title idef0-desc">
+      <title id="idef0-title">A-0 订单履约管理</title>
+      <desc id="idef0-desc">IDEF0 功能分解图：订单履约管理。1 个活动。双击可拆解的活动打开下一层。</desc>
+      <defs>
+        <marker id="arrow-in" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-in" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-ctrl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-ctrl" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-out" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-out" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-mech" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-mech" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+      </defs>
+      <g class="viewport" id="viewport">
+        <g class="sheet">
+          <rect class="sheet-bg" x="12" y="12" width="1036" height="570" rx="8"/>
+          <g class="info-block top-info">
+        <rect class="info-bg" x="24" y="24" width="1012" height="94"/>
+        <line class="info-line" x1="24" y1="24" x2="24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="32" y="35" text-anchor="start">USED AT · IDEF0</text>
+<text class="info-value" x="32" y="48" font-size="10.5" text-anchor="start">订单履约数字化</text>
+        </g>
+<line class="info-line" x1="297.24" y1="24" x2="297.24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="305.24" y="35" text-anchor="start">AUTHOR</text>
+<text class="info-value" x="305.24" y="48" font-size="10.5" text-anchor="start">示例作者</text>
+        </g>
+<line class="info-line" x1="449.04" y1="24" x2="449.04" y2="54"/><g class="info-cell">
+          <text class="info-key" x="457.04" y="35" text-anchor="start">PROJECT</text>
+<text class="info-value" x="457.04" y="48" font-size="10.5" text-anchor="start">订单履约数字化</text>
+        </g>
+<line class="info-line" x1="681.8" y1="24" x2="681.8" y2="54"/><g class="info-cell">
+          <text class="info-key" x="689.8" y="35" text-anchor="start">DATE</text>
+<text class="info-value" x="689.8" y="48" font-size="10.5" text-anchor="start">2026-12-10</text>
+        </g>
+<line class="info-line" x1="803.24" y1="24" x2="803.24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="811.24" y="35" text-anchor="start">REV</text>
+<text class="info-value" x="811.24" y="48" font-size="10.5" text-anchor="start">1</text>
+        </g>
+<line class="info-line" x1="884.2" y1="24" x2="884.2" y2="54"/><g class="info-cell">
+          <text class="info-key" x="892.2" y="35" text-anchor="start">CONTEXT</text>
+<text class="info-value" x="892.2" y="48" font-size="10.5" text-anchor="start">A-0</text>
+        </g>
+        <line class="info-line" x1="24" y1="54" x2="1036" y2="54"/>
+        <line class="info-line" x1="24" y1="54" x2="24" y2="84"/><g class="info-cell">
+          <text class="info-key" x="32" y="65" text-anchor="start">NOTES</text>
+<text class="info-value" x="32" y="78" font-size="10.5" text-anchor="start">说明订单履约从接单到结算的功能分解、ICOM 约束与异常反馈。</text>
+        </g>
+<line class="info-line" x1="610.96" y1="54" x2="610.96" y2="84"/><g class="info-cell">
+          <text class="info-key" x="618.96" y="65" text-anchor="start">READER</text>
+<text class="info-value" x="618.96" y="78" font-size="10.5" text-anchor="start">履约运营与系统架构</text>
+        </g>
+<line class="info-line" x1="874.08" y1="54" x2="874.08" y2="84"/><g class="info-cell">
+          <text class="info-key" x="882.08" y="65" text-anchor="start">STATUS</text>
+<text class="info-value" x="882.08" y="78" font-size="10.5" text-anchor="start">DRAFT</text>
+        </g>
+        <line class="info-line" x1="24" y1="84" x2="1036" y2="84"/>
+        <text class="info-key" x="34" y="97">STATUS</text>
+        <g class="status-chip" transform="translate(86 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">WORKING</text>
+          </g><g class="status-chip is-active" transform="translate(194 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">DRAFT</text>
+          </g><g class="status-chip" transform="translate(302 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">RECOMMENDED</text>
+          </g><g class="status-chip" transform="translate(410 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">PUBLICATION</text>
+          </g>
+        <text class="info-key" x="1026" y="97" text-anchor="end">SHEET 1 / 5</text>
+      </g>
+          <g class="info-block bottom-info">
+        <rect class="info-bg" x="24" y="514" width="1012" height="56"/>
+        <line class="info-line" x1="24" y1="514" x2="1036" y2="514"/>
+        <line class="info-line" x1="174" y1="514" x2="174" y2="570"/>
+        <line class="info-line" x1="896" y1="514" x2="896" y2="570"/>
+        <text class="info-key" x="34" y="530">NODE</text>
+        <text class="bottom-node" x="34" y="556">A-0</text>
+        <text class="info-key" x="186" y="530">TITLE</text>
+        <text class="bottom-title" x="535" y="553" text-anchor="middle">订单履约管理</text>
+        <text class="info-key" x="908" y="530">NUMBER</text>
+        <text class="bottom-number" x="908" y="554">1 / 5</text>
+      </g>
+          <rect class="frame-outer" x="18" y="18" width="1024" height="558"/>
+          <rect class="frame-inner" x="24" y="24" width="1012" height="546"/>
+
+          <g class="activities">
+      <g class="activity" data-tone="0" data-activity-id="order_fulfillment" data-number="A0" data-label="订单履约管理" data-page="#/A0" tabindex="0" role="button" aria-label="A0 订单履约管理，可拆解，双击或右键打开 A0 拆解图">
+        <rect class="activity-box" x="320" y="228" width="420" height="160" rx="3"/>
+        <rect class="activity-edge" x="320" y="228" width="3.5" height="160" rx="1.5"/>
+<text class="activity-label" x="530" y="303.5" text-anchor="middle">订单履约管理</text>
+<text class="activity-note" x="530" y="326.5" text-anchor="middle">接收客户订单与支付结果，按策略完成分配、拣货、发运与结算。</text>
+        <text class="activity-number" x="731" y="381" text-anchor="end">A0</text>
+<g class="decomp-badge" aria-hidden="true" transform="translate(722 235)">
+          <rect class="badge-disc" width="11" height="11" rx="2.5"/>
+          <path class="badge-plus" d="M5.5 2.4v6.2M2.4 5.5h6.2"/>
+        </g>
+        <title>A0 订单履约管理 — 接收客户订单与支付结果，按策略完成分配、拣货、发运与结算。（双击打开拆解图）</title>
+      </g>
+          </g>
+
+          <g class="flows">
+      <g class="flow flow-in" data-flow-id="boundary-input-order" data-flow-mode="single" data-flow-to="order_fulfillment">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 281.33 L320 281.33" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M24 281.33 L320 281.33"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-input-order" data-flow-label="客户订单" role="button" tabindex="0" aria-label="高亮流：客户订单" aria-pressed="false">
+        <rect class="flow-label-hit" x="146.08" y="261.33" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="172" y="272.33" text-anchor="middle">客户订单</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="boundary-input-payment" data-flow-mode="single" data-flow-to="order_fulfillment">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 334.67 L320 334.67" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M24 334.67 L320 334.67"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-input-payment" data-flow-label="支付结果" role="button" tabindex="0" aria-label="高亮流：支付结果" aria-pressed="false">
+        <rect class="flow-label-hit" x="146.08" y="314.67" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="172" y="325.67" text-anchor="middle">支付结果</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="boundary-control-policy" data-flow-mode="single" data-flow-to="order_fulfillment">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M425 128 L425 228" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M425 128 L425 228"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-control-policy" data-flow-label="履约策略" role="button" tabindex="0" aria-label="高亮流：履约策略" aria-pressed="false">
+        <rect class="flow-label-hit" x="430" y="167" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="432" y="178" text-anchor="start">履约策略</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="boundary-control-sla" data-flow-mode="single" data-flow-to="order_fulfillment">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M530 128 L530 228" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M530 128 L530 228"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-control-sla" data-flow-label="服务等级协议" role="button" tabindex="0" aria-label="高亮流：服务等级协议" aria-pressed="false">
+        <rect class="flow-label-hit" x="535" y="167" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="537" y="178" text-anchor="start">服务等级协议</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="boundary-control-compliance" data-flow-mode="single" data-flow-to="order_fulfillment">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M635 128 L635 228" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M635 128 L635 228"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-control-compliance" data-flow-label="合规与风控规则" role="button" tabindex="0" aria-label="高亮流：合规与风控规则" aria-pressed="false">
+        <rect class="flow-label-hit" x="640" y="167" width="87.72" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="642" y="178" text-anchor="start">合规与风控规则</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="boundary-output-delivered" data-flow-mode="single" data-flow-from="order_fulfillment">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M740 268 L1036 268" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M740 268 L1036 268"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-output-delivered" data-flow-label="已交付订单" role="button" tabindex="0" aria-label="高亮流：已交付订单" aria-pressed="false">
+        <rect class="flow-label-hit" x="856.1" y="248" width="63.8" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="888" y="259" text-anchor="middle">已交付订单</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="boundary-output-settlement" data-flow-mode="single" data-flow-from="order_fulfillment">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M740 308 L1036 308" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M740 308 L1036 308"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-output-settlement" data-flow-label="履约结算单" role="button" tabindex="0" aria-label="高亮流：履约结算单" aria-pressed="false">
+        <rect class="flow-label-hit" x="856.1" y="288" width="63.8" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="888" y="299" text-anchor="middle">履约结算单</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="boundary-output-report" data-flow-mode="single" data-flow-from="order_fulfillment">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M740 348 L1036 348" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M740 348 L1036 348"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-output-report" data-flow-label="履约分析报告" role="button" tabindex="0" aria-label="高亮流：履约分析报告" aria-pressed="false">
+        <rect class="flow-label-hit" x="850.12" y="328" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="888" y="339" text-anchor="middle">履约分析报告</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="boundary-mechanism-oms" data-flow-mode="single" data-flow-to="order_fulfillment">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M404 504 L404 388" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M404 504 L404 388"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-mechanism-oms" data-flow-label="OMS 订单系统" role="button" tabindex="0" aria-label="高亮流：OMS 订单系统" aria-pressed="false">
+        <rect class="flow-label-hit" x="409" y="435" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="411" y="446" text-anchor="start">OMS 订单系统</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="boundary-mechanism-wms" data-flow-mode="single" data-flow-to="order_fulfillment">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M488 504 L488 388" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M488 504 L488 388"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-mechanism-wms" data-flow-label="WMS 仓储系统" role="button" tabindex="0" aria-label="高亮流：WMS 仓储系统" aria-pressed="false">
+        <rect class="flow-label-hit" x="493" y="435" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="495" y="446" text-anchor="start">WMS 仓储系统</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="boundary-mechanism-tms" data-flow-mode="single" data-flow-to="order_fulfillment">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M572 504 L572 388" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M572 504 L572 388"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-mechanism-tms" data-flow-label="TMS 运输系统" role="button" tabindex="0" aria-label="高亮流：TMS 运输系统" aria-pressed="false">
+        <rect class="flow-label-hit" x="577" y="435" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="579" y="446" text-anchor="start">TMS 运输系统</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="boundary-mechanism-ops" data-flow-mode="single" data-flow-to="order_fulfillment">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M656 504 L656 388" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M656 504 L656 388"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="boundary-mechanism-ops" data-flow-label="履约运营团队" role="button" tabindex="0" aria-label="高亮流：履约运营团队" aria-pressed="false">
+        <rect class="flow-label-hit" x="661" y="435" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="663" y="446" text-anchor="start">履约运营团队</text>
+      </g>
+          </g>
+        </g>
+      </g>
+    </svg></template>
+<template data-node="A0"><svg class="diagram" viewBox="0 0 1658 934" data-sheet-width="1658" data-sheet-height="934" data-idef0-node="A0" role="img" aria-labelledby="idef0-title idef0-desc">
+      <title id="idef0-title">A0 订单履约管理</title>
+      <desc id="idef0-desc">IDEF0 功能分解图：订单履约管理。6 个活动。双击可拆解的活动打开下一层。</desc>
+      <defs>
+        <marker id="arrow-in" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-in" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-ctrl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-ctrl" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-out" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-out" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-mech" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-mech" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+      </defs>
+      <g class="viewport" id="viewport">
+        <g class="sheet">
+          <rect class="sheet-bg" x="12" y="12" width="1634" height="910" rx="8"/>
+          <g class="info-block top-info">
+        <rect class="info-bg" x="24" y="24" width="1610" height="94"/>
+        <line class="info-line" x1="24" y1="24" x2="24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="32" y="35" text-anchor="start">USED AT · IDEF0</text>
+<text class="info-value" x="32" y="48" font-size="10.5" text-anchor="start">订单履约数字化</text>
+        </g>
+<line class="info-line" x1="458.7" y1="24" x2="458.7" y2="54"/><g class="info-cell">
+          <text class="info-key" x="466.7" y="35" text-anchor="start">AUTHOR</text>
+<text class="info-value" x="466.7" y="48" font-size="10.5" text-anchor="start">示例作者</text>
+        </g>
+<line class="info-line" x1="700.2" y1="24" x2="700.2" y2="54"/><g class="info-cell">
+          <text class="info-key" x="708.2" y="35" text-anchor="start">PROJECT</text>
+<text class="info-value" x="708.2" y="48" font-size="10.5" text-anchor="start">订单履约数字化</text>
+        </g>
+<line class="info-line" x1="1070.5" y1="24" x2="1070.5" y2="54"/><g class="info-cell">
+          <text class="info-key" x="1078.5" y="35" text-anchor="start">DATE</text>
+<text class="info-value" x="1078.5" y="48" font-size="10.5" text-anchor="start">2026-12-10</text>
+        </g>
+<line class="info-line" x1="1263.7" y1="24" x2="1263.7" y2="54"/><g class="info-cell">
+          <text class="info-key" x="1271.7" y="35" text-anchor="start">REV</text>
+<text class="info-value" x="1271.7" y="48" font-size="10.5" text-anchor="start">1</text>
+        </g>
+<line class="info-line" x1="1392.5" y1="24" x2="1392.5" y2="54"/><g class="info-cell">
+          <text class="info-key" x="1400.5" y="35" text-anchor="start">CONTEXT</text>
+<text class="info-value" x="1400.5" y="48" font-size="10.5" text-anchor="start">A-0</text>
+        </g>
+        <line class="info-line" x1="24" y1="54" x2="1634" y2="54"/>
+        <line class="info-line" x1="24" y1="54" x2="24" y2="84"/><g class="info-cell">
+          <text class="info-key" x="32" y="65" text-anchor="start">NOTES</text>
+<text class="info-value" x="32" y="78" font-size="10.5" text-anchor="start">说明订单履约从接单到结算的功能分解、ICOM 约束与异常反馈。</text>
+        </g>
+<line class="info-line" x1="957.8" y1="54" x2="957.8" y2="84"/><g class="info-cell">
+          <text class="info-key" x="965.8" y="65" text-anchor="start">READER</text>
+<text class="info-value" x="965.8" y="78" font-size="10.5" text-anchor="start">履约运营与系统架构</text>
+        </g>
+<line class="info-line" x1="1376.4" y1="54" x2="1376.4" y2="84"/><g class="info-cell">
+          <text class="info-key" x="1384.4" y="65" text-anchor="start">STATUS</text>
+<text class="info-value" x="1384.4" y="78" font-size="10.5" text-anchor="start">DRAFT</text>
+        </g>
+        <line class="info-line" x1="24" y1="84" x2="1634" y2="84"/>
+        <text class="info-key" x="34" y="97">STATUS</text>
+        <g class="status-chip" transform="translate(86 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">WORKING</text>
+          </g><g class="status-chip is-active" transform="translate(194 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">DRAFT</text>
+          </g><g class="status-chip" transform="translate(302 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">RECOMMENDED</text>
+          </g><g class="status-chip" transform="translate(410 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">PUBLICATION</text>
+          </g>
+        <text class="info-key" x="1624" y="97" text-anchor="end">SHEET 2 / 5</text>
+      </g>
+          <g class="info-block bottom-info">
+        <rect class="info-bg" x="24" y="854" width="1610" height="56"/>
+        <line class="info-line" x1="24" y1="854" x2="1634" y2="854"/>
+        <line class="info-line" x1="174" y1="854" x2="174" y2="910"/>
+        <line class="info-line" x1="1494" y1="854" x2="1494" y2="910"/>
+        <text class="info-key" x="34" y="870">NODE</text>
+        <text class="bottom-node" x="34" y="896">A0</text>
+        <text class="info-key" x="186" y="870">TITLE</text>
+        <text class="bottom-title" x="834" y="893" text-anchor="middle">订单履约管理</text>
+        <text class="info-key" x="1506" y="870">NUMBER</text>
+        <text class="bottom-number" x="1506" y="894">2 / 5</text>
+      </g>
+          <rect class="frame-outer" x="18" y="18" width="1622" height="898"/>
+          <rect class="frame-inner" x="24" y="24" width="1610" height="886"/>
+
+          <g class="activities">
+      <g class="activity" data-tone="0" data-activity-id="receive" data-number="A1" data-label="接收订单" tabindex="0" role="button" aria-label="A1 接收订单，查看详情">
+        <rect class="activity-box" x="172" y="222" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="172" y="222" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="254" y="253.5" text-anchor="middle">接收订单</text>
+<text class="activity-note" x="254" y="276.5" text-anchor="middle">校验支付与合规性，形</text><text class="activity-note" x="254" y="288.5" text-anchor="middle">成有效订单。</text>
+        <text class="activity-number" x="327" y="299" text-anchor="end">A1</text>
+
+        <title>A1 接收订单 — 校验支付与合规性，形成有效订单。</title>
+      </g>
+      <g class="activity" data-tone="1" data-activity-id="allocate" data-number="A2" data-label="库存分配" data-page="#/A2" tabindex="0" role="button" aria-label="A2 库存分配，可拆解，双击或右键打开 A2 拆解图">
+        <rect class="activity-box" x="400" y="314" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="400" y="314" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="482" y="345.5" text-anchor="middle">库存分配</text>
+<text class="activity-note" x="482" y="368.5" text-anchor="middle">按履约策略选择仓库并</text><text class="activity-note" x="482" y="380.5" text-anchor="middle">锁定库存。</text>
+        <text class="activity-number" x="555" y="391" text-anchor="end">A2</text>
+<g class="decomp-badge" aria-hidden="true" transform="translate(546 321)">
+          <rect class="badge-disc" width="11" height="11" rx="2.5"/>
+          <path class="badge-plus" d="M5.5 2.4v6.2M2.4 5.5h6.2"/>
+        </g>
+        <title>A2 库存分配 — 按履约策略选择仓库并锁定库存。（双击打开拆解图）</title>
+      </g>
+      <g class="activity" data-tone="2" data-activity-id="pick" data-number="A3" data-label="拣货包装" data-page="#/A3" tabindex="0" role="button" aria-label="A3 拣货包装，可拆解，双击或右键打开 A3 拆解图">
+        <rect class="activity-box" x="628" y="406" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="628" y="406" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="710" y="437.5" text-anchor="middle">拣货包装</text>
+<text class="activity-note" x="710" y="460.5" text-anchor="middle">按分配结果生成任务、</text><text class="activity-note" x="710" y="472.5" text-anchor="middle">拣货复核并包装。</text>
+        <text class="activity-number" x="783" y="483" text-anchor="end">A3</text>
+<g class="decomp-badge" aria-hidden="true" transform="translate(774 413)">
+          <rect class="badge-disc" width="11" height="11" rx="2.5"/>
+          <path class="badge-plus" d="M5.5 2.4v6.2M2.4 5.5h6.2"/>
+        </g>
+        <title>A3 拣货包装 — 按分配结果生成任务、拣货复核并包装。（双击打开拆解图）</title>
+      </g>
+      <g class="activity" data-tone="3" data-activity-id="ship" data-number="A4" data-label="承运发运" data-page="#/A4" tabindex="0" role="button" aria-label="A4 承运发运，可拆解，双击或右键打开 A4 拆解图">
+        <rect class="activity-box" x="856" y="498" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="856" y="498" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="938" y="529.5" text-anchor="middle">承运发运</text>
+<text class="activity-note" x="938" y="552.5" text-anchor="middle">预约运力、装车发运并</text><text class="activity-note" x="938" y="564.5" text-anchor="middle">确认签收。</text>
+        <text class="activity-number" x="1011" y="575" text-anchor="end">A4</text>
+<g class="decomp-badge" aria-hidden="true" transform="translate(1002 505)">
+          <rect class="badge-disc" width="11" height="11" rx="2.5"/>
+          <path class="badge-plus" d="M5.5 2.4v6.2M2.4 5.5h6.2"/>
+        </g>
+        <title>A4 承运发运 — 预约运力、装车发运并确认签收。（双击打开拆解图）</title>
+      </g>
+      <g class="activity" data-tone="4" data-activity-id="exception" data-number="A5" data-label="异常处理" tabindex="0" role="button" aria-label="A5 异常处理，查看详情">
+        <rect class="activity-box" x="1084" y="590" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="1084" y="590" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="1166" y="621.5" text-anchor="middle">异常处理</text>
+<text class="activity-note" x="1166" y="644.5" text-anchor="middle">针对缺货与超时形成调</text><text class="activity-note" x="1166" y="656.5" text-anchor="middle">整指令。</text>
+        <text class="activity-number" x="1239" y="667" text-anchor="end">A5</text>
+
+        <title>A5 异常处理 — 针对缺货与超时形成调整指令。</title>
+      </g>
+      <g class="activity" data-tone="5" data-activity-id="settle" data-number="A6" data-label="履约结算" tabindex="0" role="button" aria-label="A6 履约结算，查看详情">
+        <rect class="activity-box" x="1312" y="682" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="1312" y="682" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="1394" y="713.5" text-anchor="middle">履约结算</text>
+<text class="activity-note" x="1394" y="736.5" text-anchor="middle">依据运单计算费用并产</text><text class="activity-note" x="1394" y="748.5" text-anchor="middle">出报告。</text>
+        <text class="activity-number" x="1467" y="759" text-anchor="end">A6</text>
+
+        <title>A6 履约结算 — 依据运单计算费用并产出报告。</title>
+      </g>
+          </g>
+
+          <g class="flows">
+      <g class="flow flow-in" data-flow-id="A0-flow-1" data-flow-mode="single" data-flow-to="receive">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 250 L172 250" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M24 250 L172 250"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-1" data-flow-label="客户订单" role="button" tabindex="0" aria-label="高亮流：客户订单" aria-pressed="false">
+        <rect class="flow-label-hit" x="32" y="230" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="34" y="241" text-anchor="start">客户订单</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-2" data-flow-mode="single" data-flow-to="receive">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 278 L172 278" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M24 278 L172 278"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-2" data-flow-label="支付结果" role="button" tabindex="0" aria-label="高亮流：支付结果" aria-pressed="false">
+        <rect class="flow-label-hit" x="32" y="258" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="34" y="269" text-anchor="start">支付结果</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="A0-flow-19" data-flow-mode="single" data-flow-to="ship">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M938 844 L938 582" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M938 844 L938 582"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-19" data-flow-label="TMS 运输系统" role="button" tabindex="0" aria-label="高亮流：TMS 运输系统" aria-pressed="false">
+        <rect class="flow-label-hit" x="943" y="803" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="945" y="814" text-anchor="start">TMS 运输系统</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A0-flow-30" data-flow-mode="single" data-flow-from="ship">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1020 554 L1634 554" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1020 554 L1634 554"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-30" data-flow-label="已交付订单" role="button" tabindex="0" aria-label="高亮流：已交付订单" aria-pressed="false">
+        <rect class="flow-label-hit" x="1562.2" y="534" width="63.8" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1624" y="545" text-anchor="end">已交付订单</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A0-flow-31" data-flow-mode="single" data-flow-from="settle">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1476 710 L1634 710" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1476 710 L1634 710"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-31" data-flow-label="履约结算单" role="button" tabindex="0" aria-label="高亮流：履约结算单" aria-pressed="false">
+        <rect class="flow-label-hit" x="1562.2" y="690" width="63.8" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1624" y="701" text-anchor="end">履约结算单</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A0-flow-32" data-flow-mode="single" data-flow-from="settle">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1476 738 L1634 738" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1476 738 L1634 738"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-32" data-flow-label="履约分析报告" role="button" tabindex="0" aria-label="高亮流：履约分析报告" aria-pressed="false">
+        <rect class="flow-label-hit" x="1550.24" y="718" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1624" y="729" text-anchor="end">履约分析报告</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-23" data-flow-mode="single" data-flow-from="receive" data-flow-to="allocate">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M336 264 L354 264 L354 342 L400 342" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M336 264 L354 264 L354 342 L400 342"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-23" data-flow-label="有效订单" role="button" tabindex="0" aria-label="高亮流：有效订单" aria-pressed="false">
+        <rect class="flow-label-hit" x="362" y="281" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="364" y="292" text-anchor="start">有效订单</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-24" data-flow-mode="single" data-flow-from="allocate" data-flow-to="pick">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M564 370 L582 370 L582 434 L628 434" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M564 370 L582 370 L582 434 L628 434"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-24" data-flow-label="分配结果" role="button" tabindex="0" aria-label="高亮流：分配结果" aria-pressed="false">
+        <rect class="flow-label-hit" x="590" y="380" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="592" y="391" text-anchor="start">分配结果</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-25" data-flow-mode="single" data-flow-from="allocate" data-flow-to="exception">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M564 342 L576 342 L576 248 L1072 248 L1072 632 L1084 632" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M564 342 L576 342 L576 248 L1072 248 L1072 632 L1084 632"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-25" data-flow-label="缺货清单" role="button" tabindex="0" aria-label="高亮流：缺货清单" aria-pressed="false">
+        <rect class="flow-label-hit" x="798.08" y="228" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="824" y="239" text-anchor="middle">缺货清单</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-28" data-flow-mode="single" data-flow-from="pick" data-flow-to="ship">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M792 448 L810 448 L810 540 L856 540" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M792 448 L810 448 L810 540 L856 540"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-28" data-flow-label="待发包裹" role="button" tabindex="0" aria-label="高亮流：待发包裹" aria-pressed="false">
+        <rect class="flow-label-hit" x="818" y="472" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="820" y="483" text-anchor="start">待发包裹</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-29" data-flow-mode="single" data-flow-from="ship" data-flow-to="settle">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1020 526 L1032 526 L1032 432 L1300 432 L1300 724 L1312 724" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M1020 526 L1032 526 L1032 432 L1300 432 L1300 724 L1312 724"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-29" data-flow-label="运单信息" role="button" tabindex="0" aria-label="高亮流：运单信息" aria-pressed="false">
+        <rect class="flow-label-hit" x="1140.08" y="412" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="1166" y="423" text-anchor="middle">运单信息</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-compliance" data-flow-mode="fanout" data-flow-targets="receive allocate exception settle">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M254 128 L254 142"/>
+          <path class="flow-motion" d="M254 128 L254 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="allocate exception settle">
+          <path class="flow-path" d="M254 142 L509.33 142"/>
+          <path class="flow-motion" d="M254 142 L509.33 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="exception settle">
+          <path class="flow-path" d="M509.33 142 L1138.67 142"/>
+          <path class="flow-motion" d="M509.33 142 L1138.67 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="settle">
+          <path class="flow-path" d="M1138.67 142 L1421.33 142"/>
+          <path class="flow-motion" d="M1138.67 142 L1421.33 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="receive">
+          <path class="flow-path" d="M254 142 L254 222" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M254 142 L254 222"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="allocate">
+          <path class="flow-path" d="M509.33 142 L509.33 314" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M509.33 142 L509.33 314"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="exception">
+          <path class="flow-path" d="M1138.67 142 L1138.67 590" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M1138.67 142 L1138.67 590"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="settle">
+          <path class="flow-path" d="M1421.33 142 L1421.33 682" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M1421.33 142 L1421.33 682"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-control-compliance" data-flow-label="合规与风控规则" role="button" tabindex="0" aria-label="高亮流：合规与风控规则" aria-pressed="false">
+        <rect class="flow-label-hit" x="258" y="147" width="87.72" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="260" y="158" text-anchor="start">合规与风控规则</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-policy" data-flow-mode="fanout" data-flow-targets="allocate pick ship settle">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M454.67 128 L454.67 160"/>
+          <path class="flow-motion" d="M454.67 128 L454.67 160"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="pick ship settle">
+          <path class="flow-path" d="M454.67 160 L737.33 160"/>
+          <path class="flow-motion" d="M454.67 160 L737.33 160"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="ship settle">
+          <path class="flow-path" d="M737.33 160 L965.33 160"/>
+          <path class="flow-motion" d="M737.33 160 L965.33 160"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="settle">
+          <path class="flow-path" d="M965.33 160 L1366.67 160"/>
+          <path class="flow-motion" d="M965.33 160 L1366.67 160"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="allocate">
+          <path class="flow-path" d="M454.67 160 L454.67 314" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M454.67 160 L454.67 314"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="pick">
+          <path class="flow-path" d="M737.33 160 L737.33 406" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M737.33 160 L737.33 406"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="ship">
+          <path class="flow-path" d="M965.33 160 L965.33 498" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M965.33 160 L965.33 498"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="settle">
+          <path class="flow-path" d="M1366.67 160 L1366.67 682" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M1366.67 160 L1366.67 682"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-control-policy" data-flow-label="履约策略" role="button" tabindex="0" aria-label="高亮流：履约策略" aria-pressed="false">
+        <rect class="flow-label-hit" x="458.67" y="145" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="460.67" y="156" text-anchor="start">履约策略</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-sla" data-flow-mode="fanout" data-flow-targets="pick ship exception">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M682.67 128 L682.67 178"/>
+          <path class="flow-motion" d="M682.67 128 L682.67 178"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="ship exception">
+          <path class="flow-path" d="M682.67 178 L910.67 178"/>
+          <path class="flow-motion" d="M682.67 178 L910.67 178"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="exception">
+          <path class="flow-path" d="M910.67 178 L1193.33 178"/>
+          <path class="flow-motion" d="M910.67 178 L1193.33 178"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="pick">
+          <path class="flow-path" d="M682.67 178 L682.67 406" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M682.67 178 L682.67 406"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="ship">
+          <path class="flow-path" d="M910.67 178 L910.67 498" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M910.67 178 L910.67 498"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="exception">
+          <path class="flow-path" d="M1193.33 178 L1193.33 590" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M1193.33 178 L1193.33 590"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-control-sla" data-flow-label="服务等级协议" role="button" tabindex="0" aria-label="高亮流：服务等级协议" aria-pressed="false">
+        <rect class="flow-label-hit" x="686.67" y="143" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="688.67" y="154" text-anchor="start">服务等级协议</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-oms" data-flow-mode="fanout" data-flow-targets="receive allocate settle">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M226.67 844 L226.67 788"/>
+          <path class="flow-motion" d="M226.67 844 L226.67 788"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="allocate settle">
+          <path class="flow-path" d="M226.67 788 L509.33 788"/>
+          <path class="flow-motion" d="M226.67 788 L509.33 788"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="settle">
+          <path class="flow-path" d="M509.33 788 L1394 788"/>
+          <path class="flow-motion" d="M509.33 788 L1394 788"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="receive">
+          <path class="flow-path" d="M226.67 788 L226.67 306" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M226.67 788 L226.67 306"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="allocate">
+          <path class="flow-path" d="M509.33 788 L509.33 398" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M509.33 788 L509.33 398"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="settle">
+          <path class="flow-path" d="M1394 788 L1394 766" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M1394 788 L1394 766"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-mechanism-oms" data-flow-label="OMS 订单系统" role="button" tabindex="0" aria-label="高亮流：OMS 订单系统" aria-pressed="false">
+        <rect class="flow-label-hit" x="230.67" y="819" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="232.67" y="830" text-anchor="start">OMS 订单系统</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-wms" data-flow-mode="fanout" data-flow-targets="allocate pick">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M454.67 844 L454.67 806"/>
+          <path class="flow-motion" d="M454.67 844 L454.67 806"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="pick">
+          <path class="flow-path" d="M454.67 806 L682.67 806"/>
+          <path class="flow-motion" d="M454.67 806 L682.67 806"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="allocate">
+          <path class="flow-path" d="M454.67 806 L454.67 398" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M454.67 806 L454.67 398"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="pick">
+          <path class="flow-path" d="M682.67 806 L682.67 490" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M682.67 806 L682.67 490"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-mechanism-wms" data-flow-label="WMS 仓储系统" role="button" tabindex="0" aria-label="高亮流：WMS 仓储系统" aria-pressed="false">
+        <rect class="flow-label-hit" x="458.67" y="805" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="460.67" y="816" text-anchor="start">WMS 仓储系统</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-ops" data-flow-mode="fanout" data-flow-targets="receive pick exception">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M281.33 844 L281.33 824"/>
+          <path class="flow-motion" d="M281.33 844 L281.33 824"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="pick exception">
+          <path class="flow-path" d="M281.33 824 L737.33 824"/>
+          <path class="flow-motion" d="M281.33 824 L737.33 824"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="exception">
+          <path class="flow-path" d="M737.33 824 L1166 824"/>
+          <path class="flow-motion" d="M737.33 824 L1166 824"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="receive">
+          <path class="flow-path" d="M281.33 824 L281.33 306" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M281.33 824 L281.33 306"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="pick">
+          <path class="flow-path" d="M737.33 824 L737.33 490" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M737.33 824 L737.33 490"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="exception">
+          <path class="flow-path" d="M1166 824 L1166 674" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M1166 824 L1166 674"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-mechanism-ops" data-flow-label="履约运营团队" role="button" tabindex="0" aria-label="高亮流：履约运营团队" aria-pressed="false">
+        <rect class="flow-label-hit" x="285.33" y="791" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="287.33" y="802" text-anchor="start">履约运营团队</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="bundle-internal-exception.adjust" data-flow-mode="fanout" data-flow-targets="allocate pick" data-flow-sources="exception">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1248 632 L1260 632 L1260 698"/>
+          <path class="flow-motion" d="M1248 632 L1260 632 L1260 698"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="allocate pick">
+          <path class="flow-path" d="M1260 698 L616 698"/>
+          <path class="flow-motion" d="M1260 698 L616 698"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="allocate">
+          <path class="flow-path" d="M616 698 L388 698"/>
+          <path class="flow-motion" d="M616 698 L388 698"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="allocate" data-segment-sources="exception">
+          <path class="flow-path" d="M388 698 L388 370 L400 370" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M388 698 L388 370 L400 370"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="pick" data-segment-sources="exception">
+          <path class="flow-path" d="M616 698 L616 462 L628 462" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M616 698 L616 462 L628 462"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-internal-exception.adjust" data-flow-label="调整指令" role="button" tabindex="0" aria-label="高亮流：调整指令" aria-pressed="false">
+        <rect class="flow-label-hit" x="798.08" y="678" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="824" y="689" text-anchor="middle">调整指令</text>
+      </g>
+          </g>
+        </g>
+      </g>
+    </svg></template>
+<template data-node="A2"><svg class="diagram" viewBox="0 0 1202 732" data-sheet-width="1202" data-sheet-height="732" data-idef0-node="A2" role="img" aria-labelledby="idef0-title idef0-desc">
+      <title id="idef0-title">A2 库存分配</title>
+      <desc id="idef0-desc">IDEF0 功能分解图：库存分配。4 个活动。双击可拆解的活动打开下一层。</desc>
+      <defs>
+        <marker id="arrow-in" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-in" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-ctrl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-ctrl" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-out" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-out" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-mech" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-mech" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+      </defs>
+      <g class="viewport" id="viewport">
+        <g class="sheet">
+          <rect class="sheet-bg" x="12" y="12" width="1178" height="708" rx="8"/>
+          <g class="info-block top-info">
+        <rect class="info-bg" x="24" y="24" width="1154" height="94"/>
+        <line class="info-line" x1="24" y1="24" x2="24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="32" y="35" text-anchor="start">USED AT · IDEF0</text>
+<text class="info-value" x="32" y="48" font-size="10.5" text-anchor="start">订单履约数字化</text>
+        </g>
+<line class="info-line" x1="335.58" y1="24" x2="335.58" y2="54"/><g class="info-cell">
+          <text class="info-key" x="343.58" y="35" text-anchor="start">AUTHOR</text>
+<text class="info-value" x="343.58" y="48" font-size="10.5" text-anchor="start">示例作者</text>
+        </g>
+<line class="info-line" x1="508.68" y1="24" x2="508.68" y2="54"/><g class="info-cell">
+          <text class="info-key" x="516.68" y="35" text-anchor="start">PROJECT</text>
+<text class="info-value" x="516.68" y="48" font-size="10.5" text-anchor="start">订单履约数字化</text>
+        </g>
+<line class="info-line" x1="774.1" y1="24" x2="774.1" y2="54"/><g class="info-cell">
+          <text class="info-key" x="782.1" y="35" text-anchor="start">DATE</text>
+<text class="info-value" x="782.1" y="48" font-size="10.5" text-anchor="start">2026-12-10</text>
+        </g>
+<line class="info-line" x1="912.58" y1="24" x2="912.58" y2="54"/><g class="info-cell">
+          <text class="info-key" x="920.58" y="35" text-anchor="start">REV</text>
+<text class="info-value" x="920.58" y="48" font-size="10.5" text-anchor="start">1</text>
+        </g>
+<line class="info-line" x1="1004.9" y1="24" x2="1004.9" y2="54"/><g class="info-cell">
+          <text class="info-key" x="1012.9" y="35" text-anchor="start">CONTEXT</text>
+<text class="info-value" x="1012.9" y="48" font-size="10.5" text-anchor="start">A-0</text>
+        </g>
+        <line class="info-line" x1="24" y1="54" x2="1178" y2="54"/>
+        <line class="info-line" x1="24" y1="54" x2="24" y2="84"/><g class="info-cell">
+          <text class="info-key" x="32" y="65" text-anchor="start">NOTES</text>
+<text class="info-value" x="32" y="78" font-size="10.5" text-anchor="start">说明订单履约从接单到结算的功能分解、ICOM 约束与异常反馈。</text>
+        </g>
+<line class="info-line" x1="693.32" y1="54" x2="693.32" y2="84"/><g class="info-cell">
+          <text class="info-key" x="701.32" y="65" text-anchor="start">READER</text>
+<text class="info-value" x="701.32" y="78" font-size="10.5" text-anchor="start">履约运营与系统架构</text>
+        </g>
+<line class="info-line" x1="993.36" y1="54" x2="993.36" y2="84"/><g class="info-cell">
+          <text class="info-key" x="1001.36" y="65" text-anchor="start">STATUS</text>
+<text class="info-value" x="1001.36" y="78" font-size="10.5" text-anchor="start">DRAFT</text>
+        </g>
+        <line class="info-line" x1="24" y1="84" x2="1178" y2="84"/>
+        <text class="info-key" x="34" y="97">STATUS</text>
+        <g class="status-chip" transform="translate(86 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">WORKING</text>
+          </g><g class="status-chip is-active" transform="translate(194 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">DRAFT</text>
+          </g><g class="status-chip" transform="translate(302 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">RECOMMENDED</text>
+          </g><g class="status-chip" transform="translate(410 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">PUBLICATION</text>
+          </g>
+        <text class="info-key" x="1168" y="97" text-anchor="end">SHEET 3 / 5</text>
+      </g>
+          <g class="info-block bottom-info">
+        <rect class="info-bg" x="24" y="652" width="1154" height="56"/>
+        <line class="info-line" x1="24" y1="652" x2="1178" y2="652"/>
+        <line class="info-line" x1="174" y1="652" x2="174" y2="708"/>
+        <line class="info-line" x1="1038" y1="652" x2="1038" y2="708"/>
+        <text class="info-key" x="34" y="668">NODE</text>
+        <text class="bottom-node" x="34" y="694">A2</text>
+        <text class="info-key" x="186" y="668">TITLE</text>
+        <text class="bottom-title" x="606" y="691" text-anchor="middle">库存分配</text>
+        <text class="info-key" x="1050" y="668">NUMBER</text>
+        <text class="bottom-number" x="1050" y="692">3 / 5</text>
+      </g>
+          <rect class="frame-outer" x="18" y="18" width="1166" height="696"/>
+          <rect class="frame-inner" x="24" y="24" width="1154" height="684"/>
+
+          <g class="activities">
+      <g class="activity" data-tone="0" data-activity-id="check" data-number="A21" data-label="校验库存" tabindex="0" role="button" aria-label="A21 校验库存，查看详情">
+        <rect class="activity-box" x="172" y="222" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="172" y="222" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="254" y="253.5" text-anchor="middle">校验库存</text>
+<text class="activity-note" x="254" y="276.5" text-anchor="middle">读取实时库存并计算缺</text><text class="activity-note" x="254" y="288.5" text-anchor="middle">口。</text>
+        <text class="activity-number" x="327" y="299" text-anchor="end">A21</text>
+
+        <title>A21 校验库存 — 读取实时库存并计算缺口。</title>
+      </g>
+      <g class="activity" data-tone="1" data-activity-id="choose" data-number="A22" data-label="选择履约仓" tabindex="0" role="button" aria-label="A22 选择履约仓，查看详情">
+        <rect class="activity-box" x="400" y="314" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="400" y="314" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="482" y="345.5" text-anchor="middle">选择履约仓</text>
+<text class="activity-note" x="482" y="368.5" text-anchor="middle">按距离、成本与库存择</text><text class="activity-note" x="482" y="380.5" text-anchor="middle">优。</text>
+        <text class="activity-number" x="555" y="391" text-anchor="end">A22</text>
+
+        <title>A22 选择履约仓 — 按距离、成本与库存择优。</title>
+      </g>
+      <g class="activity" data-tone="2" data-activity-id="lock" data-number="A23" data-label="锁定库存" tabindex="0" role="button" aria-label="A23 锁定库存，查看详情">
+        <rect class="activity-box" x="628" y="406" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="628" y="406" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="710" y="437.5" text-anchor="middle">锁定库存</text>
+<text class="activity-note" x="710" y="460.5" text-anchor="middle">写入库存占用并生成分</text><text class="activity-note" x="710" y="472.5" text-anchor="middle">配结果。</text>
+        <text class="activity-number" x="783" y="483" text-anchor="end">A23</text>
+
+        <title>A23 锁定库存 — 写入库存占用并生成分配结果。</title>
+      </g>
+      <g class="activity" data-tone="3" data-activity-id="gap" data-number="A24" data-label="处理库存缺口" tabindex="0" role="button" aria-label="A24 处理库存缺口，查看详情">
+        <rect class="activity-box" x="856" y="498" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="856" y="498" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="938" y="529.5" text-anchor="middle">处理库存缺口</text>
+<text class="activity-note" x="938" y="552.5" text-anchor="middle">根据调整指令生成缺货</text><text class="activity-note" x="938" y="564.5" text-anchor="middle">清单。</text>
+        <text class="activity-number" x="1011" y="575" text-anchor="end">A24</text>
+
+        <title>A24 处理库存缺口 — 根据调整指令生成缺货清单。</title>
+      </g>
+          </g>
+
+          <g class="flows">
+      <g class="flow flow-in" data-flow-id="A2-flow-3" data-flow-mode="single" data-flow-to="gap">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 554 L856 554" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M24 554 L856 554"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A2-flow-3" data-flow-label="调整指令" role="button" tabindex="0" aria-label="高亮流：调整指令" aria-pressed="false">
+        <rect class="flow-label-hit" x="32" y="534" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="34" y="545" text-anchor="start">调整指令</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A2-flow-16" data-flow-mode="single" data-flow-from="lock">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M792 448 L1178 448" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M792 448 L1178 448"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A2-flow-16" data-flow-label="分配结果" role="button" tabindex="0" aria-label="高亮流：分配结果" aria-pressed="false">
+        <rect class="flow-label-hit" x="1118.16" y="428" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1168" y="439" text-anchor="end">分配结果</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A2-flow-17" data-flow-mode="single" data-flow-from="gap">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1020 540 L1178 540" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1020 540 L1178 540"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A2-flow-17" data-flow-label="缺货清单" role="button" tabindex="0" aria-label="高亮流：缺货清单" aria-pressed="false">
+        <rect class="flow-label-hit" x="1118.16" y="520" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1168" y="531" text-anchor="end">缺货清单</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A2-flow-13" data-flow-mode="single" data-flow-from="check" data-flow-to="choose">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M336 278 L354 278 L354 356 L400 356" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M336 278 L354 278 L354 356 L400 356"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A2-flow-13" data-flow-label="可用库存" role="button" tabindex="0" aria-label="高亮流：可用库存" aria-pressed="false">
+        <rect class="flow-label-hit" x="362" y="295" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="364" y="306" text-anchor="start">可用库存</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A2-flow-14" data-flow-mode="single" data-flow-from="check" data-flow-to="gap">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M336 250 L348 250 L348 176 L844 176 L844 526 L856 526" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M336 250 L348 250 L348 176 L844 176 L844 526 L856 526"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A2-flow-14" data-flow-label="库存缺口" role="button" tabindex="0" aria-label="高亮流：库存缺口" aria-pressed="false">
+        <rect class="flow-label-hit" x="570.08" y="156" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="596" y="167" text-anchor="middle">库存缺口</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A2-flow-15" data-flow-mode="single" data-flow-from="choose" data-flow-to="lock">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M564 356 L582 356 L582 434 L628 434" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M564 356 L582 356 L582 434 L628 434"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A2-flow-15" data-flow-label="履约仓方案" role="button" tabindex="0" aria-label="高亮流：履约仓方案" aria-pressed="false">
+        <rect class="flow-label-hit" x="590" y="373" width="63.8" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="592" y="384" text-anchor="start">履约仓方案</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="bundle-input-valid_order" data-flow-mode="fanout" data-flow-targets="check lock">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 264 L42 264"/>
+          <path class="flow-motion" d="M24 264 L42 264"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="lock">
+          <path class="flow-path" d="M42 264 L42 462"/>
+          <path class="flow-motion" d="M42 264 L42 462"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="check">
+          <path class="flow-path" d="M42 264 L172 264" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 264 L172 264"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="lock">
+          <path class="flow-path" d="M42 462 L628 462" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 462 L628 462"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-input-valid_order" data-flow-label="有效订单" role="button" tabindex="0" aria-label="高亮流：有效订单" aria-pressed="false">
+        <rect class="flow-label-hit" x="32" y="243" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="34" y="254" text-anchor="start">有效订单</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-policy" data-flow-mode="fanout" data-flow-targets="check choose">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M254 128 L254 142"/>
+          <path class="flow-motion" d="M254 128 L254 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="choose">
+          <path class="flow-path" d="M254 142 L482 142"/>
+          <path class="flow-motion" d="M254 142 L482 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="check">
+          <path class="flow-path" d="M254 142 L254 222" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M254 142 L254 222"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="choose">
+          <path class="flow-path" d="M482 142 L482 314" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M482 142 L482 314"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-control-policy" data-flow-label="履约策略" role="button" tabindex="0" aria-label="高亮流：履约策略" aria-pressed="false">
+        <rect class="flow-label-hit" x="258" y="147" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="260" y="158" text-anchor="start">履约策略</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-compliance" data-flow-mode="fanout" data-flow-targets="lock gap">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M710 128 L710 160"/>
+          <path class="flow-motion" d="M710 128 L710 160"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="gap">
+          <path class="flow-path" d="M710 160 L938 160"/>
+          <path class="flow-motion" d="M710 160 L938 160"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="lock">
+          <path class="flow-path" d="M710 160 L710 406" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M710 160 L710 406"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="gap">
+          <path class="flow-path" d="M938 160 L938 498" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M938 160 L938 498"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-control-compliance" data-flow-label="合规与风控规则" role="button" tabindex="0" aria-label="高亮流：合规与风控规则" aria-pressed="false">
+        <rect class="flow-label-hit" x="714" y="145" width="87.72" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="716" y="156" text-anchor="start">合规与风控规则</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-wms" data-flow-mode="fanout" data-flow-targets="check choose lock">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M254 642 L254 604"/>
+          <path class="flow-motion" d="M254 642 L254 604"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="choose lock">
+          <path class="flow-path" d="M254 604 L482 604"/>
+          <path class="flow-motion" d="M254 604 L482 604"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="lock">
+          <path class="flow-path" d="M482 604 L682.67 604"/>
+          <path class="flow-motion" d="M482 604 L682.67 604"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="check">
+          <path class="flow-path" d="M254 604 L254 306" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M254 604 L254 306"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="choose">
+          <path class="flow-path" d="M482 604 L482 398" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M482 604 L482 398"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="lock">
+          <path class="flow-path" d="M682.67 604 L682.67 490" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M682.67 604 L682.67 490"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-mechanism-wms" data-flow-label="WMS 仓储系统" role="button" tabindex="0" aria-label="高亮流：WMS 仓储系统" aria-pressed="false">
+        <rect class="flow-label-hit" x="258" y="617" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="260" y="628" text-anchor="start">WMS 仓储系统</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-oms" data-flow-mode="fanout" data-flow-targets="lock gap">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M737.33 642 L737.33 622"/>
+          <path class="flow-motion" d="M737.33 642 L737.33 622"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="gap">
+          <path class="flow-path" d="M737.33 622 L938 622"/>
+          <path class="flow-motion" d="M737.33 622 L938 622"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="lock">
+          <path class="flow-path" d="M737.33 622 L737.33 490" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M737.33 622 L737.33 490"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="gap">
+          <path class="flow-path" d="M938 622 L938 582" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M938 622 L938 582"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-mechanism-oms" data-flow-label="OMS 订单系统" role="button" tabindex="0" aria-label="高亮流：OMS 订单系统" aria-pressed="false">
+        <rect class="flow-label-hit" x="741.33" y="603" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="743.33" y="614" text-anchor="start">OMS 订单系统</text>
+      </g>
+          </g>
+        </g>
+      </g>
+    </svg></template>
+<template data-node="A3"><svg class="diagram" viewBox="0 0 1060 586" data-sheet-width="1060" data-sheet-height="586" data-idef0-node="A3" role="img" aria-labelledby="idef0-title idef0-desc">
+      <title id="idef0-title">A3 拣货包装</title>
+      <desc id="idef0-desc">IDEF0 功能分解图：拣货包装。3 个活动。双击可拆解的活动打开下一层。</desc>
+      <defs>
+        <marker id="arrow-in" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-in" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-ctrl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-ctrl" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-out" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-out" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-mech" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-mech" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+      </defs>
+      <g class="viewport" id="viewport">
+        <g class="sheet">
+          <rect class="sheet-bg" x="12" y="12" width="1036" height="562" rx="8"/>
+          <g class="info-block top-info">
+        <rect class="info-bg" x="24" y="24" width="1012" height="94"/>
+        <line class="info-line" x1="24" y1="24" x2="24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="32" y="35" text-anchor="start">USED AT · IDEF0</text>
+<text class="info-value" x="32" y="48" font-size="10.5" text-anchor="start">订单履约数字化</text>
+        </g>
+<line class="info-line" x1="297.24" y1="24" x2="297.24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="305.24" y="35" text-anchor="start">AUTHOR</text>
+<text class="info-value" x="305.24" y="48" font-size="10.5" text-anchor="start">示例作者</text>
+        </g>
+<line class="info-line" x1="449.04" y1="24" x2="449.04" y2="54"/><g class="info-cell">
+          <text class="info-key" x="457.04" y="35" text-anchor="start">PROJECT</text>
+<text class="info-value" x="457.04" y="48" font-size="10.5" text-anchor="start">订单履约数字化</text>
+        </g>
+<line class="info-line" x1="681.8" y1="24" x2="681.8" y2="54"/><g class="info-cell">
+          <text class="info-key" x="689.8" y="35" text-anchor="start">DATE</text>
+<text class="info-value" x="689.8" y="48" font-size="10.5" text-anchor="start">2026-12-10</text>
+        </g>
+<line class="info-line" x1="803.24" y1="24" x2="803.24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="811.24" y="35" text-anchor="start">REV</text>
+<text class="info-value" x="811.24" y="48" font-size="10.5" text-anchor="start">1</text>
+        </g>
+<line class="info-line" x1="884.2" y1="24" x2="884.2" y2="54"/><g class="info-cell">
+          <text class="info-key" x="892.2" y="35" text-anchor="start">CONTEXT</text>
+<text class="info-value" x="892.2" y="48" font-size="10.5" text-anchor="start">A-0</text>
+        </g>
+        <line class="info-line" x1="24" y1="54" x2="1036" y2="54"/>
+        <line class="info-line" x1="24" y1="54" x2="24" y2="84"/><g class="info-cell">
+          <text class="info-key" x="32" y="65" text-anchor="start">NOTES</text>
+<text class="info-value" x="32" y="78" font-size="10.5" text-anchor="start">说明订单履约从接单到结算的功能分解、ICOM 约束与异常反馈。</text>
+        </g>
+<line class="info-line" x1="610.96" y1="54" x2="610.96" y2="84"/><g class="info-cell">
+          <text class="info-key" x="618.96" y="65" text-anchor="start">READER</text>
+<text class="info-value" x="618.96" y="78" font-size="10.5" text-anchor="start">履约运营与系统架构</text>
+        </g>
+<line class="info-line" x1="874.08" y1="54" x2="874.08" y2="84"/><g class="info-cell">
+          <text class="info-key" x="882.08" y="65" text-anchor="start">STATUS</text>
+<text class="info-value" x="882.08" y="78" font-size="10.5" text-anchor="start">DRAFT</text>
+        </g>
+        <line class="info-line" x1="24" y1="84" x2="1036" y2="84"/>
+        <text class="info-key" x="34" y="97">STATUS</text>
+        <g class="status-chip" transform="translate(86 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">WORKING</text>
+          </g><g class="status-chip is-active" transform="translate(194 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">DRAFT</text>
+          </g><g class="status-chip" transform="translate(302 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">RECOMMENDED</text>
+          </g><g class="status-chip" transform="translate(410 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">PUBLICATION</text>
+          </g>
+        <text class="info-key" x="1026" y="97" text-anchor="end">SHEET 4 / 5</text>
+      </g>
+          <g class="info-block bottom-info">
+        <rect class="info-bg" x="24" y="506" width="1012" height="56"/>
+        <line class="info-line" x1="24" y1="506" x2="1036" y2="506"/>
+        <line class="info-line" x1="174" y1="506" x2="174" y2="562"/>
+        <line class="info-line" x1="896" y1="506" x2="896" y2="562"/>
+        <text class="info-key" x="34" y="522">NODE</text>
+        <text class="bottom-node" x="34" y="548">A3</text>
+        <text class="info-key" x="186" y="522">TITLE</text>
+        <text class="bottom-title" x="535" y="545" text-anchor="middle">拣货包装</text>
+        <text class="info-key" x="908" y="522">NUMBER</text>
+        <text class="bottom-number" x="908" y="546">4 / 5</text>
+      </g>
+          <rect class="frame-outer" x="18" y="18" width="1024" height="550"/>
+          <rect class="frame-inner" x="24" y="24" width="1012" height="538"/>
+
+          <g class="activities">
+      <g class="activity" data-tone="0" data-activity-id="task" data-number="A31" data-label="生成拣货任务" tabindex="0" role="button" aria-label="A31 生成拣货任务，查看详情">
+        <rect class="activity-box" x="172" y="186" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="172" y="186" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="254" y="217.5" text-anchor="middle">生成拣货任务</text>
+<text class="activity-note" x="254" y="240.5" text-anchor="middle">按分配结果与 SLA 生成</text><text class="activity-note" x="254" y="252.5" text-anchor="middle">波次任务。</text>
+        <text class="activity-number" x="327" y="263" text-anchor="end">A31</text>
+
+        <title>A31 生成拣货任务 — 按分配结果与 SLA 生成波次任务。</title>
+      </g>
+      <g class="activity" data-tone="1" data-activity-id="pickcheck" data-number="A32" data-label="拣货复核" tabindex="0" role="button" aria-label="A32 拣货复核，查看详情">
+        <rect class="activity-box" x="400" y="278" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="400" y="278" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="482" y="309.5" text-anchor="middle">拣货复核</text>
+<text class="activity-note" x="482" y="332.5" text-anchor="middle">扫描复核，执行调整指</text><text class="activity-note" x="482" y="344.5" text-anchor="middle">令。</text>
+        <text class="activity-number" x="555" y="355" text-anchor="end">A32</text>
+
+        <title>A32 拣货复核 — 扫描复核，执行调整指令。</title>
+      </g>
+      <g class="activity" data-tone="2" data-activity-id="pack" data-number="A33" data-label="包装称重" tabindex="0" role="button" aria-label="A33 包装称重，查看详情">
+        <rect class="activity-box" x="628" y="370" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="628" y="370" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="710" y="401.5" text-anchor="middle">包装称重</text>
+<text class="activity-note" x="710" y="424.5" text-anchor="middle">按 SLA 包装并称重登</text><text class="activity-note" x="710" y="436.5" text-anchor="middle">记。</text>
+        <text class="activity-number" x="783" y="447" text-anchor="end">A33</text>
+
+        <title>A33 包装称重 — 按 SLA 包装并称重登记。</title>
+      </g>
+          </g>
+
+          <g class="flows">
+      <g class="flow flow-in" data-flow-id="A3-flow-1" data-flow-mode="single" data-flow-to="task">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 228 L172 228" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M24 228 L172 228"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A3-flow-1" data-flow-label="分配结果" role="button" tabindex="0" aria-label="高亮流：分配结果" aria-pressed="false">
+        <rect class="flow-label-hit" x="32" y="208" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="34" y="219" text-anchor="start">分配结果</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A3-flow-2" data-flow-mode="single" data-flow-to="pickcheck">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 334 L400 334" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M24 334 L400 334"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A3-flow-2" data-flow-label="调整指令" role="button" tabindex="0" aria-label="高亮流：调整指令" aria-pressed="false">
+        <rect class="flow-label-hit" x="32" y="314" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="34" y="325" text-anchor="start">调整指令</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="A3-flow-5" data-flow-mode="single" data-flow-to="pickcheck">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M482 128 L482 278" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M482 128 L482 278"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A3-flow-5" data-flow-label="履约策略" role="button" tabindex="0" aria-label="高亮流：履约策略" aria-pressed="false">
+        <rect class="flow-label-hit" x="487" y="147" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="489" y="158" text-anchor="start">履约策略</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="A3-flow-6" data-flow-mode="single" data-flow-to="task">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M254 496 L254 270" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M254 496 L254 270"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A3-flow-6" data-flow-label="WMS 仓储系统" role="button" tabindex="0" aria-label="高亮流：WMS 仓储系统" aria-pressed="false">
+        <rect class="flow-label-hit" x="259" y="471" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="261" y="482" text-anchor="start">WMS 仓储系统</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A3-flow-11" data-flow-mode="single" data-flow-from="pack">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M792 412 L1036 412" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M792 412 L1036 412"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A3-flow-11" data-flow-label="待发包裹" role="button" tabindex="0" aria-label="高亮流：待发包裹" aria-pressed="false">
+        <rect class="flow-label-hit" x="976.16" y="392" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1026" y="403" text-anchor="end">待发包裹</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A3-flow-9" data-flow-mode="single" data-flow-from="task" data-flow-to="pickcheck">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M336 228 L354 228 L354 306 L400 306" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M336 228 L354 228 L354 306 L400 306"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A3-flow-9" data-flow-label="拣货任务" role="button" tabindex="0" aria-label="高亮流：拣货任务" aria-pressed="false">
+        <rect class="flow-label-hit" x="362" y="245" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="364" y="256" text-anchor="start">拣货任务</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A3-flow-10" data-flow-mode="single" data-flow-from="pickcheck" data-flow-to="pack">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M564 320 L582 320 L582 412 L628 412" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M564 320 L582 320 L582 412 L628 412"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A3-flow-10" data-flow-label="复核包裹" role="button" tabindex="0" aria-label="高亮流：复核包裹" aria-pressed="false">
+        <rect class="flow-label-hit" x="590" y="344" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="592" y="355" text-anchor="start">复核包裹</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-sla" data-flow-mode="fanout" data-flow-targets="task pack">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M254 128 L254 142"/>
+          <path class="flow-motion" d="M254 128 L254 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="pack">
+          <path class="flow-path" d="M254 142 L710 142"/>
+          <path class="flow-motion" d="M254 142 L710 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="task">
+          <path class="flow-path" d="M254 142 L254 186" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M254 142 L254 186"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="pack">
+          <path class="flow-path" d="M710 142 L710 370" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M710 142 L710 370"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-control-sla" data-flow-label="服务等级协议" role="button" tabindex="0" aria-label="高亮流：服务等级协议" aria-pressed="false">
+        <rect class="flow-label-hit" x="258" y="147" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="260" y="158" text-anchor="start">服务等级协议</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-ops" data-flow-mode="fanout" data-flow-targets="pickcheck pack">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M482 496 L482 476"/>
+          <path class="flow-motion" d="M482 496 L482 476"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="pack">
+          <path class="flow-path" d="M482 476 L710 476"/>
+          <path class="flow-motion" d="M482 476 L710 476"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="pickcheck">
+          <path class="flow-path" d="M482 476 L482 362" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M482 476 L482 362"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="pack">
+          <path class="flow-path" d="M710 476 L710 454" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M710 476 L710 454"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-mechanism-ops" data-flow-label="履约运营团队" role="button" tabindex="0" aria-label="高亮流：履约运营团队" aria-pressed="false">
+        <rect class="flow-label-hit" x="486" y="455" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="488" y="466" text-anchor="start">履约运营团队</text>
+      </g>
+          </g>
+        </g>
+      </g>
+    </svg></template>
+<template data-node="A4"><svg class="diagram" viewBox="0 0 1060 586" data-sheet-width="1060" data-sheet-height="586" data-idef0-node="A4" role="img" aria-labelledby="idef0-title idef0-desc">
+      <title id="idef0-title">A4 承运发运</title>
+      <desc id="idef0-desc">IDEF0 功能分解图：承运发运。3 个活动。双击可拆解的活动打开下一层。</desc>
+      <defs>
+        <marker id="arrow-in" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-in" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-ctrl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-ctrl" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-out" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-out" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+        <marker id="arrow-mech" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path class="marker-mech" d="M0 0.6 L10 5 L0 9.4 Z"/>
+        </marker>
+      </defs>
+      <g class="viewport" id="viewport">
+        <g class="sheet">
+          <rect class="sheet-bg" x="12" y="12" width="1036" height="562" rx="8"/>
+          <g class="info-block top-info">
+        <rect class="info-bg" x="24" y="24" width="1012" height="94"/>
+        <line class="info-line" x1="24" y1="24" x2="24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="32" y="35" text-anchor="start">USED AT · IDEF0</text>
+<text class="info-value" x="32" y="48" font-size="10.5" text-anchor="start">订单履约数字化</text>
+        </g>
+<line class="info-line" x1="297.24" y1="24" x2="297.24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="305.24" y="35" text-anchor="start">AUTHOR</text>
+<text class="info-value" x="305.24" y="48" font-size="10.5" text-anchor="start">示例作者</text>
+        </g>
+<line class="info-line" x1="449.04" y1="24" x2="449.04" y2="54"/><g class="info-cell">
+          <text class="info-key" x="457.04" y="35" text-anchor="start">PROJECT</text>
+<text class="info-value" x="457.04" y="48" font-size="10.5" text-anchor="start">订单履约数字化</text>
+        </g>
+<line class="info-line" x1="681.8" y1="24" x2="681.8" y2="54"/><g class="info-cell">
+          <text class="info-key" x="689.8" y="35" text-anchor="start">DATE</text>
+<text class="info-value" x="689.8" y="48" font-size="10.5" text-anchor="start">2026-12-10</text>
+        </g>
+<line class="info-line" x1="803.24" y1="24" x2="803.24" y2="54"/><g class="info-cell">
+          <text class="info-key" x="811.24" y="35" text-anchor="start">REV</text>
+<text class="info-value" x="811.24" y="48" font-size="10.5" text-anchor="start">1</text>
+        </g>
+<line class="info-line" x1="884.2" y1="24" x2="884.2" y2="54"/><g class="info-cell">
+          <text class="info-key" x="892.2" y="35" text-anchor="start">CONTEXT</text>
+<text class="info-value" x="892.2" y="48" font-size="10.5" text-anchor="start">A-0</text>
+        </g>
+        <line class="info-line" x1="24" y1="54" x2="1036" y2="54"/>
+        <line class="info-line" x1="24" y1="54" x2="24" y2="84"/><g class="info-cell">
+          <text class="info-key" x="32" y="65" text-anchor="start">NOTES</text>
+<text class="info-value" x="32" y="78" font-size="10.5" text-anchor="start">说明订单履约从接单到结算的功能分解、ICOM 约束与异常反馈。</text>
+        </g>
+<line class="info-line" x1="610.96" y1="54" x2="610.96" y2="84"/><g class="info-cell">
+          <text class="info-key" x="618.96" y="65" text-anchor="start">READER</text>
+<text class="info-value" x="618.96" y="78" font-size="10.5" text-anchor="start">履约运营与系统架构</text>
+        </g>
+<line class="info-line" x1="874.08" y1="54" x2="874.08" y2="84"/><g class="info-cell">
+          <text class="info-key" x="882.08" y="65" text-anchor="start">STATUS</text>
+<text class="info-value" x="882.08" y="78" font-size="10.5" text-anchor="start">DRAFT</text>
+        </g>
+        <line class="info-line" x1="24" y1="84" x2="1036" y2="84"/>
+        <text class="info-key" x="34" y="97">STATUS</text>
+        <g class="status-chip" transform="translate(86 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">WORKING</text>
+          </g><g class="status-chip is-active" transform="translate(194 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">DRAFT</text>
+          </g><g class="status-chip" transform="translate(302 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">RECOMMENDED</text>
+          </g><g class="status-chip" transform="translate(410 92)">
+            <rect class="status-chip-box" width="100" height="19" rx="3"/>
+            <text class="status-chip-text" x="50" y="13" text-anchor="middle">PUBLICATION</text>
+          </g>
+        <text class="info-key" x="1026" y="97" text-anchor="end">SHEET 5 / 5</text>
+      </g>
+          <g class="info-block bottom-info">
+        <rect class="info-bg" x="24" y="506" width="1012" height="56"/>
+        <line class="info-line" x1="24" y1="506" x2="1036" y2="506"/>
+        <line class="info-line" x1="174" y1="506" x2="174" y2="562"/>
+        <line class="info-line" x1="896" y1="506" x2="896" y2="562"/>
+        <text class="info-key" x="34" y="522">NODE</text>
+        <text class="bottom-node" x="34" y="548">A4</text>
+        <text class="info-key" x="186" y="522">TITLE</text>
+        <text class="bottom-title" x="535" y="545" text-anchor="middle">承运发运</text>
+        <text class="info-key" x="908" y="522">NUMBER</text>
+        <text class="bottom-number" x="908" y="546">5 / 5</text>
+      </g>
+          <rect class="frame-outer" x="18" y="18" width="1024" height="550"/>
+          <rect class="frame-inner" x="24" y="24" width="1012" height="538"/>
+
+          <g class="activities">
+      <g class="activity" data-tone="0" data-activity-id="book" data-number="A41" data-label="预约承运" tabindex="0" role="button" aria-label="A41 预约承运，查看详情">
+        <rect class="activity-box" x="172" y="186" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="172" y="186" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="254" y="217.5" text-anchor="middle">预约承运</text>
+<text class="activity-note" x="254" y="240.5" text-anchor="middle">按 SLA 选择承运商并下</text><text class="activity-note" x="254" y="252.5" text-anchor="middle">单。</text>
+        <text class="activity-number" x="327" y="263" text-anchor="end">A41</text>
+
+        <title>A41 预约承运 — 按 SLA 选择承运商并下单。</title>
+      </g>
+      <g class="activity" data-tone="1" data-activity-id="load" data-number="A42" data-label="装车发运" tabindex="0" role="button" aria-label="A42 装车发运，查看详情">
+        <rect class="activity-box" x="400" y="278" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="400" y="278" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="482" y="309.5" text-anchor="middle">装车发运</text>
+<text class="activity-note" x="482" y="332.5" text-anchor="middle">按策略装载并生成运</text><text class="activity-note" x="482" y="344.5" text-anchor="middle">单。</text>
+        <text class="activity-number" x="555" y="355" text-anchor="end">A42</text>
+
+        <title>A42 装车发运 — 按策略装载并生成运单。</title>
+      </g>
+      <g class="activity" data-tone="2" data-activity-id="deliver" data-number="A43" data-label="签收确认" tabindex="0" role="button" aria-label="A43 签收确认，查看详情">
+        <rect class="activity-box" x="628" y="370" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="628" y="370" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="710" y="401.5" text-anchor="middle">签收确认</text>
+<text class="activity-note" x="710" y="424.5" text-anchor="middle">回传签收状态与运单信</text><text class="activity-note" x="710" y="436.5" text-anchor="middle">息。</text>
+        <text class="activity-number" x="783" y="447" text-anchor="end">A43</text>
+
+        <title>A43 签收确认 — 回传签收状态与运单信息。</title>
+      </g>
+          </g>
+
+          <g class="flows">
+      <g class="flow flow-in" data-flow-id="A4-flow-1" data-flow-mode="single" data-flow-to="book">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 228 L172 228" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M24 228 L172 228"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-1" data-flow-label="待发包裹" role="button" tabindex="0" aria-label="高亮流：待发包裹" aria-pressed="false">
+        <rect class="flow-label-hit" x="32" y="208" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="34" y="219" text-anchor="start">待发包裹</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="A4-flow-4" data-flow-mode="single" data-flow-to="load">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M482 128 L482 278" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M482 128 L482 278"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-4" data-flow-label="履约策略" role="button" tabindex="0" aria-label="高亮流：履约策略" aria-pressed="false">
+        <rect class="flow-label-hit" x="487" y="147" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="489" y="158" text-anchor="start">履约策略</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A4-flow-10" data-flow-mode="single" data-flow-from="deliver">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M792 398 L1036 398" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M792 398 L1036 398"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-10" data-flow-label="已交付订单" role="button" tabindex="0" aria-label="高亮流：已交付订单" aria-pressed="false">
+        <rect class="flow-label-hit" x="964.2" y="378" width="63.8" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1026" y="389" text-anchor="end">已交付订单</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A4-flow-11" data-flow-mode="single" data-flow-from="deliver">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M792 426 L1036 426" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M792 426 L1036 426"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-11" data-flow-label="运单信息" role="button" tabindex="0" aria-label="高亮流：运单信息" aria-pressed="false">
+        <rect class="flow-label-hit" x="976.16" y="406" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-out" x="1026" y="417" text-anchor="end">运单信息</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A4-flow-8" data-flow-mode="single" data-flow-from="book" data-flow-to="load">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M336 228 L354 228 L354 320 L400 320" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M336 228 L354 228 L354 320 L400 320"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-8" data-flow-label="运输任务" role="button" tabindex="0" aria-label="高亮流：运输任务" aria-pressed="false">
+        <rect class="flow-label-hit" x="362" y="252" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="364" y="263" text-anchor="start">运输任务</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A4-flow-9" data-flow-mode="single" data-flow-from="load" data-flow-to="deliver">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M564 320 L582 320 L582 412 L628 412" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M564 320 L582 320 L582 412 L628 412"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-9" data-flow-label="运单信息" role="button" tabindex="0" aria-label="高亮流：运单信息" aria-pressed="false">
+        <rect class="flow-label-hit" x="590" y="344" width="51.84" height="16" rx="3"/>
+<text class="flow-label flow-label-in" x="592" y="355" text-anchor="start">运单信息</text>
+      </g>
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-sla" data-flow-mode="fanout" data-flow-targets="book deliver">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M254 128 L254 142"/>
+          <path class="flow-motion" d="M254 128 L254 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="deliver">
+          <path class="flow-path" d="M254 142 L710 142"/>
+          <path class="flow-motion" d="M254 142 L710 142"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="book">
+          <path class="flow-path" d="M254 142 L254 186" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M254 142 L254 186"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="deliver">
+          <path class="flow-path" d="M710 142 L710 370" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M710 142 L710 370"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-control-sla" data-flow-label="服务等级协议" role="button" tabindex="0" aria-label="高亮流：服务等级协议" aria-pressed="false">
+        <rect class="flow-label-hit" x="258" y="147" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-ctrl" x="260" y="158" text-anchor="start">服务等级协议</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-tms" data-flow-mode="fanout" data-flow-targets="book load deliver">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M254 496 L254 476"/>
+          <path class="flow-motion" d="M254 496 L254 476"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="load deliver">
+          <path class="flow-path" d="M254 476 L482 476"/>
+          <path class="flow-motion" d="M254 476 L482 476"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="deliver">
+          <path class="flow-path" d="M482 476 L710 476"/>
+          <path class="flow-motion" d="M482 476 L710 476"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="book">
+          <path class="flow-path" d="M254 476 L254 270" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M254 476 L254 270"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="load">
+          <path class="flow-path" d="M482 476 L482 362" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M482 476 L482 362"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="deliver">
+          <path class="flow-path" d="M710 476 L710 454" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M710 476 L710 454"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-mechanism-tms" data-flow-label="TMS 运输系统" role="button" tabindex="0" aria-label="高亮流：TMS 运输系统" aria-pressed="false">
+        <rect class="flow-label-hit" x="258" y="455" width="75.76" height="16" rx="3"/>
+<text class="flow-label flow-label-mech" x="260" y="466" text-anchor="start">TMS 运输系统</text>
+      </g>
+          </g>
+        </g>
+      </g>
+    </svg></template>
+
+<script type="application/json" id="idef0-bundle-data">{"modelTitle":"订单履约管理","meta":{"title":"订单履约管理","subtitle":"从客户下单到交付与结算的 IDEF0 功能模型","locale":"zh-CN","project":"订单履约数字化","author":"示例作者","date":"2026-12-10","status":"DRAFT","purpose":"说明订单履约从接单到结算的功能分解、ICOM 约束与异常反馈。","viewpoint":"履约运营与系统架构","theme":"light","themeToggle":true,"node":"A-0","pageCount":5,"activityCount":16,"depth":3},"stats":{"pages":5,"activities":16,"diagrams":4},"initial":"A-0","tree":[{"node":"A-0","title":"订单履约管理","file":"#/A-0","depth":0,"activities":1,"decomposed":1},{"node":"A0","title":"订单履约管理","file":"#/A0","depth":1,"activities":6,"decomposed":3},{"node":"A2","title":"库存分配","file":"#/A2","depth":2,"activities":4,"decomposed":0},{"node":"A3","title":"拣货包装","file":"#/A3","depth":2,"activities":3,"decomposed":0},{"node":"A4","title":"承运发运","file":"#/A4","depth":2,"activities":3,"decomposed":0}],"pages":{"A-0":{"schema":"idef0-page/1","file":"#/A-0","node":"A-0","title":"订单履约管理","note":"从客户下单到交付与结算的 IDEF0 功能模型","modelTitle":"订单履约管理","meta":{"project":"订单履约数字化","author":"示例作者","date":"2026-12-10","status":"DRAFT","purpose":"说明订单履约从接单到结算的功能分解、ICOM 约束与异常反馈。","viewpoint":"履约运营与系统架构","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"订单履约管理","file":"#/A-0","href":"#/A-0","current":true}],"parent":null,"tree":[],"stats":{"pages":5,"activities":16,"diagrams":4},"layout":{"width":1060,"height":594,"activities":1,"flows":12},"activities":[{"id":"order_fulfillment","number":"A0","label":"订单履约管理","note":"接收客户订单与支付结果，按策略完成分配、拣货、发运与结算。","page":"#/A0","pageNode":"A0","ports":{"input":[{"id":"order","label":"客户订单","note":"","links":["来自上层边界 · 输入"]},{"id":"payment","label":"支付结果","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"policy","label":"履约策略","note":"","links":["来自上层边界 · 控制"]},{"id":"sla","label":"服务等级协议","note":"","links":["来自上层边界 · 控制"]},{"id":"compliance","label":"合规与风控规则","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"delivered","label":"已交付订单","note":"","links":["输出到上层边界"]},{"id":"settlement","label":"履约结算单","note":"","links":["输出到上层边界"]},{"id":"report","label":"履约分析报告","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"oms","label":"OMS 订单系统","note":"","links":["来自上层边界 · 机制"]},{"id":"wms","label":"WMS 仓储系统","note":"","links":["来自上层边界 · 机制"]},{"id":"tms","label":"TMS 运输系统","note":"","links":["来自上层边界 · 机制"]},{"id":"ops","label":"履约运营团队","note":"","links":["来自上层边界 · 机制"]}]}}]},"A0":{"schema":"idef0-page/1","file":"#/A0","node":"A0","title":"订单履约管理","note":"A0 把履约拆成接单、分配、拣货、发运、异常与结算六个活动。","modelTitle":"订单履约管理","meta":{"project":"订单履约数字化","author":"示例作者","date":"2026-12-10","status":"DRAFT","purpose":"说明订单履约从接单到结算的功能分解、ICOM 约束与异常反馈。","viewpoint":"履约运营与系统架构","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"订单履约管理","file":"#/A-0","href":"#/A-0","current":false},{"node":"A0","title":"订单履约管理","file":"#/A0","href":"#/A0","current":true}],"parent":{"file":"#/A-0","href":"#/A-0","node":"A-0","title":"订单履约管理"},"tree":[],"stats":{"pages":5,"activities":16,"diagrams":4},"layout":{"width":1658,"height":934,"activities":6,"flows":32},"activities":[{"id":"receive","number":"A1","label":"接收订单","note":"校验支付与合规性，形成有效订单。","page":null,"pageNode":null,"ports":{"input":[{"id":"order","label":"客户订单","note":"","links":["来自上层边界 · 输入"]},{"id":"payment","label":"支付结果","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"compliance","label":"合规与风控规则","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"valid_order","label":"有效订单","note":"","links":["去往 A2 · 有效订单"]}],"mechanism":[{"id":"oms","label":"OMS 订单系统","note":"","links":["来自上层边界 · 机制"]},{"id":"ops","label":"履约运营团队","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"allocate","number":"A2","label":"库存分配","note":"按履约策略选择仓库并锁定库存。","page":"#/A2","pageNode":"A2","ports":{"input":[{"id":"valid_order","label":"有效订单","note":"","links":["来自 A1 · 有效订单"]},{"id":"adjust","label":"调整指令","note":"","links":["来自 A5 · 调整指令"]}],"control":[{"id":"policy","label":"履约策略","note":"","links":["来自上层边界 · 控制"]},{"id":"compliance","label":"合规与风控规则","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"allocation","label":"分配结果","note":"","links":["去往 A3 · 分配结果"]},{"id":"shortage","label":"缺货清单","note":"","links":["去往 A5 · 缺货清单"]}],"mechanism":[{"id":"wms","label":"WMS 仓储系统","note":"","links":["来自上层边界 · 机制"]},{"id":"oms","label":"OMS 订单系统","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"pick","number":"A3","label":"拣货包装","note":"按分配结果生成任务、拣货复核并包装。","page":"#/A3","pageNode":"A3","ports":{"input":[{"id":"allocation","label":"分配结果","note":"","links":["来自 A2 · 分配结果"]},{"id":"adjust","label":"调整指令","note":"","links":["来自 A5 · 调整指令"]}],"control":[{"id":"sla","label":"服务等级协议","note":"","links":["来自上层边界 · 控制"]},{"id":"policy","label":"履约策略","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"parcel","label":"待发包裹","note":"","links":["去往 A4 · 待发包裹"]}],"mechanism":[{"id":"wms","label":"WMS 仓储系统","note":"","links":["来自上层边界 · 机制"]},{"id":"ops","label":"履约运营团队","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"ship","number":"A4","label":"承运发运","note":"预约运力、装车发运并确认签收。","page":"#/A4","pageNode":"A4","ports":{"input":[{"id":"parcel","label":"待发包裹","note":"","links":["来自 A3 · 待发包裹"]}],"control":[{"id":"sla","label":"服务等级协议","note":"","links":["来自上层边界 · 控制"]},{"id":"policy","label":"履约策略","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"delivered","label":"已交付订单","note":"","links":["输出到上层边界"]},{"id":"waybill","label":"运单信息","note":"","links":["去往 A6 · 运单信息"]}],"mechanism":[{"id":"tms","label":"TMS 运输系统","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"exception","number":"A5","label":"异常处理","note":"针对缺货与超时形成调整指令。","page":null,"pageNode":null,"ports":{"input":[{"id":"shortage","label":"缺货清单","note":"","links":["来自 A2 · 缺货清单"]}],"control":[{"id":"compliance","label":"合规与风控规则","note":"","links":["来自上层边界 · 控制"]},{"id":"sla","label":"服务等级协议","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"adjust","label":"调整指令","note":"","links":["去往 A2 · 调整指令","去往 A3 · 调整指令"]}],"mechanism":[{"id":"ops","label":"履约运营团队","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"settle","number":"A6","label":"履约结算","note":"依据运单计算费用并产出报告。","page":null,"pageNode":null,"ports":{"input":[{"id":"waybill","label":"运单信息","note":"","links":["来自 A4 · 运单信息"]}],"control":[{"id":"policy","label":"履约策略","note":"","links":["来自上层边界 · 控制"]},{"id":"compliance","label":"合规与风控规则","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"settlement","label":"履约结算单","note":"","links":["输出到上层边界"]},{"id":"report","label":"履约分析报告","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"oms","label":"OMS 订单系统","note":"","links":["来自上层边界 · 机制"]}]}}]},"A2":{"schema":"idef0-page/1","file":"#/A2","node":"A2","title":"库存分配","note":"A2 拆成库存校验、仓选择、锁库与缺口处理。","modelTitle":"订单履约管理","meta":{"project":"订单履约数字化","author":"示例作者","date":"2026-12-10","status":"DRAFT","purpose":"说明订单履约从接单到结算的功能分解、ICOM 约束与异常反馈。","viewpoint":"履约运营与系统架构","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"订单履约管理","file":"#/A-0","href":"#/A-0","current":false},{"node":"A0","title":"订单履约管理","file":"#/A0","href":"#/A0","current":false},{"node":"A2","title":"库存分配","file":"#/A2","href":"#/A2","current":true}],"parent":{"file":"#/A0","href":"#/A0","node":"A0","title":"订单履约管理"},"tree":[],"stats":{"pages":5,"activities":16,"diagrams":4},"layout":{"width":1202,"height":732,"activities":4,"flows":17},"activities":[{"id":"check","number":"A21","label":"校验库存","note":"读取实时库存并计算缺口。","page":null,"pageNode":null,"ports":{"input":[{"id":"valid_order","label":"有效订单","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"policy","label":"履约策略","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"stock_available","label":"可用库存","note":"","links":["去往 A22 · 可用库存"]},{"id":"stock_gap","label":"库存缺口","note":"","links":["去往 A24 · 库存缺口"]}],"mechanism":[{"id":"wms","label":"WMS 仓储系统","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"choose","number":"A22","label":"选择履约仓","note":"按距离、成本与库存择优。","page":null,"pageNode":null,"ports":{"input":[{"id":"stock_available","label":"可用库存","note":"","links":["来自 A21 · 可用库存"]}],"control":[{"id":"policy","label":"履约策略","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"warehouse_plan","label":"履约仓方案","note":"","links":["去往 A23 · 履约仓方案"]}],"mechanism":[{"id":"wms","label":"WMS 仓储系统","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"lock","number":"A23","label":"锁定库存","note":"写入库存占用并生成分配结果。","page":null,"pageNode":null,"ports":{"input":[{"id":"warehouse_plan","label":"履约仓方案","note":"","links":["来自 A22 · 履约仓方案"]},{"id":"valid_order","label":"有效订单","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"compliance","label":"合规与风控规则","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"allocation","label":"分配结果","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"wms","label":"WMS 仓储系统","note":"","links":["来自上层边界 · 机制"]},{"id":"oms","label":"OMS 订单系统","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"gap","number":"A24","label":"处理库存缺口","note":"根据调整指令生成缺货清单。","page":null,"pageNode":null,"ports":{"input":[{"id":"stock_gap","label":"库存缺口","note":"","links":["来自 A21 · 库存缺口"]},{"id":"adjust","label":"调整指令","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"compliance","label":"合规与风控规则","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"shortage","label":"缺货清单","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"oms","label":"OMS 订单系统","note":"","links":["来自上层边界 · 机制"]}]}}]},"A3":{"schema":"idef0-page/1","file":"#/A3","node":"A3","title":"拣货包装","note":"A3 拆成任务、拣货复核与包装。","modelTitle":"订单履约管理","meta":{"project":"订单履约数字化","author":"示例作者","date":"2026-12-10","status":"DRAFT","purpose":"说明订单履约从接单到结算的功能分解、ICOM 约束与异常反馈。","viewpoint":"履约运营与系统架构","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"订单履约管理","file":"#/A-0","href":"#/A-0","current":false},{"node":"A0","title":"订单履约管理","file":"#/A0","href":"#/A0","current":false},{"node":"A3","title":"拣货包装","file":"#/A3","href":"#/A3","current":true}],"parent":{"file":"#/A0","href":"#/A0","node":"A0","title":"订单履约管理"},"tree":[],"stats":{"pages":5,"activities":16,"diagrams":4},"layout":{"width":1060,"height":586,"activities":3,"flows":11},"activities":[{"id":"task","number":"A31","label":"生成拣货任务","note":"按分配结果与 SLA 生成波次任务。","page":null,"pageNode":null,"ports":{"input":[{"id":"allocation","label":"分配结果","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"sla","label":"服务等级协议","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"pick_task","label":"拣货任务","note":"","links":["去往 A32 · 拣货任务"]}],"mechanism":[{"id":"wms","label":"WMS 仓储系统","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"pickcheck","number":"A32","label":"拣货复核","note":"扫描复核，执行调整指令。","page":null,"pageNode":null,"ports":{"input":[{"id":"pick_task","label":"拣货任务","note":"","links":["来自 A31 · 拣货任务"]},{"id":"adjust","label":"调整指令","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"policy","label":"履约策略","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"checked","label":"复核包裹","note":"","links":["去往 A33 · 复核包裹"]}],"mechanism":[{"id":"ops","label":"履约运营团队","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"pack","number":"A33","label":"包装称重","note":"按 SLA 包装并称重登记。","page":null,"pageNode":null,"ports":{"input":[{"id":"checked","label":"复核包裹","note":"","links":["来自 A32 · 复核包裹"]}],"control":[{"id":"sla","label":"服务等级协议","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"parcel","label":"待发包裹","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"ops","label":"履约运营团队","note":"","links":["来自上层边界 · 机制"]}]}}]},"A4":{"schema":"idef0-page/1","file":"#/A4","node":"A4","title":"承运发运","note":"A4 拆成预约、装车与签收。","modelTitle":"订单履约管理","meta":{"project":"订单履约数字化","author":"示例作者","date":"2026-12-10","status":"DRAFT","purpose":"说明订单履约从接单到结算的功能分解、ICOM 约束与异常反馈。","viewpoint":"履约运营与系统架构","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"订单履约管理","file":"#/A-0","href":"#/A-0","current":false},{"node":"A0","title":"订单履约管理","file":"#/A0","href":"#/A0","current":false},{"node":"A4","title":"承运发运","file":"#/A4","href":"#/A4","current":true}],"parent":{"file":"#/A0","href":"#/A0","node":"A0","title":"订单履约管理"},"tree":[],"stats":{"pages":5,"activities":16,"diagrams":4},"layout":{"width":1060,"height":586,"activities":3,"flows":11},"activities":[{"id":"book","number":"A41","label":"预约承运","note":"按 SLA 选择承运商并下单。","page":null,"pageNode":null,"ports":{"input":[{"id":"parcel","label":"待发包裹","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"sla","label":"服务等级协议","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"transport_task","label":"运输任务","note":"","links":["去往 A42 · 运输任务"]}],"mechanism":[{"id":"tms","label":"TMS 运输系统","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"load","number":"A42","label":"装车发运","note":"按策略装载并生成运单。","page":null,"pageNode":null,"ports":{"input":[{"id":"transport_task","label":"运输任务","note":"","links":["来自 A41 · 运输任务"]}],"control":[{"id":"policy","label":"履约策略","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"waybill","label":"运单信息","note":"","links":["去往 A43 · 运单信息"]}],"mechanism":[{"id":"tms","label":"TMS 运输系统","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"deliver","number":"A43","label":"签收确认","note":"回传签收状态与运单信息。","page":null,"pageNode":null,"ports":{"input":[{"id":"in_waybill","label":"运单信息","note":"","links":["来自 A42 · 运单信息"]}],"control":[{"id":"sla","label":"服务等级协议","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"delivered","label":"已交付订单","note":"","links":["输出到上层边界"]},{"id":"waybill_out","label":"运单信息","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"tms","label":"TMS 运输系统","note":"","links":["来自上层边界 · 机制"]}]}}]}}}</script>
+<script>
+
+(function () {
+  'use strict';
+  var dataEl = document.getElementById('idef0-bundle-data');
+  if (!dataEl) return;
+  var DATA = JSON.parse(dataEl.textContent);
+  var root = document.documentElement;
+  var stage = document.getElementById('stage');
+  var host = document.getElementById('sheet-host');
+  var inspector = document.querySelector('.inspector');
+  var menu = document.getElementById('context-menu');
+  var drawer = document.getElementById('tree-drawer');
+  var modal = document.getElementById('help-modal');
+  var zoomLabel = document.querySelector('.zoom-level');
+  var crumbsEl = document.getElementById('crumbs');
+  var nodeChip = document.getElementById('node-chip');
+  var statusText = document.getElementById('status-text');
+  var templates = {};
+  Array.prototype.forEach.call(document.querySelectorAll('template[data-node]'), function (template) {
+    templates[template.getAttribute('data-node')] = template;
+  });
+  var current = null;
+  var svg = null;
+  var viewport = null;
+  var sheet = { w: 1200, h: 700 };
+  var view = { x: 0, y: 0, s: 1, w: 0, h: 0, base: 1 };
+  var selected = null;
+  var highlightedFlowId = null;
+  var menuActivity = null;
+  var drag = null;
+  var suppressClick = false;
+  var liveMotion = false;
+  try { liveMotion = localStorage.getItem('idef0-motion') === 'live'; } catch (error) {}
+
+  function text(value) { return document.createTextNode(String(value == null ? '' : value)); }
+  function el(tag, className, value) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.appendChild(text(value));
+    return node;
+  }
+  function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
+  function currentPage() { return current; }
+  function findActivity(id) {
+    if (!current) return null;
+    return current.activities.filter(function (activity) { return activity.id === id; })[0] || null;
+  }
+
+  /* ---------- theme ---------- */
+  function currentTheme() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+  function setTheme(theme, remember) {
+    root.setAttribute('data-theme', theme);
+    if (remember) { try { localStorage.setItem('idef0-theme', theme); } catch (error) {} }
+  }
+  var themeButton = document.querySelector('[data-action="theme"]');
+  if (DATA.meta.themeToggle === false && themeButton) themeButton.hidden = true;
+  if (themeButton) themeButton.addEventListener('click', function () {
+    setTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
+  });
+
+  /* ---------- motion ---------- */
+  var motionButton = document.querySelector('[data-action="motion"]');
+  function splitList(value) {
+    return (value || '').split(/\s+/).filter(Boolean);
+  }
+  function flowMatchesSelection(flow, id) {
+    if (!id) return false;
+    if (flow.getAttribute('data-flow-from') === id || flow.getAttribute('data-flow-to') === id) return true;
+    var targets = splitList(flow.getAttribute('data-flow-targets'));
+    var sources = splitList(flow.getAttribute('data-flow-sources'));
+    return targets.indexOf(id) !== -1 || sources.indexOf(id) !== -1;
+  }
+  function applyMotion() {
+    if (!host) return;
+    var id = selected ? selected.getAttribute('data-activity-id') : '';
+    Array.prototype.forEach.call(host.querySelectorAll('.flow'), function (flow) {
+      var flowSelected = Boolean(highlightedFlowId && flow.getAttribute('data-flow-id') === highlightedFlowId);
+      var match = Boolean(liveMotion || flowSelected || flowMatchesSelection(flow, id));
+      flow.classList.toggle('is-active', match);
+      var from = flow.getAttribute('data-flow-from') || '';
+      var to = flow.getAttribute('data-flow-to') || '';
+      var mode = flow.getAttribute('data-flow-mode') || 'single';
+      var targets = splitList(flow.getAttribute('data-flow-targets'));
+      var sources = splitList(flow.getAttribute('data-flow-sources'));
+      var sourceSelected = Boolean(id) && (from === id || sources.indexOf(id) !== -1);
+      var targetSelected = Boolean(id) && (to === id || targets.indexOf(id) !== -1);
+      Array.prototype.forEach.call(flow.querySelectorAll('.flow-segment'), function (segment) {
+        var active = Boolean(liveMotion || flowSelected);
+        if (!active && match) {
+          var role = segment.getAttribute('data-segment-role');
+          var segmentTargets = splitList(segment.getAttribute('data-segment-targets'));
+          var segmentSources = splitList(segment.getAttribute('data-segment-sources'));
+          if (role === 'branch' || role === 'bus') {
+            if (mode === 'fanout') {
+              if (sourceSelected) active = true;
+              else if (targetSelected) active = segmentTargets.indexOf(id) !== -1;
+            } else if (mode === 'join') {
+              if (sourceSelected) active = segmentSources.indexOf(id) !== -1;
+              else if (targetSelected) active = true;
+            } else {
+              active = true;
+            }
+          } else {
+            active = true;
+          }
+        }
+        segment.classList.toggle('is-active', active);
+      });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('.flow-label-group'), function (group) {
+      var on = Boolean(highlightedFlowId && group.getAttribute('data-flow-id') === highlightedFlowId);
+      group.classList.toggle('is-flow-selected', on);
+      group.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (svg) svg.classList.toggle('has-flow-focus', Boolean(highlightedFlowId));
+    if (motionButton) {
+      motionButton.classList.toggle('is-on', liveMotion);
+      motionButton.setAttribute('aria-pressed', liveMotion ? 'true' : 'false');
+    }
+  }
+  if (motionButton) motionButton.addEventListener('click', function () {
+    liveMotion = !liveMotion;
+    try { localStorage.setItem('idef0-motion', liveMotion ? 'live' : 'selection'); } catch (error) {}
+    applyMotion();
+  });
+
+  /* ---------- viewport ---------- */
+  function stageSize() {
+    if (!svg) return;
+    var svgRect = svg.getBoundingClientRect();
+    var stageRect = stage.getBoundingClientRect();
+    view.w = Math.max(320, Math.round(svgRect.width || stageRect.width));
+    view.h = Math.max(240, Math.round(svgRect.height || stageRect.height));
+    view.base = Math.min(view.w / sheet.w, view.h / sheet.h);
+  }
+  function sheetOrigin() {
+    var rect = svg.getBoundingClientRect();
+    return {
+      left: rect.left + (rect.width - sheet.w * view.base) / 2,
+      top: rect.top + (rect.height - sheet.h * view.base) / 2
+    };
+  }
+  function apply() {
+    if (viewport) viewport.setAttribute('transform', 'translate(' + view.x + ' ' + view.y + ') scale(' + view.s + ')');
+    if (zoomLabel) zoomLabel.textContent = Math.round(view.s * 100) + '%';
+  }
+  function fit() { view.s = 1; view.x = 0; view.y = 0; apply(); }
+  function zoomAt(factor, clientX, clientY) {
+    if (!svg) return;
+    var next = clamp(view.s * factor, 0.2, 4);
+    if (Math.abs(next - view.s) < 0.0001) return;
+    var origin = sheetOrigin();
+    var ux = (clientX - origin.left) / view.base;
+    var uy = (clientY - origin.top) / view.base;
+    view.x = ux - (ux - view.x) * (next / view.s);
+    view.y = uy - (uy - view.y) * (next / view.s);
+    view.s = next;
+    apply();
+  }
+  function stageCenter() {
+    var rect = stage.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
+  stage.addEventListener('wheel', function (event) {
+    event.preventDefault();
+    zoomAt(Math.exp(-event.deltaY * 0.0014), event.clientX, event.clientY);
+  }, { passive: false });
+  stage.addEventListener('pointerdown', function (event) {
+    if (event.button !== 0) return;
+    if (event.target.closest && event.target.closest('.activity')) return;
+    if (event.target.closest && event.target.closest('.flow-label-group')) return;
+    if (event.target.closest && event.target.closest('a,button')) return;
+    drag = { x: event.clientX, y: event.clientY, vx: view.x, vy: view.y, moved: false };
+    suppressClick = false;
+    stage.setPointerCapture(event.pointerId);
+    stage.classList.add('is-panning');
+  });
+  stage.addEventListener('pointermove', function (event) {
+    if (!drag) return;
+    var dx = event.clientX - drag.x;
+    var dy = event.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+    if (!drag.moved) return;
+    view.x = drag.vx + dx / view.base;
+    view.y = drag.vy + dy / view.base;
+    apply();
+  });
+  function endDrag(event) {
+    if (!drag) return;
+    suppressClick = drag.moved;
+    drag = null;
+    stage.classList.remove('is-panning');
+    try { stage.releasePointerCapture(event.pointerId); } catch (error) {}
+  }
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  document.querySelector('[data-action="zoom-in"]').addEventListener('click', function () {
+    var center = stageCenter();
+    zoomAt(1.2, center.x, center.y);
+  });
+  document.querySelector('[data-action="zoom-out"]').addEventListener('click', function () {
+    var center = stageCenter();
+    zoomAt(1 / 1.2, center.x, center.y);
+  });
+  document.querySelector('[data-action="zoom-fit"]').addEventListener('click', fit);
+  window.addEventListener('resize', function () { stageSize(); apply(); });
+
+  /* ---------- routing ---------- */
+  function nodeFromHash() {
+    var raw = (location.hash || '').replace(/^#\/?/u, '');
+    try { raw = decodeURIComponent(raw); } catch (error) {}
+    return Object.prototype.hasOwnProperty.call(DATA.pages, raw) ? raw : 'A-0';
+  }
+  function renderCrumbs() {
+    if (!current) return;
+    crumbsEl.textContent = '';
+    current.crumbs.forEach(function (crumb, index) {
+      if (index > 0) crumbsEl.appendChild(el('span', 'crumb-sep', '/'));
+      if (crumb.current) {
+        var currentCrumb = el('span', 'crumb is-current');
+        currentCrumb.appendChild(el('span', 'crumb-node', crumb.node));
+        currentCrumb.appendChild(text(crumb.title));
+        crumbsEl.appendChild(currentCrumb);
+        return;
+      }
+      var link = el('a', 'crumb');
+      link.href = crumb.file;
+      link.appendChild(el('span', 'crumb-node', crumb.node));
+      link.appendChild(text(crumb.title));
+      crumbsEl.appendChild(link);
+    });
+  }
+  function updateTree() {
+    if (!current) return;
+    Array.prototype.forEach.call(drawer.querySelectorAll('.tree-link'), function (link) {
+      link.classList.toggle('is-current', link.getAttribute('data-node') === current.node);
+    });
+  }
+  function renderRoute(node) {
+    if (!Object.prototype.hasOwnProperty.call(DATA.pages, node)) node = 'A-0';
+    var template = templates[node];
+    if (!template) return;
+    current = DATA.pages[node];
+    host.textContent = '';
+    host.appendChild(template.content.cloneNode(true));
+    svg = host.querySelector('svg');
+    viewport = host.querySelector('#viewport');
+    sheet = {
+      w: parseFloat(svg.getAttribute('data-sheet-width')) || 1200,
+      h: parseFloat(svg.getAttribute('data-sheet-height')) || 700
+    };
+    selected = null;
+    highlightedFlowId = null;
+    suppressClick = false;
+    closeInspector();
+    hideMenu();
+    closeDrawer();
+    stageSize();
+    fit();
+    nodeChip.textContent = current.node;
+    renderCrumbs();
+    updateTree();
+    document.title = current.node + ' · ' + current.title + ' · IDEF0';
+    statusText.textContent = DATA.modelTitle + ' · 单个 HTML · ' + DATA.stats.pages + ' 张图 / ' + DATA.stats.activities + ' 个活动';
+    applyMotion();
+    applyFocus();
+  }
+  function navigate(node) {
+    var hash = '#/' + node;
+    if (location.hash === hash) renderRoute(node);
+    else location.hash = hash;
+  }
+  function applyFocus() {
+    var focus = null;
+    try { focus = new URLSearchParams(location.search).get('focus'); } catch (error) {}
+    if (!focus || !current) return;
+    var activity = current.activities.filter(function (entry) {
+      return entry.number === focus || entry.id === focus;
+    })[0];
+    if (!activity) return;
+    var node = host.querySelector('[data-activity-id="' + activity.id + '"]');
+    if (node) select(node);
+  }
+  window.addEventListener('hashchange', function () { renderRoute(nodeFromHash()); });
+
+  /* ---------- tree drawer ---------- */
+  function buildTree() {
+    var list = drawer.querySelector('.tree-list');
+    list.textContent = '';
+    DATA.tree.forEach(function (page) {
+      var item = el('li');
+      var link = el('a', 'tree-link');
+      link.href = page.file;
+      link.setAttribute('data-node', page.node);
+      var indent = el('span', 'tree-indent');
+      indent.style.width = (page.depth * 14) + 'px';
+      link.appendChild(indent);
+      link.appendChild(el('span', 'tree-node', page.node));
+      link.appendChild(el('span', 'tree-title', page.title));
+      link.appendChild(el('span', 'tree-count', page.activities + ' 活动'));
+      item.appendChild(link);
+      list.appendChild(item);
+    });
+  }
+  function openDrawer() {
+    drawer.setAttribute('data-open', 'true');
+    drawer.setAttribute('aria-hidden', 'false');
+  }
+  function closeDrawer() {
+    drawer.setAttribute('data-open', 'false');
+    drawer.setAttribute('aria-hidden', 'true');
+  }
+  drawer.querySelectorAll('[data-close-drawer]').forEach(function (button) {
+    button.addEventListener('click', closeDrawer);
+  });
+
+  /* ---------- inspector ---------- */
+  function clearSelection() {
+    if (selected) selected.classList.remove('is-selected');
+    selected = null;
+    highlightedFlowId = null;
+    applyMotion();
+  }
+  function icomSection(kind, title, letter, ports) {
+    var section = el('section');
+    var head = el('h3');
+    head.appendChild(el('span', 'dot ' + kind));
+    head.appendChild(text(title));
+    head.appendChild(el('em', null, letter));
+    section.appendChild(head);
+    var list = el('ul');
+    if (!ports || !ports.length) {
+      list.appendChild(el('li', 'empty', '（无）'));
+    } else {
+      ports.forEach(function (port) {
+        var item = el('li');
+        item.appendChild(text(port.label || port.id));
+        if (port.note) item.appendChild(el('span', 'muted', ' — ' + port.note));
+        if (port.links && port.links.length) {
+          var row = el('span', 'links');
+          port.links.forEach(function (link) { row.appendChild(el('span', null, link)); });
+          item.appendChild(row);
+        }
+        list.appendChild(item);
+      });
+    }
+    section.appendChild(list);
+    return section;
+  }
+  function renderInspector(activity) {
+    inspector.textContent = '';
+    var head = el('div', 'inspector-head');
+    head.appendChild(el('span', 'inspector-node', activity.number));
+    var headText = el('div');
+    headText.appendChild(el('h2', null, activity.label));
+    headText.appendChild(el('p', 'sub', activity.page ? '可拆解 · 下一层 ' + activity.pageNode : '叶子活动 · 无下一层'));
+    head.appendChild(headText);
+    var close = el('button', 'inspector-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', '关闭详情');
+    close.addEventListener('click', closeInspector);
+    head.appendChild(close);
+    inspector.appendChild(head);
+
+    var body = el('div', 'inspector-body');
+    if (activity.note) body.appendChild(el('p', 'inspector-note', activity.note));
+    if (activity.page) {
+      var open = el('button', 'btn primary');
+      open.type = 'button';
+      open.appendChild(text('打开 ' + activity.pageNode + ' 拆解图'));
+      open.appendChild(el('span', null, '→'));
+      open.addEventListener('click', function () { location.href = activity.page; });
+      body.appendChild(open);
+      body.appendChild(el('p', 'hint', '双击活动、右键菜单或 Enter 也可以打开下一层。'));
+    } else {
+      body.appendChild(el('p', 'hint', '该活动没有下一层拆解；ICOM 箭头说明了它所需的输入、控制、机制与产生的输出。'));
+    }
+    var ports = activity.ports || {};
+    var grid = el('div', 'icom');
+    grid.appendChild(icomSection('in', '输入', 'I', ports.input));
+    grid.appendChild(icomSection('ctrl', '控制', 'C', ports.control));
+    grid.appendChild(icomSection('out', '输出', 'O', ports.output));
+    grid.appendChild(icomSection('mech', '机制', 'M', ports.mechanism));
+    body.appendChild(grid);
+    inspector.appendChild(body);
+    inspector.setAttribute('data-open', 'true');
+    inspector.setAttribute('aria-hidden', 'false');
+  }
+  function select(activityEl) {
+    clearSelection();
+    selected = activityEl;
+    activityEl.classList.add('is-selected');
+    var activity = findActivity(activityEl.getAttribute('data-activity-id'));
+    if (activity) renderInspector(activity);
+    applyMotion();
+  }
+  function selectFlow(flowId) {
+    if (!flowId) return;
+    if (highlightedFlowId === flowId) { clearSelection(); return; }
+    if (selected) selected.classList.remove('is-selected');
+    selected = null;
+    inspector.setAttribute('data-open', 'false');
+    inspector.setAttribute('aria-hidden', 'true');
+    highlightedFlowId = flowId;
+    hideMenu();
+    applyMotion();
+  }
+  function closeInspector() {
+    inspector.setAttribute('data-open', 'false');
+    inspector.setAttribute('aria-hidden', 'true');
+    clearSelection();
+  }
+  inspector.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
+  function openActivity(activityEl) {
+    var page = activityEl.getAttribute('data-page');
+    if (page) { location.href = page; return; }
+    select(activityEl);
+  }
+
+  /* ---------- stage delegation ---------- */
+  stage.addEventListener('click', function (event) {
+    if (suppressClick) { suppressClick = false; return; }
+    var labelEl = event.target.closest && event.target.closest('.flow-label-group');
+    if (labelEl) {
+      selectFlow(labelEl.getAttribute('data-flow-id'));
+      return;
+    }
+    var activityEl = event.target.closest && event.target.closest('.activity');
+    if (activityEl) {
+      select(activityEl);
+      return;
+    }
+    closeInspector();
+    hideMenu();
+  });
+  stage.addEventListener('dblclick', function (event) {
+    var activityEl = event.target.closest && event.target.closest('.activity');
+    if (!activityEl) return;
+    event.preventDefault();
+    openActivity(activityEl);
+  });
+  stage.addEventListener('contextmenu', function (event) {
+    var activityEl = event.target.closest && event.target.closest('.activity');
+    if (!activityEl) return;
+    event.preventDefault();
+    var page = activityEl.getAttribute('data-page');
+    if (page && !event.shiftKey) { location.href = page; return; }
+    showMenu(event.clientX, event.clientY, activityEl);
+  });
+  stage.addEventListener('keydown', function (event) {
+    var labelEl = event.target.closest && event.target.closest('.flow-label-group');
+    if (labelEl && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      selectFlow(labelEl.getAttribute('data-flow-id'));
+      return;
+    }
+    if (event.key === 'Escape') {
+      closeInspector();
+      hideMenu();
+      return;
+    }
+    var activityEl = event.target.closest && event.target.closest('.activity');
+    if (!activityEl) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openActivity(activityEl);
+    }
+  });
+
+  /* ---------- context menu ---------- */
+  function showMenu(x, y, activityEl) {
+    menuActivity = activityEl;
+    var activity = findActivity(activityEl.getAttribute('data-activity-id'));
+    if (!activity) return;
+    menu.querySelector('.menu-title').textContent = activity.number + ' · ' + activity.label;
+    var open = menu.querySelector('[data-menu="open"]');
+    open.disabled = !activity.page;
+    open.textContent = activity.page ? '打开 ' + activity.pageNode + ' 拆解图' : '没有下一层拆解';
+    var back = menu.querySelector('[data-menu="parent"]');
+    back.disabled = !current.parent;
+    menu.hidden = false;
+    var rect = menu.getBoundingClientRect();
+    menu.style.left = clamp(x, 8, window.innerWidth - rect.width - 8) + 'px';
+    menu.style.top = clamp(y, 8, window.innerHeight - rect.height - 8) + 'px';
+  }
+  function hideMenu() {
+    menu.hidden = true;
+    menuActivity = null;
+  }
+  menu.addEventListener('click', function (event) {
+    var button = event.target.closest('button[data-menu]');
+    if (!button || button.disabled || !menuActivity) return;
+    var action = button.getAttribute('data-menu');
+    var activity = findActivity(menuActivity.getAttribute('data-activity-id'));
+    if (action === 'open' && activity && activity.page) location.href = activity.page;
+    else if (action === 'details') { select(menuActivity); hideMenu(); }
+    else if (action === 'copy' && activity) { copyText(activity.number, button); return; }
+    else if (action === 'parent' && current.parent) location.href = current.parent.file;
+    hideMenu();
+  });
+  menu.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
+  document.addEventListener('pointerdown', function (event) {
+    if (!menu.hidden && !menu.contains(event.target)) hideMenu();
+    if (drawer.getAttribute('data-open') === 'true' && !drawer.contains(event.target)
+      && !(event.target.closest && event.target.closest('[data-action="tree"]'))) closeDrawer();
+  });
+  function copyText(value, button) {
+    var done = function () {
+      var previous = button.textContent;
+      button.textContent = '已复制 ' + value;
+      setTimeout(function () { button.textContent = previous; }, 900);
+    };
+    var fallback = function () {
+      try {
+        var area = document.createElement('textarea');
+        area.value = value;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        var copied = document.execCommand && document.execCommand('copy');
+        document.body.removeChild(area);
+        if (copied) done();
+      } catch (error) {}
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(done).catch(fallback);
+    } else fallback();
+  }
+
+  /* ---------- modal / actions ---------- */
+  function openModal() {
+    modal.hidden = false;
+    var close = modal.querySelector('.dialog-close');
+    if (close) close.focus();
+  }
+  function closeModal() { modal.hidden = true; }
+  modal.querySelector('.modal-backdrop').addEventListener('click', closeModal);
+  modal.querySelectorAll('[data-close-modal]').forEach(function (button) {
+    button.addEventListener('click', closeModal);
+  });
+  var actions = {
+    tree: function () { if (drawer.getAttribute('data-open') === 'true') closeDrawer(); else openDrawer(); },
+    help: openModal,
+    print: function () { window.print(); }
+  };
+  Object.keys(actions).forEach(function (name) {
+    var button = document.querySelector('[data-action="' + name + '"]');
+    if (button) button.addEventListener('click', actions[name]);
+  });
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener('keydown', function (event) {
+    var target = event.target;
+    var typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+    if (typing) return;
+    if (event.key === 'Escape') {
+      closeModal(); hideMenu(); closeDrawer(); closeInspector();
+    } else if (!event.metaKey && !event.ctrlKey && !event.altKey) {
+      if (event.key === '?' || event.key === 'h' || event.key === 'H') { event.preventDefault(); openModal(); }
+      else if (event.key === 'g' || event.key === 'G') { event.preventDefault(); actions.tree(); }
+      else if (event.key === 'm' || event.key === 'M') { event.preventDefault(); if (motionButton) motionButton.click(); }
+      else if (event.key === 't' || event.key === 'T') { event.preventDefault(); if (themeButton) themeButton.click(); }
+      else if (event.key === 'f' || event.key === 'F' || event.key === '0') { event.preventDefault(); fit(); }
+      else if (event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        var plus = stageCenter();
+        zoomAt(1.2, plus.x, plus.y);
+      } else if (event.key === '-' || event.key === '_') {
+        event.preventDefault();
+        var minus = stageCenter();
+        zoomAt(1 / 1.2, minus.x, minus.y);
+      }
+    }
+  });
+
+  /* ---------- print ---------- */
+  var printState = null;
+  window.addEventListener('beforeprint', function () {
+    if (viewport) {
+      printState = viewport.getAttribute('transform');
+      viewport.setAttribute('transform', 'translate(0 0) scale(1)');
+    }
+  });
+  window.addEventListener('afterprint', function () {
+    if (!printState || !viewport) return;
+    viewport.setAttribute('transform', printState);
+    printState = null;
+  });
+
+  /* ---------- init ---------- */
+  buildTree();
+  if (!location.hash) history.replaceState(null, '', '#/' + (DATA.initial || 'A-0'));
+  renderRoute(nodeFromHash());
+})();
+
+</script>
+</body>
+</html>

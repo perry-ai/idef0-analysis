@@ -1,0 +1,65 @@
+{
+  "schema": "idef0-build/1",
+  "generator": "idef0-analysis",
+  "mode": "bundle",
+  "title": "论文结构拆解分析",
+  "node": "A-0",
+  "entry": "index.html",
+  "pages": [
+    {
+      "node": "A-0",
+      "title": "论文结构拆解分析",
+      "file": "index.html",
+      "route": "#/A-0",
+      "parent": null,
+      "depth": 0,
+      "activities": 1,
+      "flows": 9
+    },
+    {
+      "node": "A0",
+      "title": "论文结构拆解",
+      "file": "index.html",
+      "route": "#/A0",
+      "parent": "#/A-0",
+      "depth": 1,
+      "activities": 5,
+      "flows": 31
+    },
+    {
+      "node": "A3",
+      "title": "方法与证据拆解",
+      "file": "index.html",
+      "route": "#/A3",
+      "parent": "#/A0",
+      "depth": 2,
+      "activities": 4,
+      "flows": 20
+    },
+    {
+      "node": "A4",
+      "title": "章节结构拆解",
+      "file": "index.html",
+      "route": "#/A4",
+      "parent": "#/A0",
+      "depth": 2,
+      "activities": 4,
+      "flows": 17
+    }
+  ],
+  "counts": {
+    "pages": 4,
+    "activities": 13,
+    "diagrams": 3,
+    "ports": {
+      "input": 30,
+      "control": 18,
+      "output": 23,
+      "mechanism": 18
+    },
+    "flows": {
+      "boundary": 62,
+      "internal": 15
+    }
+  }
+}

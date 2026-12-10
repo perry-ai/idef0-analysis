@@ -1,0 +1,347 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "title": "订单履约管理",
+    "subtitle": "从客户下单到交付与结算的 IDEF0 功能模型",
+    "locale": "zh-CN",
+    "project": "订单履约数字化",
+    "author": "示例作者",
+    "date": "2026-12-10",
+    "status": "DRAFT",
+    "purpose": "说明订单履约从接单到结算的功能分解、ICOM 约束与异常反馈。",
+    "viewpoint": "履约运营与系统架构",
+    "theme": "light"
+  },
+  "context": {
+    "id": "order_fulfillment",
+    "label": "订单履约管理",
+    "note": "接收客户订单与支付结果，按策略完成分配、拣货、发运与结算。",
+    "inputs": [
+      { "id": "order", "label": "客户订单" },
+      { "id": "payment", "label": "支付结果" }
+    ],
+    "controls": [
+      { "id": "policy", "label": "履约策略" },
+      { "id": "sla", "label": "服务等级协议" },
+      { "id": "compliance", "label": "合规与风控规则" }
+    ],
+    "outputs": [
+      { "id": "delivered", "label": "已交付订单" },
+      { "id": "settlement", "label": "履约结算单" },
+      { "id": "report", "label": "履约分析报告" }
+    ],
+    "mechanisms": [
+      { "id": "oms", "label": "OMS 订单系统" },
+      { "id": "wms", "label": "WMS 仓储系统" },
+      { "id": "tms", "label": "TMS 运输系统" },
+      { "id": "ops", "label": "履约运营团队" }
+    ],
+    "decomposition": {
+      "title": "订单履约管理",
+      "note": "A0 把履约拆成接单、分配、拣货、发运、异常与结算六个活动。",
+      "activities": [
+        {
+          "id": "receive",
+          "label": "接收订单",
+          "note": "校验支付与合规性，形成有效订单。",
+          "inputs": [
+            { "id": "order", "label": "客户订单" },
+            { "id": "payment", "label": "支付结果" }
+          ],
+          "controls": [{ "id": "compliance", "label": "合规与风控规则" }],
+          "outputs": [{ "id": "valid_order", "label": "有效订单" }],
+          "mechanisms": [
+            { "id": "oms", "label": "OMS 订单系统" },
+            { "id": "ops", "label": "履约运营团队" }
+          ]
+        },
+        {
+          "id": "allocate",
+          "label": "库存分配",
+          "note": "按履约策略选择仓库并锁定库存。",
+          "inputs": [
+            { "id": "valid_order", "label": "有效订单" },
+            { "id": "adjust", "label": "调整指令" }
+          ],
+          "controls": [
+            { "id": "policy", "label": "履约策略" },
+            { "id": "compliance", "label": "合规与风控规则" }
+          ],
+          "outputs": [
+            { "id": "allocation", "label": "分配结果" },
+            { "id": "shortage", "label": "缺货清单" }
+          ],
+          "mechanisms": [
+            { "id": "wms", "label": "WMS 仓储系统" },
+            { "id": "oms", "label": "OMS 订单系统" }
+          ],
+          "decomposition": {
+            "title": "库存分配",
+            "note": "A2 拆成库存校验、仓选择、锁库与缺口处理。",
+            "activities": [
+              {
+                "id": "check",
+                "label": "校验库存",
+                "note": "读取实时库存并计算缺口。",
+                "inputs": [{ "id": "valid_order", "label": "有效订单" }],
+                "controls": [{ "id": "policy", "label": "履约策略" }],
+                "outputs": [
+                  { "id": "stock_available", "label": "可用库存" },
+                  { "id": "stock_gap", "label": "库存缺口" }
+                ],
+                "mechanisms": [{ "id": "wms", "label": "WMS 仓储系统" }]
+              },
+              {
+                "id": "choose",
+                "label": "选择履约仓",
+                "note": "按距离、成本与库存择优。",
+                "inputs": [{ "id": "stock_available", "label": "可用库存" }],
+                "controls": [{ "id": "policy", "label": "履约策略" }],
+                "outputs": [{ "id": "warehouse_plan", "label": "履约仓方案" }],
+                "mechanisms": [{ "id": "wms", "label": "WMS 仓储系统" }]
+              },
+              {
+                "id": "lock",
+                "label": "锁定库存",
+                "note": "写入库存占用并生成分配结果。",
+                "inputs": [
+                  { "id": "warehouse_plan", "label": "履约仓方案" },
+                  { "id": "valid_order", "label": "有效订单" }
+                ],
+                "controls": [{ "id": "compliance", "label": "合规与风控规则" }],
+                "outputs": [{ "id": "allocation", "label": "分配结果" }],
+                "mechanisms": [
+                  { "id": "wms", "label": "WMS 仓储系统" },
+                  { "id": "oms", "label": "OMS 订单系统" }
+                ]
+              },
+              {
+                "id": "gap",
+                "label": "处理库存缺口",
+                "note": "根据调整指令生成缺货清单。",
+                "inputs": [
+                  { "id": "stock_gap", "label": "库存缺口" },
+                  { "id": "adjust", "label": "调整指令" }
+                ],
+                "controls": [{ "id": "compliance", "label": "合规与风控规则" }],
+                "outputs": [{ "id": "shortage", "label": "缺货清单" }],
+                "mechanisms": [{ "id": "oms", "label": "OMS 订单系统" }]
+              }
+            ],
+            "flows": [
+              { "from": ".valid_order", "to": "check.valid_order" },
+              { "from": ".valid_order", "to": "lock.valid_order" },
+              { "from": ".adjust", "to": "gap.adjust" },
+              { "from": ".policy", "to": "check.policy" },
+              { "from": ".policy", "to": "choose.policy" },
+              { "from": ".compliance", "to": "lock.compliance" },
+              { "from": ".compliance", "to": "gap.compliance" },
+              { "from": ".wms", "to": "check.wms" },
+              { "from": ".wms", "to": "choose.wms" },
+              { "from": ".wms", "to": "lock.wms" },
+              { "from": ".oms", "to": "lock.oms" },
+              { "from": ".oms", "to": "gap.oms" },
+              { "from": "check.stock_available", "to": "choose.stock_available" },
+              { "from": "check.stock_gap", "to": "gap.stock_gap" },
+              { "from": "choose.warehouse_plan", "to": "lock.warehouse_plan" },
+              { "from": "lock.allocation", "to": ".allocation" },
+              { "from": "gap.shortage", "to": ".shortage" }
+            ]
+          }
+        },
+        {
+          "id": "pick",
+          "label": "拣货包装",
+          "note": "按分配结果生成任务、拣货复核并包装。",
+          "inputs": [
+            { "id": "allocation", "label": "分配结果" },
+            { "id": "adjust", "label": "调整指令" }
+          ],
+          "controls": [
+            { "id": "sla", "label": "服务等级协议" },
+            { "id": "policy", "label": "履约策略" }
+          ],
+          "outputs": [{ "id": "parcel", "label": "待发包裹" }],
+          "mechanisms": [
+            { "id": "wms", "label": "WMS 仓储系统" },
+            { "id": "ops", "label": "履约运营团队" }
+          ],
+          "decomposition": {
+            "title": "拣货包装",
+            "note": "A3 拆成任务、拣货复核与包装。",
+            "activities": [
+              {
+                "id": "task",
+                "label": "生成拣货任务",
+                "note": "按分配结果与 SLA 生成波次任务。",
+                "inputs": [{ "id": "allocation", "label": "分配结果" }],
+                "controls": [{ "id": "sla", "label": "服务等级协议" }],
+                "outputs": [{ "id": "pick_task", "label": "拣货任务" }],
+                "mechanisms": [{ "id": "wms", "label": "WMS 仓储系统" }]
+              },
+              {
+                "id": "pickcheck",
+                "label": "拣货复核",
+                "note": "扫描复核，执行调整指令。",
+                "inputs": [
+                  { "id": "pick_task", "label": "拣货任务" },
+                  { "id": "adjust", "label": "调整指令" }
+                ],
+                "controls": [{ "id": "policy", "label": "履约策略" }],
+                "outputs": [{ "id": "checked", "label": "复核包裹" }],
+                "mechanisms": [{ "id": "ops", "label": "履约运营团队" }]
+              },
+              {
+                "id": "pack",
+                "label": "包装称重",
+                "note": "按 SLA 包装并称重登记。",
+                "inputs": [{ "id": "checked", "label": "复核包裹" }],
+                "controls": [{ "id": "sla", "label": "服务等级协议" }],
+                "outputs": [{ "id": "parcel", "label": "待发包裹" }],
+                "mechanisms": [{ "id": "ops", "label": "履约运营团队" }]
+              }
+            ],
+            "flows": [
+              { "from": ".allocation", "to": "task.allocation" },
+              { "from": ".adjust", "to": "pickcheck.adjust" },
+              { "from": ".sla", "to": "task.sla" },
+              { "from": ".sla", "to": "pack.sla" },
+              { "from": ".policy", "to": "pickcheck.policy" },
+              { "from": ".wms", "to": "task.wms" },
+              { "from": ".ops", "to": "pickcheck.ops" },
+              { "from": ".ops", "to": "pack.ops" },
+              { "from": "task.pick_task", "to": "pickcheck.pick_task" },
+              { "from": "pickcheck.checked", "to": "pack.checked" },
+              { "from": "pack.parcel", "to": ".parcel" }
+            ]
+          }
+        },
+        {
+          "id": "ship",
+          "label": "承运发运",
+          "note": "预约运力、装车发运并确认签收。",
+          "inputs": [{ "id": "parcel", "label": "待发包裹" }],
+          "controls": [
+            { "id": "sla", "label": "服务等级协议" },
+            { "id": "policy", "label": "履约策略" }
+          ],
+          "outputs": [
+            { "id": "delivered", "label": "已交付订单" },
+            { "id": "waybill", "label": "运单信息" }
+          ],
+          "mechanisms": [{ "id": "tms", "label": "TMS 运输系统" }],
+          "decomposition": {
+            "title": "承运发运",
+            "note": "A4 拆成预约、装车与签收。",
+            "activities": [
+              {
+                "id": "book",
+                "label": "预约承运",
+                "note": "按 SLA 选择承运商并下单。",
+                "inputs": [{ "id": "parcel", "label": "待发包裹" }],
+                "controls": [{ "id": "sla", "label": "服务等级协议" }],
+                "outputs": [{ "id": "transport_task", "label": "运输任务" }],
+                "mechanisms": [{ "id": "tms", "label": "TMS 运输系统" }]
+              },
+              {
+                "id": "load",
+                "label": "装车发运",
+                "note": "按策略装载并生成运单。",
+                "inputs": [{ "id": "transport_task", "label": "运输任务" }],
+                "controls": [{ "id": "policy", "label": "履约策略" }],
+                "outputs": [{ "id": "waybill", "label": "运单信息" }],
+                "mechanisms": [{ "id": "tms", "label": "TMS 运输系统" }]
+              },
+              {
+                "id": "deliver",
+                "label": "签收确认",
+                "note": "回传签收状态与运单信息。",
+                "inputs": [{ "id": "in_waybill", "label": "运单信息" }],
+                "controls": [{ "id": "sla", "label": "服务等级协议" }],
+                "outputs": [
+                  { "id": "delivered", "label": "已交付订单" },
+                  { "id": "waybill_out", "label": "运单信息" }
+                ],
+                "mechanisms": [{ "id": "tms", "label": "TMS 运输系统" }]
+              }
+            ],
+            "flows": [
+              { "from": ".parcel", "to": "book.parcel" },
+              { "from": ".sla", "to": "book.sla" },
+              { "from": ".sla", "to": "deliver.sla" },
+              { "from": ".policy", "to": "load.policy" },
+              { "from": ".tms", "to": "book.tms" },
+              { "from": ".tms", "to": "load.tms" },
+              { "from": ".tms", "to": "deliver.tms" },
+              { "from": "book.transport_task", "to": "load.transport_task" },
+              { "from": "load.waybill", "to": "deliver.in_waybill" },
+              { "from": "deliver.delivered", "to": ".delivered" },
+              { "from": "deliver.waybill_out", "to": ".waybill" }
+            ]
+          }
+        },
+        {
+          "id": "exception",
+          "label": "异常处理",
+          "note": "针对缺货与超时形成调整指令。",
+          "inputs": [{ "id": "shortage", "label": "缺货清单" }],
+          "controls": [
+            { "id": "compliance", "label": "合规与风控规则" },
+            { "id": "sla", "label": "服务等级协议" }
+          ],
+          "outputs": [{ "id": "adjust", "label": "调整指令" }],
+          "mechanisms": [{ "id": "ops", "label": "履约运营团队" }]
+        },
+        {
+          "id": "settle",
+          "label": "履约结算",
+          "note": "依据运单计算费用并产出报告。",
+          "inputs": [{ "id": "waybill", "label": "运单信息" }],
+          "controls": [
+            { "id": "policy", "label": "履约策略" },
+            { "id": "compliance", "label": "合规与风控规则" }
+          ],
+          "outputs": [
+            { "id": "settlement", "label": "履约结算单" },
+            { "id": "report", "label": "履约分析报告" }
+          ],
+          "mechanisms": [{ "id": "oms", "label": "OMS 订单系统" }]
+        }
+      ],
+      "flows": [
+        { "from": ".order", "to": "receive.order" },
+        { "from": ".payment", "to": "receive.payment" },
+        { "from": ".compliance", "to": "receive.compliance" },
+        { "from": ".compliance", "to": "allocate.compliance" },
+        { "from": ".compliance", "to": "exception.compliance" },
+        { "from": ".compliance", "to": "settle.compliance" },
+        { "from": ".policy", "to": "allocate.policy" },
+        { "from": ".policy", "to": "pick.policy" },
+        { "from": ".policy", "to": "ship.policy" },
+        { "from": ".policy", "to": "settle.policy" },
+        { "from": ".sla", "to": "pick.sla" },
+        { "from": ".sla", "to": "ship.sla" },
+        { "from": ".sla", "to": "exception.sla" },
+        { "from": ".oms", "to": "receive.oms" },
+        { "from": ".oms", "to": "allocate.oms" },
+        { "from": ".oms", "to": "settle.oms" },
+        { "from": ".wms", "to": "allocate.wms" },
+        { "from": ".wms", "to": "pick.wms" },
+        { "from": ".tms", "to": "ship.tms" },
+        { "from": ".ops", "to": "receive.ops" },
+        { "from": ".ops", "to": "pick.ops" },
+        { "from": ".ops", "to": "exception.ops" },
+        { "from": "receive.valid_order", "to": "allocate.valid_order" },
+        { "from": "allocate.allocation", "to": "pick.allocation" },
+        { "from": "allocate.shortage", "to": "exception.shortage" },
+        { "from": "exception.adjust", "to": "allocate.adjust" },
+        { "from": "exception.adjust", "to": "pick.adjust" },
+        { "from": "pick.parcel", "to": "ship.parcel" },
+        { "from": "ship.waybill", "to": "settle.waybill" },
+        { "from": "ship.delivered", "to": ".delivered" },
+        { "from": "settle.settlement", "to": ".settlement" },
+        { "from": "settle.report", "to": ".report" }
+      ]
+    }
+  }
+}
