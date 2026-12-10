@@ -132,6 +132,10 @@ node test/browser-smoke.mjs   # needs Chrome or Edge
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), and [`SECURITY.md`](SECURITY.md). Do not put customer names, internal URLs, or credentials into issues or fixtures.
 
+## Acknowledgements
+
+The artifact approach and single-file visual reporting idea are inspired by [Archify](https://github.com/tt-a1i/archify). IDEF0 Analysis builds on that diagramming direction with IDEF0-specific templates, layout/validation, and multi-level drill-down; it is an independent implementation, does not require Archify at runtime, and is not an official Archify project.
+
 ## License
 
 MIT. Copyright © 2026 perry-ai. IDEF0 is standardized in FIPS PUB 183 (1993); this is an independent implementation.

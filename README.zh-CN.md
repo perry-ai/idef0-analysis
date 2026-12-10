@@ -132,6 +132,10 @@ node test/browser-smoke.mjs   # 需要 Chrome 或 Edge
 
 见 [`CONTRIBUTING.md`](CONTRIBUTING.md)、[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) 和 [`SECURITY.md`](SECURITY.md)。不要在 issue 或 fixture 中放客户名、内部 URL 或凭据。
 
+## 致谢
+
+本项目的产物思路与单文件可视化报告方式部分借鉴自 [Archify](https://github.com/tt-a1i/archify)。IDEF0 分析在其图表思路基础上，针对 IDEF0 做了模板定制、版式与校验、以及多层级下钻功能开发；本项目是独立实现，运行时不依赖 Archify，也不属于 Archify 官方项目。
+
 ## 许可证
 
 MIT。Copyright © 2026 perry-ai。IDEF0 由 FIPS PUB 183 (1993) 标准化；本项目是独立实现。
