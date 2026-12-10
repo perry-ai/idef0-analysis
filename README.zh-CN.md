@@ -72,13 +72,15 @@ node bin/idef0.mjs build model.json --out out/
 
 层级不再分成多个文件：单个 `index.html` 包含所有层级，浏览器地址栏记录当前位置（`#/A-0`、`#/A0`、`#/A2`）。相对链接、无需服务器、没有需要一起分发的文件夹。
 
-![A2 检查器](docs/order-fulfillment/preview-inspector.png)
+![A2 检查器与分支动画](docs/order-fulfillment/demo-inspector.gif)
 
-![点击流标签高亮整条流](docs/order-fulfillment/preview-flow-label.png)
+![点击流标签高亮整条流](docs/order-fulfillment/demo-flow.gif)
 
 ![全图流动效果](docs/order-fulfillment/preview-motion.png)
 
 ![浅色主题下的 A2](docs/order-fulfillment/preview-a2-light.png)
+
+<p align="center"><sub>动图用于展示交互；完整静态图在 <a href="docs/order-fulfillment/">docs/order-fulfillment/</a>。</sub></p>
 
 ## 构建产物
 

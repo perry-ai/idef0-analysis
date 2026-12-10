@@ -1,22 +1,29 @@
 # Documentation assets
 
-This directory contains human-facing documentation assets. The PNG files are screenshots of the built demos used in the repository README and release notes; they are **not** inputs to the Skill, the validator, or the renderer.
+This directory contains human-facing documentation assets. The PNG/GIF files are screenshots and short interaction recordings of the built demos used in the repository README and release notes; they are **not** inputs to the Skill, the validator, or the renderer.
 
 They are grouped by example:
 
 ```text
 docs/
 ├─ order-fulfillment/
-│  ├─ preview-context.png     A-0 context diagram
-│  ├─ preview-a0.png          A0 decomposition
-│  ├─ preview-a2-light.png    A2 in light theme
-│  ├─ preview-inspector.png   activity inspector
-│  ├─ preview-flow-label.png  whole-flow highlight
-│  └─ preview-motion.png      continuous flow mode
+│  ├─ demo-inspector.gif     click A2 → inspector + branch motion
+│  ├─ demo-flow.gif          click a flow label → whole-flow focus
+│  ├─ preview-context.png    A-0 context diagram
+│  ├─ preview-a0.png         A0 decomposition
+│  ├─ preview-a2-light.png   A2 in light theme
+│  ├─ preview-inspector.png  static inspector still
+│  ├─ preview-flow-label.png static flow-label still
+│  └─ preview-motion.png     static full-flow still
 ├─ paper-structure/
-│  └─ preview-a0.png          paper-structure A0
+│  └─ preview-a0.png         paper-structure A0
 └─ import-skill-quickstart.md beginner import guide
 ```
+
+The two GIFs are short, looped interactions:
+
+- `demo-inspector.gif` — click `A2` and watch the inspector open while only the connected branch animates.
+- `demo-flow.gif` — click the `合规与风控规则` label and watch the whole flow highlight while the rest of the sheet dims.
 
 ## Why not put them next to the models?
 

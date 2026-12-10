@@ -71,13 +71,15 @@ node bin/idef0.mjs build model.json --out out/
 
 Levels are no longer separate files: the single `index.html` contains every level, and the browser address bar carries the current level (`#/A-0`, `#/A0`, `#/A2`). Relative links, no server, no folder to keep together.
 
-![Inspector for A2](docs/order-fulfillment/preview-inspector.png)
+![Activity inspector and branch animation](docs/order-fulfillment/demo-inspector.gif)
 
-![Clicking a flow label highlights that flow](docs/order-fulfillment/preview-flow-label.png)
+![Clicking a flow label highlights that flow](docs/order-fulfillment/demo-flow.gif)
 
 ![Continuous flow animation](docs/order-fulfillment/preview-motion.png)
 
 ![A2 in light theme](docs/order-fulfillment/preview-a2-light.png)
+
+<p align="center"><sub>Animated previews show the interaction; the full-resolution stills are in <a href="docs/order-fulfillment/">docs/order-fulfillment/</a>.</sub></p>
 
 ## Build output
 
