@@ -9,6 +9,8 @@ IDEF0 Analysis is a standalone project that turns a description of a system or p
 
 IDEF0 is a different discipline from general architecture or flow diagrams: fixed ICOM sides, node-numbered decompositions, a context diagram, and parent/child arrow continuity. This project uses a JSON IR, a validation-first build, and standalone HTML, then adds a light-paper IDEF0 sheet renderer with a real drill-down chain. Dark mode remains a reader preference.
 
+> **New to Agent Skills?** Follow the [Chinese step-by-step import and first-model guide](docs/import-skill-quickstart.md). It covers downloading the Release zip, installing it in Trae or another skill-aware agent, and what the model will do.
+
 ![A0 order-fulfilment sheet](docs/preview-a0.png)
 
 <p align="center"><sub>A0: six activities in a diagonal cascade, ICOM arrows, full-width header/footer information strips, and feedback loops.</sub></p>

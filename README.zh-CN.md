@@ -9,6 +9,8 @@ IDEF0 分析是一个独立工程：把一个系统或流程的描述转换成**
 
 IDEF0 与通用架构图、流程图是两套表达体系：固定的 ICOM 四边、带节点编号的逐层拆解、上下文图，以及父子层之间的箭头连续性。本项目使用 JSON IR、构建前校验和单文件 HTML，并实现浅色图纸风格的 IDEF0 渲染器与真正的下钻链路。深色模式仍作为阅读器偏好保留。
 
+> **第一次使用 Agent Skill？** 请看[从 GitHub Release 导入并完成第一次建模的中文实操指南](docs/import-skill-quickstart.md)，覆盖下载 zip、在 Trae 或其他支持 Skill 的 Agent 中安装，以及模型会做什么。
+
 ![A0 订单履约图](docs/preview-a0.png)
 
 <p align="center"><sub>A0：斜向层叠的六个活动、ICOM 箭头、占满内框的上下信息栏，以及反馈回路。</sub></p>
