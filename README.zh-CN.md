@@ -28,11 +28,7 @@ node bin/idef0.mjs build examples/order-fulfillment.idef0.json --out demo/split 
 # 打开 demo/order-fulfillment/index.html
 ```
 
-安装为 npm 包后，`idef0-analysis` 和 `idef0` 两个命令等价：
-
-```bash
-npx idef0-analysis build model.json --out out/
-```
+无需全局安装：直接从 checkout 运行 CLI。GitHub Release 另提供独立的 Skill zip，供不想下载整个仓库的 Agent 使用。
 
 无需安装依赖、无需联网，Node 18+ 即可运行。
 
@@ -162,6 +158,19 @@ node bin/idef0.mjs build model.json --out out/ --split   # 兼容：每层一个
 
 `--strict` 会把警告也当成失败，适合 CI。
 
+## Skill 包
+
+每个带 Tag 的版本都会发布一个独立的 Agent Skill zip：
+
+```text
+idef0-analysis-skill-<version>.zip
+idef0-analysis-skill-<version>.zip.sha256
+```
+
+从 GitHub Release 下载、校验 checksum、解压即可。压缩包内只有一个顶层 `idef0-analysis/` 目录，根目录就是 `SKILL.md`，同时包含 CLI、渲染器、schema、模板、references、示例和文档。Agent 可以直接加载 `idef0-analysis/SKILL.md`，不需要 clone 整个仓库，也不需要 npm 安装。
+
+发布流程由 Tag 驱动：`vX.Y.Z` Tag 就是发版时间，自动构建 zip、校验 checksum 并创建 GitHub Release。版本规则和操作清单见 [`RELEASING.md`](RELEASING.md)。npm 发布目前有意关闭（`package.json` 为 private）。
+
 ## 测试
 
 ```bash
@@ -193,9 +202,11 @@ demo/paper-structure/   已构建的论文分析示例
 docs/                  预览图
 references/            IDEF0 概念、模型参考、建模指南
 package.json           包元数据和 CLI 入口
+scripts/               发版、版本校验和 Skill 打包脚本
 CONTRIBUTING.md        开发与评审流程
 CODE_OF_CONDUCT.md     社区行为准则
 SECURITY.md            私下报告安全问题
+RELEASING.md           语义化版本与 Tag 驱动发版流程
 ```
 
 ## 设计说明

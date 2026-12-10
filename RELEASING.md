@@ -1,0 +1,116 @@
+# Releasing IDEF0 Analysis
+
+## Release contract
+
+A release is defined by a Git tag named `vMAJOR.MINOR.PATCH`, for example `v0.1.0`.
+
+Pushing the tag triggers [`Release`](.github/workflows/release.yml), which:
+
+1. verifies that the tag, `package.json.version`, `SKILL.md` `metadata.version`, and `CHANGELOG.md` agree;
+2. runs the unit tests and validates both examples;
+3. builds the standalone Skill package;
+4. verifies its SHA-256 checksum;
+5. creates a GitHub Release and attaches the Skill package and checksum.
+
+The tag is the release timestamp. Do not publish from a branch, and do not create a release without a tag.
+
+## Versioning
+
+Use [Semantic Versioning](https://semver.org/):
+
+- **MAJOR** — a breaking change to the CLI, JSON model, generated HTML contract, or Skill installation layout.
+- **MINOR** — a backward-compatible feature, layout mode, interaction, or model capability.
+- **PATCH** — a backward-compatible fix, documentation correction, or packaging fix.
+
+Before 1.0.0 the project may still make breaking changes in a minor release, but the changelog must call them out explicitly.
+
+Keep these in sync before tagging:
+
+- `package.json` `version`;
+- `SKILL.md` `metadata.version`;
+- `CHANGELOG.md` section `## [x.y.z]` (with a date);
+- the tag `vx.y.z`.
+
+`scripts/verify-version.mjs` fails the release if any of them disagree.
+
+## Skill package
+
+The release asset is:
+
+```text
+idef0-analysis-skill-<version>.zip
+idef0-analysis-skill-<version>.zip.sha256
+```
+
+The zip has one top-level directory:
+
+```text
+idef0-analysis/
+├─ SKILL.md
+├─ skill-manifest.json
+├─ bin/
+├─ lib/
+├─ schema/
+├─ templates/
+├─ references/
+├─ examples/
+├─ docs/
+├─ README.md
+├─ README.zh-CN.md
+├─ CHANGELOG.md
+├─ LICENSE
+└─ package.json
+```
+
+It deliberately excludes `demo/`, `test/`, `.github/`, and `dist/`. An agent or skill installer can unpack the zip and load `idef0-analysis/SKILL.md` directly; the CLI runs from the same root:
+
+```bash
+node idef0-analysis/bin/idef0.mjs validate idef0-analysis/examples/order-fulfillment.idef0.json
+```
+
+Build the package locally with:
+
+```bash
+npm run pack:skill
+# or: node scripts/pack-skill.mjs
+```
+
+The default output is `dist/`, which is gitignored.
+
+## npm packaging
+
+npm publishing is intentionally disabled for now. `package.json` is marked `"private": true`, so an accidental `npm publish` cannot ship the package. The CLI is still usable directly from the checkout, and the Skill zip is the supported distribution artifact.
+
+If npm publishing is enabled later, remove `"private": true`, add an `NPM_TOKEN` secret, and add a publish step to the release workflow after the tests and Skill package checks.
+
+## Release checklist
+
+```bash
+# 1. choose the version and update package.json, SKILL.md, CHANGELOG.md
+# 2. run the same checks the workflow will run
+npm run verify:version -- v0.1.1
+npm test
+npm run validate:examples
+npm run pack:skill
+
+# 3. commit the release metadata
+git add package.json SKILL.md CHANGELOG.md
+git commit -m "release: v0.1.1"
+
+# 4. tag and push the tag; the tag is the release trigger
+git tag -a v0.1.1 -m "IDEF0 Analysis v0.1.1"
+git push origin main
+git push origin v0.1.1
+```
+
+Do not move or reuse a published tag. If a release is broken, publish a new patch version; GitHub releases should not be force-overwritten.
+
+## Verification after release
+
+- Open the GitHub Release and confirm both assets are attached.
+- Download the zip, verify `sha256sum -c idef0-analysis-skill-<version>.zip.sha256`, unzip, and run `bin/idef0.mjs --version` and one example validation.
+- Confirm the GitHub Actions `Release` run is green.
+
+## First release
+
+`v0.1.0` is the initial release. npm publishing is intentionally out of scope; the GitHub Release zip is the distribution artifact.

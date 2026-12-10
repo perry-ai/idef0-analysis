@@ -16,7 +16,8 @@ import { starterTemplate, templateText } from '../lib/template.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL_ROOT = path.resolve(HERE, '..');
-const VERSION = '0.1.0';
+const PACKAGE = JSON.parse(fs.readFileSync(path.join(SKILL_ROOT, 'package.json'), 'utf8'));
+const VERSION = PACKAGE.version;
 
 const USAGE = `idef0-analysis ${VERSION}
 

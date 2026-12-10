@@ -3,7 +3,7 @@ name: idef0-analysis
 description: "Build multi-level IDEF0 function models as one standalone, explorable HTML: context diagram A-0, decompositions A0/A1/A11, ICOM arrows (Input, Control, Output, Mechanism), standard node numbering, a classic diagonal sheet with full-width header/footer information strips, selection-driven flow motion, and double-click/right-click drill-down inside the same file (#/A2 routes). Turn a natural-language system description into a validated JSON model and one self-contained page. Use when the user asks for IDEF0, IDEF0 建模, function modeling, functional decomposition, ICOM, activity modeling, or a hierarchical function/process model. No install or network needed."
 license: MIT
 metadata:
-  version: "0.1"
+  version: "0.1.0"
   author: perry-ai
 ---
 

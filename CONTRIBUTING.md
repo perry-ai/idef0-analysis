@@ -88,6 +88,10 @@ A pull request should answer:
 
 By contributing, you agree that your contribution is licensed under the project's MIT license and that you have the right to submit it.
 
+## Releases
+
+Releases are tag-driven. See [`RELEASING.md`](RELEASING.md) for semantic version rules and the exact checklist. Do not publish npm releases; `package.json` is intentionally private and the supported artifact is the GitHub Release Skill zip.
+
 ## Review and maintainership
 
 The maintainer is [perry-ai](https://github.com/perry-ai). Reviews focus on correctness, determinism, accessibility, and keeping the project small. A change may be declined if it adds a runtime dependency, makes output non-deterministic, or turns the renderer into a general-purpose graph editor.

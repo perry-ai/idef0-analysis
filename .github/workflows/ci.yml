@@ -38,5 +38,10 @@ jobs:
           node bin/idef0.mjs build examples/order-fulfillment.idef0.json --out demo/order-fulfillment
           node bin/idef0.mjs build examples/paper-structure.idef0.json --out demo/paper-structure
 
+      - name: Build and verify the Skill package
+        run: |
+          node scripts/pack-skill.mjs
+          cd dist && sha256sum -c *.sha256
+
       - name: Check generated output changed nothing
         run: git diff --exit-code

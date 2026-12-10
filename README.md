@@ -28,11 +28,7 @@ node bin/idef0.mjs build examples/order-fulfillment.idef0.json --out demo/split 
 # open demo/order-fulfillment/index.html
 ```
 
-Once installed as a package, the `idef0-analysis` and `idef0` commands expose the same CLI:
-
-```bash
-npx idef0-analysis build model.json --out out/
-```
+No global install is required: run the CLI from the checkout. The GitHub Release ships a standalone Skill zip for agents that should not clone the repository.
 
 No install, no dependencies, no network. Node 18+ is enough.
 
@@ -161,6 +157,19 @@ node bin/idef0.mjs build model.json --out out/ --split   # legacy one-file-per-l
 
 `--strict` makes warnings fatal for CI.
 
+## Skill package
+
+Every tagged release publishes a standalone Agent Skill zip:
+
+```text
+idef0-analysis-skill-<version>.zip
+idef0-analysis-skill-<version>.zip.sha256
+```
+
+Download it from the GitHub Release, verify the checksum, and unzip. The archive has one top-level `idef0-analysis/` directory with `SKILL.md` at its root, plus the CLI, renderer, schema, templates, references, examples, and documentation. An agent can load `idef0-analysis/SKILL.md` directly; no repository clone or npm install is required.
+
+The release workflow is tag-driven: a `vX.Y.Z` tag is the release timestamp and builds the zip, checks its checksum, and creates the GitHub Release. See [`RELEASING.md`](RELEASING.md) for the version policy and checklist. npm publishing is intentionally disabled for now (`package.json` is private).
+
 ## Tests
 
 ```bash
@@ -192,9 +201,11 @@ demo/paper-structure/   built paper-analysis example
 docs/                  preview images
 references/            IDEF0 concepts, model reference, authoring guide
 package.json           package metadata and CLI entry points
+scripts/                release/version/Skill packaging scripts
 CONTRIBUTING.md        development and review workflow
 CODE_OF_CONDUCT.md     community expectations
 SECURITY.md            private vulnerability reporting
+RELEASING.md           semantic versioning and tag-driven release process
 ```
 
 ## Design notes

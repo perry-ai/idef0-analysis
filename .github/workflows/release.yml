@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Verify tag and version metadata
+        run: node scripts/verify-version.mjs "$GITHUB_REF_NAME"
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Validate examples
+        run: npm run validate:examples
+
+      - name: Build the standalone Skill package
+        run: node scripts/pack-skill.mjs
+
+      - name: Verify the Skill package checksum
+        run: cd dist && sha256sum -c *.sha256
+
+      - name: Create GitHub Release with the Skill package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            dist/*.zip \
+            dist/*.sha256 \
+            --title "IDEF0 Analysis $GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag

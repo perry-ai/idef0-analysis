@@ -20,6 +20,7 @@ Initial public release.
 - Node test suite and headless browser smoke test.
 - English and Simplified Chinese README files.
 - MIT license and community documentation.
+- Standalone Agent Skill zip with a SHA-256 checksum, built by a tag-driven GitHub Release workflow.
 
 [Unreleased]: https://github.com/perry-ai/idef0-analysis/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.1.0
