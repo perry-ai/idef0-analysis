@@ -167,7 +167,7 @@ idef0-analysis-skill-<version>.zip
 idef0-analysis-skill-<version>.zip.sha256
 ```
 
-从 GitHub Release 下载、校验 checksum、解压即可。压缩包内只有一个顶层 `idef0-analysis/` 目录，根目录就是 `SKILL.md`，同时包含 CLI、渲染器、schema、模板、references、示例和文档。Agent 可以直接加载 `idef0-analysis/SKILL.md`，不需要 clone 整个仓库，也不需要 npm 安装。
+从 [最新 GitHub Release](https://github.com/perry-ai/idef0-analysis/releases/latest) 下载、校验 checksum、解压即可。压缩包内只有一个顶层 `idef0-analysis/` 目录，根目录就是 `SKILL.md`，同时包含 CLI、渲染器、schema、模板、references、示例和文档。Agent 可以直接加载 `idef0-analysis/SKILL.md`，不需要 clone 整个仓库，也不需要 npm 安装。
 
 发布流程由 Tag 驱动：`vX.Y.Z` Tag 就是发版时间，自动构建 zip、校验 checksum 并创建 GitHub Release。版本规则和操作清单见 [`RELEASING.md`](RELEASING.md)。npm 发布目前有意关闭（`package.json` 为 private）。
 

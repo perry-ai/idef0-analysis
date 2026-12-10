@@ -166,7 +166,7 @@ idef0-analysis-skill-<version>.zip
 idef0-analysis-skill-<version>.zip.sha256
 ```
 
-Download it from the GitHub Release, verify the checksum, and unzip. The archive has one top-level `idef0-analysis/` directory with `SKILL.md` at its root, plus the CLI, renderer, schema, templates, references, examples, and documentation. An agent can load `idef0-analysis/SKILL.md` directly; no repository clone or npm install is required.
+Download it from the [latest GitHub Release](https://github.com/perry-ai/idef0-analysis/releases/latest), verify the checksum, and unzip. The archive has one top-level `idef0-analysis/` directory with `SKILL.md` at its root, plus the CLI, renderer, schema, templates, references, examples, and documentation. An agent can load `idef0-analysis/SKILL.md` directly; no repository clone or npm install is required.
 
 The release workflow is tag-driven: a `vX.Y.Z` tag is the release timestamp and builds the zip, checks its checksum, and creates the GitHub Release. See [`RELEASING.md`](RELEASING.md) for the version policy and checklist. npm publishing is intentionally disabled for now (`package.json` is private).
 
