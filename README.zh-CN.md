@@ -72,15 +72,23 @@ node bin/idef0.mjs build model.json --out out/
 
 层级不再分成多个文件：单个 `index.html` 包含所有层级，浏览器地址栏记录当前位置（`#/A-0`、`#/A0`、`#/A2`）。相对链接、无需服务器、没有需要一起分发的文件夹。
 
-![A2 检查器与分支动画](docs/order-fulfillment/demo-inspector.gif)
+![单击 A2 打开检查器，只动画相连的分支](docs/order-fulfillment/demo-inspector.gif)
 
-![点击流标签高亮整条流](docs/order-fulfillment/demo-flow.gif)
+<p align="center"><sub><b>单击 A2「库存分配」</b>：右侧打开检查器，只动画真正进入或离开 A2 的主干和分支。这是选中活动，不会跳转页面。</sub></p>
+
+![从检查器打开 A2 子图](docs/order-fulfillment/demo-drilldown.gif)
+
+<p align="center"><sub><b>点击检查器里的“打开 A2 拆解图”</b>：地址从 <code>#/A0</code> 变为 <code>#/A2</code>，A0 图纸切换为 A2 子图（A21–A24）。双击、Enter 或右键菜单也能完成同样操作。</sub></p>
+
+![点击合规流标签，高亮整条控制流 bundle](docs/order-fulfillment/demo-flow.gif)
+
+<p align="center"><sub><b>点击“合规与风控规则”标签</b>：整条控制流 bundle 高亮——顶部边界主干，以及分别进入 A1 接收订单、A2 库存分配、A5 异常处理、A6 履约结算的分支；其他流和标签变淡。</sub></p>
 
 ![全图流动效果](docs/order-fulfillment/preview-motion.png)
 
 ![浅色主题下的 A2](docs/order-fulfillment/preview-a2-light.png)
 
-<p align="center"><sub>动图用于展示交互；完整静态图在 <a href="docs/order-fulfillment/">docs/order-fulfillment/</a>。</sub></p>
+<p align="center"><sub>GIF 是交互预览；完整静态图在 <a href="docs/order-fulfillment/">docs/order-fulfillment/</a>。</sub></p>
 
 ## 构建产物
 

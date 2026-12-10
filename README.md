@@ -71,15 +71,23 @@ node bin/idef0.mjs build model.json --out out/
 
 Levels are no longer separate files: the single `index.html` contains every level, and the browser address bar carries the current level (`#/A-0`, `#/A0`, `#/A2`). Relative links, no server, no folder to keep together.
 
-![Activity inspector and branch animation](docs/order-fulfillment/demo-inspector.gif)
+![Single-click A2 opens the inspector and animates only its connected branches](docs/order-fulfillment/demo-inspector.gif)
 
-![Clicking a flow label highlights that flow](docs/order-fulfillment/demo-flow.gif)
+<p align="center"><sub><b>Single click A2「库存分配」</b> opens the inspector and animates only the trunk and branches that actually enter or leave A2. This is selection, not navigation.</sub></p>
+
+![Open A2 child diagram from the inspector](docs/order-fulfillment/demo-drilldown.gif)
+
+<p align="center"><sub><b>Click “打开 A2 拆解图”</b> in the inspector: the route changes from <code>#/A0</code> to <code>#/A2</code> and the child diagram (A21–A24) replaces the A0 sheet. Double-click, Enter, or the context menu can do the same.</sub></p>
+
+![Click the compliance flow label to highlight its control bundle](docs/order-fulfillment/demo-flow.gif)
+
+<p align="center"><sub><b>Click the “合规与风控规则” label</b>: the whole control bundle is highlighted — the top boundary trunk plus its branches into A1 接收订单, A2 库存分配, A5 异常处理, and A6 履约结算. Other flows and labels dim.</sub></p>
 
 ![Continuous flow animation](docs/order-fulfillment/preview-motion.png)
 
 ![A2 in light theme](docs/order-fulfillment/preview-a2-light.png)
 
-<p align="center"><sub>Animated previews show the interaction; the full-resolution stills are in <a href="docs/order-fulfillment/">docs/order-fulfillment/</a>.</sub></p>
+<p align="center"><sub>GIFs are interaction previews; full-resolution stills are in <a href="docs/order-fulfillment/">docs/order-fulfillment/</a>.</sub></p>
 
 ## Build output
 

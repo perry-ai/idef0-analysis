@@ -7,8 +7,9 @@ They are grouped by example:
 ```text
 docs/
 ├─ order-fulfillment/
-│  ├─ demo-inspector.gif     click A2 → inspector + branch motion
-│  ├─ demo-flow.gif          click a flow label → whole-flow focus
+│  ├─ demo-inspector.gif     single-click A2 → inspector + branch motion (no navigation)
+│  ├─ demo-drilldown.gif     inspector button → #/A2 child diagram
+│  ├─ demo-flow.gif          click flow label → whole control bundle
 │  ├─ preview-context.png    A-0 context diagram
 │  ├─ preview-a0.png         A0 decomposition
 │  ├─ preview-a2-light.png   A2 in light theme
@@ -20,10 +21,11 @@ docs/
 └─ import-skill-quickstart.md beginner import guide
 ```
 
-The two GIFs are short, looped interactions:
+The three GIFs are short, looped interactions:
 
-- `demo-inspector.gif` — click `A2` and watch the inspector open while only the connected branch animates.
-- `demo-flow.gif` — click the `合规与风控规则` label and watch the whole flow highlight while the rest of the sheet dims.
+- `demo-inspector.gif` — single-click `A2` and watch the inspector open while only the trunk/branches actually connected to `A2` animate. It does **not** navigate.
+- `demo-drilldown.gif` — from that inspector, click **打开 A2 拆解图**; the route changes from `#/A0` to `#/A2` and the A0 sheet is replaced by the A2 child diagram.
+- `demo-flow.gif` — click the **合规与风控规则** text; the whole control bundle highlights (the top boundary trunk plus branches into A1 接收订单, A2 库存分配, A5 异常处理, and A6 履约结算), while other flows and labels dim.
 
 ## Why not put them next to the models?
 
