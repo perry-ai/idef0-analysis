@@ -166,7 +166,9 @@ idef0-analysis-skill-<version>.zip
 idef0-analysis-skill-<version>.zip.sha256
 ```
 
-Download it from the [latest GitHub Release](https://github.com/perry-ai/idef0-analysis/releases/latest), verify the checksum, and unzip. The archive has one top-level `idef0-analysis/` directory with `SKILL.md` at its root, plus the CLI, renderer, schema, templates, references, examples, and documentation. An agent can load `idef0-analysis/SKILL.md` directly; no repository clone or npm install is required.
+Download it from the [latest GitHub Release](https://github.com/perry-ai/idef0-analysis/releases/latest), verify the checksum, and unzip. The archive has one top-level `idef0-analysis/` directory with `SKILL.md` at its root, plus the CLI, renderer, schema, templates, references, examples, license, and package metadata. An agent can load `idef0-analysis/SKILL.md` directly; no repository clone or npm install is required. Screenshots and README files stay in the repository and are intentionally not part of the Skill artifact.
+
+The zip is folder-style, not flat: unzip it into the directory that contains your skills, then register the resulting `idef0-analysis/` folder. This matches loaders that expect a skill directory containing `SKILL.md` and optional `references/`, `scripts/`, or other relative assets. It is not a single loose `SKILL.md` at the zip root.
 
 The release workflow is tag-driven: a `vX.Y.Z` tag is the release timestamp and builds the zip, checks its checksum, and creates the GitHub Release. See [`RELEASING.md`](RELEASING.md) for the version policy and checklist. npm publishing is intentionally disabled for now (`package.json` is private).
 

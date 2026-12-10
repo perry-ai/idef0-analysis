@@ -4,6 +4,14 @@ All notable changes to IDEF0 Analysis are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-11
+
+### Changed
+
+- Slimmed the standalone Skill zip to the files an agent actually needs: `SKILL.md`, the CLI/renderer, schema, templates, references, examples, license, package metadata, and the manifest.
+- Removed README files, screenshots (`docs/`), demos, and tests from the Skill artifact. They remain in the repository.
+- Documented the artifact layout and the rule that the zip contains one `idef0-analysis/` skill folder rather than a flat `SKILL.md`.
+
 ## [0.1.0] - 2026-12-11
 
 Initial public release.

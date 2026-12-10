@@ -54,19 +54,18 @@ idef0-analysis/
 ├─ templates/
 ├─ references/
 ├─ examples/
-├─ docs/
-├─ README.md
-├─ README.zh-CN.md
 ├─ CHANGELOG.md
 ├─ LICENSE
 └─ package.json
 ```
 
-It deliberately excludes `demo/`, `test/`, `.github/`, and `dist/`. An agent or skill installer can unpack the zip and load `idef0-analysis/SKILL.md` directly; the CLI runs from the same root:
+It deliberately excludes `README*`, `docs/` (screenshots), `demo/`, `test/`, `.github/`, and `dist/`. An agent or skill installer can unpack the zip into a skills directory and load `idef0-analysis/SKILL.md` directly; the CLI runs from the same root:
 
 ```bash
 node idef0-analysis/bin/idef0.mjs validate idef0-analysis/examples/order-fulfillment.idef0.json
 ```
+
+The archive is intentionally a **skill folder**, not a flat `SKILL.md` at the zip root: unzip it into the directory that contains your skills, and the resulting `idef0-analysis/` folder is the unit a loader should register.
 
 Build the package locally with:
 

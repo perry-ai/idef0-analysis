@@ -29,8 +29,6 @@ if (skillVersion !== pkg.version) throw new Error(`SKILL.md version does not mat
 
 const includes = [
   'SKILL.md',
-  'README.md',
-  'README.zh-CN.md',
   'LICENSE',
   'CHANGELOG.md',
   'package.json',
@@ -40,7 +38,6 @@ const includes = [
   'templates',
   'references',
   'examples',
-  'docs',
 ];
 
 function collect(relative) {
