@@ -11,7 +11,7 @@ IDEF0 is a different discipline from general architecture or flow diagrams: fixe
 
 > **New to Agent Skills?** Follow the [Chinese step-by-step import and first-model guide](docs/import-skill-quickstart.md). It covers downloading the Release zip, installing it in Trae or another skill-aware agent, and what the model will do.
 
-![A0 order-fulfilment sheet](docs/preview-a0.png)
+![A0 order-fulfilment sheet](docs/order-fulfillment/preview-a0.png)
 
 <p align="center"><sub>A0: six activities in a diagonal cascade, ICOM arrows, full-width header/footer information strips, and feedback loops.</sub></p>
 
@@ -71,13 +71,13 @@ node bin/idef0.mjs build model.json --out out/
 
 Levels are no longer separate files: the single `index.html` contains every level, and the browser address bar carries the current level (`#/A-0`, `#/A0`, `#/A2`). Relative links, no server, no folder to keep together.
 
-![Inspector for A2](docs/preview-inspector.png)
+![Inspector for A2](docs/order-fulfillment/preview-inspector.png)
 
-![Clicking a flow label highlights that flow](docs/preview-flow-label.png)
+![Clicking a flow label highlights that flow](docs/order-fulfillment/preview-flow-label.png)
 
-![Continuous flow animation](docs/preview-motion.png)
+![Continuous flow animation](docs/order-fulfillment/preview-motion.png)
 
-![A2 in light theme](docs/preview-a2-light.png)
+![A2 in light theme](docs/order-fulfillment/preview-a2-light.png)
 
 ## Build output
 

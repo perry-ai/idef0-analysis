@@ -11,7 +11,7 @@ IDEF0 与通用架构图、流程图是两套表达体系：固定的 ICOM 四�
 
 > **第一次使用 Agent Skill？** 请看[从 GitHub Release 导入并完成第一次建模的中文实操指南](docs/import-skill-quickstart.md)，覆盖下载 zip、在 Trae 或其他支持 Skill 的 Agent 中安装，以及模型会做什么。
 
-![A0 订单履约图](docs/preview-a0.png)
+![A0 订单履约图](docs/order-fulfillment/preview-a0.png)
 
 <p align="center"><sub>A0：斜向层叠的六个活动、ICOM 箭头、占满内框的上下信息栏，以及反馈回路。</sub></p>
 
@@ -72,13 +72,13 @@ node bin/idef0.mjs build model.json --out out/
 
 层级不再分成多个文件：单个 `index.html` 包含所有层级，浏览器地址栏记录当前位置（`#/A-0`、`#/A0`、`#/A2`）。相对链接、无需服务器、没有需要一起分发的文件夹。
 
-![A2 检查器](docs/preview-inspector.png)
+![A2 检查器](docs/order-fulfillment/preview-inspector.png)
 
-![点击流标签高亮整条流](docs/preview-flow-label.png)
+![点击流标签高亮整条流](docs/order-fulfillment/preview-flow-label.png)
 
-![全图流动效果](docs/preview-motion.png)
+![全图流动效果](docs/order-fulfillment/preview-motion.png)
 
-![浅色主题下的 A2](docs/preview-a2-light.png)
+![浅色主题下的 A2](docs/order-fulfillment/preview-a2-light.png)
 
 ## 构建产物
 
