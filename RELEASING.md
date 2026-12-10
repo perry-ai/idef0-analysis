@@ -59,7 +59,7 @@ idef0-analysis/
 └─ package.json
 ```
 
-It deliberately excludes `README*`, `docs/` (screenshots), `demo/`, `test/`, `.github/`, and `dist/`. An agent or skill installer can unpack the zip into a skills directory and load `idef0-analysis/SKILL.md` directly; the CLI runs from the same root:
+It deliberately excludes `README*`, `docs/` (screenshots and the repo quickstart), `demo/`, `test/`, `.github/`, and `dist/`. An agent or skill installer can unpack the zip into a skills directory and load `idef0-analysis/SKILL.md` directly; the CLI runs from the same root:
 
 ```bash
 node idef0-analysis/bin/idef0.mjs validate idef0-analysis/examples/order-fulfillment.idef0.json
