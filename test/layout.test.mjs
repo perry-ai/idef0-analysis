@@ -140,7 +140,7 @@ test('control and mechanism rows follow the target activity x', () => {
         const targets = route.toIds.map((id) => boxById.get(id).x);
         return {
           text: route.labelText,
-          order: route.label?.rect.y ?? 0,
+          order: route.rowY ?? route.label?.rect.y ?? 0,
           key: targets.reduce((sum, value) => sum + value, 0) / targets.length,
         };
       })
@@ -238,7 +238,7 @@ test('control and mechanism trunk sources are spread across the band', () => {
     const rows = layout.routes
       .filter((route) => route.route === type && route.points?.length)
       .map((route) => ({
-        row: route.label?.rect.y ?? 0,
+        row: route.rowY ?? route.label?.rect.y ?? 0,
         x: route.points[0].x,
         text: route.labelText,
       }))
@@ -250,6 +250,36 @@ test('control and mechanism trunk sources are spread across the band', () => {
     for (let index = 1; index < rows.length; index += 1) {
       assert.ok(rows[index].x - rows[index - 1].x >= 17,
         `${type} source lanes should stay separated and ordered: ${rows[index - 1].text} / ${rows[index].text}`);
+    }
+  }
+});
+
+test('channel labels sit at their source and local labels stay near the source', () => {
+  const model = example();
+  for (const page of model.pages) {
+    if (page.kind === 'context') continue;
+    const layout = layoutDiagram(page, model.meta);
+    for (const route of layout.routes) {
+      const label = route.label;
+      if (!label) continue;
+      if (route.route === 'boundary-control' || route.route === 'boundary-mechanism') {
+        const trunk = route.points[0];
+        assert.ok(label.rect.x >= trunk.x, `${page.node} ${route.labelText} label starts before its trunk`);
+        assert.ok(label.rect.x - trunk.x <= 18, `${page.node} ${route.labelText} label drifted from its trunk (${Math.round(label.rect.x - trunk.x)}px)`);
+      }
+      if (route.route === 'forward-local') {
+        const source = route.points[0];
+        const center = { x: label.rect.x + label.rect.w / 2, y: label.rect.y + label.rect.h / 2 };
+        assert.ok(Math.abs(center.y - source.y) <= 42,
+          `${page.node} ${route.flow.label} local label is too far from its source (${Math.round(Math.abs(center.y - source.y))}px)`);
+      }
+      if (route.route === 'boundary-input') {
+        const source = route.points[0];
+        const center = { x: label.rect.x + label.rect.w / 2, y: label.rect.y + label.rect.h / 2 };
+        assert.ok(label.rect.x <= layout.area.x + 24, `${page.node} boundary input label should start at the frame root`);
+        assert.ok(Math.abs(center.y - source.y) <= 44,
+          `${page.node} ${route.flow.label} boundary input label is too far from its source (${Math.round(Math.abs(center.y - source.y))}px)`);
+      }
     }
   }
 });

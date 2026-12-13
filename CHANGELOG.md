@@ -4,6 +4,19 @@ All notable changes to IDEF0 Analysis are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-14
+
+### Changed
+
+- Control/mechanism root labels now sit immediately beside their own trunk at the top/bottom frame (with the target hint), instead of in a far-left column with long dashed leaders. The dashed leaders are removed, which also removes the ambiguous leader/channel crossings.
+- Boundary-input labels are anchored at the frame root on their trunk; short forward-local labels sit beside the source port/stub instead of far along an unrelated run.
+- Source label lanes allocate space from the label width, so neighbouring source labels cannot overlap or drift into another trunk.
+
+### Fixed
+
+- Inline target hints rendered on top of the label text when the label used a start anchor; they now follow the text in reading order.
+- Internal labels such as 指标清单与埋点方案 / 试点运行数据 / 团队推进记录 are now adjacent to their source or flow instead of being displaced by fallback placement.
+
 ## [0.2.1] - 2026-12-14
 
 ### Changed
@@ -67,7 +80,8 @@ Initial public release.
 - MIT license and community documentation.
 - Standalone Agent Skill zip with a SHA-256 checksum, built by a tag-driven GitHub Release workflow.
 
-[Unreleased]: https://github.com/perry-ai/idef0-analysis/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/perry-ai/idef0-analysis/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.2.2
 [0.2.1]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.2.1
 [0.2.0]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.2.0
 [0.1.1]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.1.1
