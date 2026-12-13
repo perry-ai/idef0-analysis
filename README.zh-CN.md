@@ -40,13 +40,14 @@ Skill 会设计层级、写 JSON、校验、修复提示、构建 HTML，并报�
 
 | 操作 | 效果 |
 |---|---|
-| 单击活动 | 显示说明和 ICOM，动画连接的分支 |
+| 单击活动 | 显示说明和 ICOM，聚焦该活动及其 ICOM 流，只动画连接的分支 |
 | 双击 / Enter / 右键 | 在同一个 HTML 内打开子图 |
 | 单击流标签 | 高亮对应流；再次点击取消 |
+| 单击 STATUS 状态 | 打开只读定义/历史面板（不会改模型状态） |
 | `M` | 切换全图流动 |
 | `F`、拖拽、滚轮 | 适应、平移、缩放 |
 | `T`、`?`、`G` | 主题、帮助、层级抽屉 |
-| 打印 | 只打印当前层级，不显示阅读器界面 |
+| 打印 | 只打印当前层级，不显示阅读器界面；状态和最后批准信息保留 |
 
 ![单击 A2：检查器和相连分支](docs/order-fulfillment/demo-inspector.gif)
 
@@ -59,6 +60,16 @@ Skill 会设计层级、写 JSON、校验、修复提示、构建 HTML，并报�
 ![点击流标签高亮控制流 bundle](docs/order-fulfillment/demo-flow.gif)
 
 <p align="center"><sub>点击“合规与风控规则”：高亮对应控制流 bundle。</sub></p>
+
+## 编辑器（MVP）
+
+需要手工定义活动、端口和流时，仓库另外提供独立的本地编辑器 [`editor/`](editor/README.md)，无需安装依赖：
+
+```bash
+node editor/server.mjs --model my-model.idef0.json --open
+```
+
+它是**语义编辑器 + 预览**，不是自由画布：编辑同一份 JSON IR，复用同一套 `validate → layout → render → build`。明确不提供拖拽/缩放活动框、自定义走线或自由摆放。点击“渲染”重新布局当前层级；“保存 JSON”写回源文件；“构建 HTML”生成与 CLI 相同的单文件产物。
 
 ## 产物
 
@@ -98,9 +109,13 @@ idef0-manifest.json     节点、路由、父层、深度、数量
 ```bash
 node bin/idef0.mjs validate model.json --json
 node bin/idef0.mjs build model.json --out out/ --strict
+
+# 状态是可审计的生命周期，不是阅读器开关
+node bin/idef0.mjs status model.json
+node bin/idef0.mjs status model.json --set draft --by "作者" --note "提交评审"
 ```
 
-`--strict` 会把 warning 当成失败，适合 CI。诊断会带 JSON 路径和修复提示。
+`--strict` 会把 warning 当成失败，适合 CI。诊断会带 JSON 路径和修复提示。状态按 `WORKING → DRAFT → RECOMMENDED → PUBLICATION` 逐级推进，把日期、责任人、原因和模型 hash 写进 `meta.statusHistory`；跳级会被拒绝。阅读器只展示状态与历史。
 
 ## Skill 包
 
@@ -120,6 +135,7 @@ zip 是目录式 Skill：解压到 skills 目录，注册 `idef0-analysis/`，�
 ```bash
 npm test
 node test/browser-smoke.mjs   # 需要 Chrome 或 Edge
+npm run test:editor           # 编辑器 HTTP 端到端
 ```
 
 ## 限制

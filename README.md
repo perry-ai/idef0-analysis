@@ -40,13 +40,14 @@ For a first-time install, download the Skill zip from the [latest Release](https
 
 | Interaction | Result |
 |---|---|
-| Click an activity | Show its note and ICOM; animate the connected branches |
+| Click an activity | Show its note and ICOM; focus the activity and its ICOM flows; animate only the connected branches |
 | Double-click / Enter / right-click | Open the child diagram in the same HTML |
 | Click a flow label | Highlight that flow; click again to clear |
+| Click a STATUS chip | Open the read-only definition/history panel (does not change the model) |
 | `M` | Toggle whole-sheet flow animation |
 | `F`, drag, wheel | Fit, pan, zoom |
 | `T`, `?`, `G` | Theme, help, hierarchy drawer |
-| Print | Print the current level without reader chrome |
+| Print | Print the current level without reader chrome; status and last approval stay visible |
 
 ![Click A2: inspector and connected branches](docs/order-fulfillment/demo-inspector.gif)
 
@@ -59,6 +60,16 @@ For a first-time install, download the Skill zip from the [latest Release](https
 ![Click a flow label to highlight its control bundle](docs/order-fulfillment/demo-flow.gif)
 
 <p align="center"><sub>Click 合规与风控规则: highlight its control-flow bundle.</sub></p>
+
+## Editor (MVP)
+
+For people who want to define activities, ports, and flows by hand, the repository also ships a local, dependency-free visual editor in [`editor/`](editor/README.md):
+
+```bash
+node editor/server.mjs --model my-model.idef0.json --open
+```
+
+It is a **semantic editor + preview**, not a free canvas: it edits the same JSON IR and reuses the same `validate → layout → render → build` chain. It deliberately does not support dragging/resizing activity boxes, custom routing, or free placement. Click **渲染** to re-layout the current level; **保存 JSON** writes the source file; **构建 HTML** produces the same single-file bundle as the CLI.
 
 ## Output
 
@@ -98,9 +109,13 @@ See [`references/model-reference.md`](references/model-reference.md), [`referenc
 ```bash
 node bin/idef0.mjs validate model.json --json
 node bin/idef0.mjs build model.json --out out/ --strict
+
+# status is an audited lifecycle, not a reader toggle
+node bin/idef0.mjs status model.json
+node bin/idef0.mjs status model.json --set draft --by "作者" --note "提交评审"
 ```
 
-`--strict` treats warnings as failures for CI. Diagnostics include JSON paths and fix hints.
+`--strict` treats warnings as failures for CI. Diagnostics include JSON paths and fix hints. Status advances one legal step at a time (`WORKING → DRAFT → RECOMMENDED → PUBLICATION`), records date/owner/reason/model hash in `meta.statusHistory`, and rejects skipped steps. The reader only displays status and history.
 
 ## Skill package
 
@@ -120,6 +135,7 @@ See [`RELEASING.md`](RELEASING.md) for versioning and release steps.
 ```bash
 npm test
 node test/browser-smoke.mjs   # needs Chrome or Edge
+npm run test:editor           # editor HTTP end-to-end
 ```
 
 ## Limits

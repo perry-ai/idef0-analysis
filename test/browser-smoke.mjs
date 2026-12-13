@@ -243,6 +243,70 @@ async function main() {
     await cdp.waitFor(`document.querySelectorAll('.flow.is-active').length === ${motion.active}`);
     await cdp.waitFor(`document.querySelectorAll('.flow-segment.is-active').length === ${motion.activeSegments}`);
 
+    // Activity focus (R-012): the focused activity, its ICOM flows, and their
+    // labels stay opaque; unrelated activities, flows, and labels recede.
+    await cdp.evaluate('document.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true}))');
+    await cdp.waitFor('document.querySelector(".diagram").classList.contains("has-activity-focus") === false');
+    await cdp.evaluate('document.querySelector("[data-activity-id=allocate]").dispatchEvent(new MouseEvent("click", {bubbles:true}))');
+    await cdp.waitFor('document.querySelector(".diagram").classList.contains("has-activity-focus")');
+    await cdp.waitFor('Number(getComputedStyle(document.querySelector(".flow:not(.is-active)")).opacity) < 0.5');
+    await cdp.waitFor('Number(getComputedStyle(document.querySelector(".activity:not(.is-focused)")).opacity) < 0.5');
+    const activityFocus = await cdp.evaluate(`({
+      focused: document.querySelectorAll('.activity.is-focused').length,
+      pressed: document.querySelector('.activity.is-focused').getAttribute('aria-pressed'),
+      labels: document.querySelectorAll('.flow-label-group.is-activity-flow-label').length,
+      flowOpacity: Number(getComputedStyle(document.querySelector('.flow:not(.is-active)')).opacity),
+      activityOpacity: Number(getComputedStyle(document.querySelector('.activity:not(.is-focused)')).opacity),
+      labelOpacity: Number(getComputedStyle(document.querySelector('.flow-label-group:not(.is-activity-flow-label)')).opacity)
+    })`);
+    assert(activityFocus.focused === 1, 'exactly one activity should be focused');
+    assert(activityFocus.pressed === 'true', 'focused activity should report pressed');
+    assert(activityFocus.labels > 0, 'connected flow labels should be highlighted');
+    assert(activityFocus.flowOpacity < 0.5, `unrelated flows should recede (${activityFocus.flowOpacity})`);
+    assert(activityFocus.activityOpacity < 0.5, `unrelated activities should recede (${activityFocus.activityOpacity})`);
+    assert(activityFocus.labelOpacity < 0.5, `unrelated labels should recede (${activityFocus.labelOpacity})`);
+
+    await cdp.send('Emulation.setEmulatedMedia', { media: 'print' });
+    await cdp.waitFor('Number(getComputedStyle(document.querySelector(".activity:not(.is-focused)")).opacity) === 1');
+    await cdp.waitFor('Number(getComputedStyle(document.querySelector(".flow:not(.is-active)")).opacity) === 1');
+    const printOpacity = await cdp.evaluate(`({
+      activity: Number(getComputedStyle(document.querySelector('.activity:not(.is-focused)')).opacity),
+      flow: Number(getComputedStyle(document.querySelector('.flow:not(.is-active)')).opacity)
+    })`);
+    assert(printOpacity.activity === 1, 'print must restore unrelated activities');
+    assert(printOpacity.flow === 1, 'print must restore unrelated flows');
+    await cdp.send('Emulation.setEmulatedMedia', { media: '' });
+
+    // Clicking the focused activity again cancels the focus.
+    await cdp.evaluate('document.querySelector("[data-activity-id=allocate]").dispatchEvent(new MouseEvent("click", {bubbles:true}))');
+    await cdp.waitFor('document.querySelector(".diagram").classList.contains("has-activity-focus") === false');
+    assert(await cdp.evaluate('document.querySelector(".inspector").getAttribute("data-open") === "false"'), 'second click should close the inspector');
+
+    // Escape also clears activity focus.
+    await cdp.evaluate('document.querySelector("[data-activity-id=allocate]").dispatchEvent(new MouseEvent("click", {bubbles:true}))');
+    await cdp.waitFor('document.querySelector(".diagram").classList.contains("has-activity-focus")');
+    await cdp.evaluate('document.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true}))');
+    await cdp.waitFor('document.querySelector(".diagram").classList.contains("has-activity-focus") === false');
+
+    // The status rail opens a read-only definition/history panel and never
+    // changes the model status from the reader.
+    await cdp.evaluate(`document.querySelector('.status-chip[data-status=RECOMMENDED]').dispatchEvent(new MouseEvent('click', {bubbles:true}))`);
+    await cdp.waitFor('document.getElementById("status-modal").hidden === false');
+    const statusPanel = await cdp.evaluate(`({
+      title: document.querySelector('#status-panel h2').textContent,
+      current: document.querySelector('.status-rail-item.is-current').textContent,
+      activeChip: document.querySelector('.status-chip.is-active').getAttribute('data-status'),
+      history: document.querySelectorAll('.status-history li').length,
+      statusModalOpen: document.getElementById('status-modal').hidden === false
+    })`);
+    assert(statusPanel.statusModalOpen, 'status panel did not open');
+    assert(statusPanel.title.includes('RECOMMENDED'), `unexpected status title ${statusPanel.title}`);
+    assert(statusPanel.current === 'DRAFT', 'status panel should show the current status');
+    assert(statusPanel.activeChip === 'DRAFT', 'clicking a chip must not change the status');
+    assert(statusPanel.history === 0, 'demo model has no status history yet');
+    await cdp.evaluate('document.querySelector("[data-close-status]").click()');
+    await cdp.waitFor('document.getElementById("status-modal").hidden === true');
+
     // A flow label is itself a target: clicking it highlights that whole flow
     // and clears the activity selection.
     await cdp.evaluate(`(() => {

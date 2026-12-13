@@ -29,5 +29,8 @@ Desktop.ini
 # generated model output kept outside the examples
 .idef0/
 
+# local verification workspace (screenshots, test renders)
+.work/
+
 # release artifacts (published as GitHub Release assets)
 dist/

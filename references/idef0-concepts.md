@@ -130,12 +130,14 @@ Then descend only into the boxes whose internals matter. A good model reads as a
 - One diagram = a diagonal cascade of 3–6 activities, from the top-left to the bottom-right.
 - Forward flows run left-to-right above the activity they leave; feedback flows run right-to-left below it. This matches the upper-right / lower-left direction of a classic IDEF0 sheet.
 - The cell gap between diagonal boxes gives adjacent flows a clean vertical lane; controls enter from the top and mechanisms from the bottom.
+- Control bundles get a dedicated top band, mechanism bundles a bottom band. Each bundle has its own trunk lane and horizontal row; labels sit in a reserved column with a faint leader and a target hint (`→ A2/A3`). Rows are at least one text line apart, and different flows do not share a vertical lane when their y ranges overlap. High-density sheets grow the canvas rather than crossing text with lines.
 - A full-width header strip and footer strip frame the activity area with metadata, status, node, title, and number.
 - The default palette is light paper with pastel activity boxes and role-colored arrows; the node numbers, ICOM colours, legend, and page naming follow the conventions above.
 - All levels are embedded in one HTML and routed by `#/node`; `--split` writes one file per level for workflows that require it.
-- Selecting an activity animates only the arrows connected to it; the `M` control animates the whole sheet.
-- Decomposed activities carry a **＋** badge. In the browser, single click shows details and animates only the branch that actually feeds or leaves the activity; click a flow label to highlight that flow; double-click, Enter, or right-click opens the child level in the same HTML; Shift+right-click opens the action menu.
-- `validate` reports structural errors and modeling warnings; `build` writes only after every level renders and every `#/node` route resolves.
+- Selecting an activity enters activity focus: the activity, its ICOM flows, and their labels stay lit while unrelated content recedes; only the branch that actually feeds or leaves the activity animates. Clicking a flow label switches to flow focus.
+- Decomposed activities carry a **＋** badge. In the browser, single click shows details; double-click, Enter, or right-click opens the child level in the same HTML; Shift+right-click opens the action menu.
+- `WORKING` / `DRAFT` / `RECOMMENDED` / `PUBLICATION` follow the FIPS 183 review lifecycle. The reader shows a read-only status rail and history; advancing status is an audited CLI operation.
+- `validate` reports structural errors and modeling warnings (including a density budget and a mechanism-role audit); `build` writes only after every level renders and every `#/node` route resolves.
 
 ## References
 

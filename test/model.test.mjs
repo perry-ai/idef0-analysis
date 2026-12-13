@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
-import { prepareModel } from '../lib/model.mjs';
+import { diagramDensity, prepareModel } from '../lib/model.mjs';
 import { starterTemplate } from '../lib/template.mjs';
 
 const root = new URL('..', import.meta.url);
@@ -113,4 +113,71 @@ test('page files follow the IDEF0 node numbering', () => {
   assert.equal(page.page, 'A2.html');
   assert.deepEqual(page.crumbs.map((crumb) => crumb.node), ['A-0', 'A0', 'A2']);
   assert.match(root.pathname, /idef0-analysis/u);
+});
+
+test('mechanism ports that read like feedback are flagged', () => {
+  const model = starterTemplate();
+  model.context.decomposition.activities[0].mechanisms.push({ id: 'feedback', label: '修订建议' });
+  const prepared = prepareModel(model);
+  assert.equal(prepared.ok, true);
+  const warning = prepared.diagnostics.find((entry) => entry.code === 'model/mechanism-role-audit');
+  assert.ok(warning);
+  assert.equal(warning.severity, 'warning');
+  assert.match(warning.fix, /机制/u);
+});
+
+test('high-density sheets get a flow-budget warning', () => {
+  const model = starterTemplate();
+  const flows = model.context.decomposition.flows;
+  const base = flows.slice(0, 12);
+  for (let round = 0; round < 4; round += 1) flows.push(...base);
+  const prepared = prepareModel(model);
+  const warning = prepared.diagnostics.find((entry) => entry.code === 'model/diagram-density');
+  assert.ok(warning);
+  assert.match(warning.message, /超过高密度预算/u);
+  assert.match(warning.fix, /A3/u);
+  assert.equal(diagramDensity(prepared.model.pages[1]).level, 'high');
+});
+
+test('status history follows the FIPS 183 lifecycle', () => {
+  const model = starterTemplate();
+  model.meta.status = 'DRAFT';
+  model.meta.statusHistory = [{
+    from: 'WORKING', to: 'DRAFT', at: '2026-12-14', by: '作者', note: '提交评审',
+  }];
+  const prepared = prepareModel(model);
+  assert.equal(prepared.ok, true, JSON.stringify(prepared.diagnostics, null, 2));
+  assert.equal(prepared.model.meta.status, 'DRAFT');
+  assert.equal(prepared.model.meta.statusHistory.length, 1);
+  assert.equal(prepared.model.meta.revision, 1);
+
+  const skipped = starterTemplate();
+  skipped.meta.status = 'PUBLICATION';
+  skipped.meta.statusHistory = [{
+    from: 'WORKING', to: 'PUBLICATION', at: '2026-12-14', by: '发布人', note: '直接发布',
+  }];
+  const bad = prepareModel(skipped);
+  assert.equal(bad.ok, false);
+  assert.ok(bad.diagnostics.some((entry) => entry.code === 'model/status-transition'));
+
+  const incomplete = starterTemplate();
+  incomplete.meta.status = 'DRAFT';
+  incomplete.meta.statusHistory = [{ from: 'WORKING', to: 'DRAFT', at: '2026-12-14' }];
+  const missing = prepareModel(incomplete);
+  assert.equal(missing.ok, false);
+  assert.ok(missing.diagnostics.some((entry) => entry.code === 'model/status-history-fields'));
+});
+
+test('status aliases and unknown values stay readable', () => {
+  const alias = starterTemplate();
+  alias.meta.status = 'FINAL';
+  const prepared = prepareModel(alias);
+  assert.equal(prepared.model.meta.status, 'PUBLICATION');
+
+  const unknown = starterTemplate();
+  unknown.meta.status = 'BLOCKED';
+  const fallback = prepareModel(unknown);
+  assert.equal(fallback.ok, true);
+  assert.equal(fallback.model.meta.status, 'DRAFT');
+  assert.ok(fallback.diagnostics.some((entry) => entry.code === 'model/status-unknown'));
 });

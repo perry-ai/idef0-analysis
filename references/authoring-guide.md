@@ -132,6 +132,9 @@ The full model is [`examples/order-fulfillment.idef0.json`](../examples/order-fu
 - [ ] Every decomposition has 3–6 activities.
 - [ ] Labels are stable and do not embed node numbers.
 - [ ] No invented policy, threshold, date, or org name.
+- [ ] The sheet is under the density budget (≤36 flows, ≤30 boundary flows); otherwise split an activity into a child diagram.
+- [ ] Control/mechanism channel order and target hints read correctly; no label is crossed by a foreign line.
+- [ ] Status is advanced only through `idef0 status` with real `--by`/`--note`; no invented approver or date.
 
 ## 8. Prompt template for the user's request
 
@@ -161,10 +164,11 @@ Decompose (only if asked/relevant): activity → 3–6 children
 1. Run `validate model.json --json`.
 2. Fix `severity: "error"` first; each diagnostic includes a `fix` sentence and a JSON path.
 3. Re-run until errors are zero.
-4. Read warnings: `boundary-unused`, `port-unconnected`, and `activity-port-empty` usually indicate a missing arrow, not a formatting problem.
+4. Read warnings: `boundary-unused`, `port-unconnected`, and `activity-port-empty` usually indicate a missing arrow, not a formatting problem. `diagram-density` means the sheet is over budget; split it. `mechanism-role-audit` means a mechanism label is really feedback or a conclusion.
 5. Run `build`. If a build fails on routes, the model declared a decomposition whose level could not be produced; check that every `activities[].decomposition` has at least one activity.
-6. Open the single `index.html` and follow the reading path. Do not claim the diagram reads well without looking at it.
-7. When the user reports a layout or label problem, change the JSON (shorter labels, fewer activities, different boundary port), rebuild, and re-check.
+6. Open the single `index.html` and follow the reading path. Do not claim the diagram reads well without looking at it. Check activity focus, a control/mechanism target hint, and the status panel.
+7. When the user reports a layout or label problem, change the JSON (shorter labels, fewer activities, different boundary port), rebuild, and re-check. Do not hand-edit generated SVG/HTML.
+8. Status advances are a separate audited command (`idef0 status --set … --by … --note …`); never patch `meta.status` directly.
 
 ## 10. What not to do
 

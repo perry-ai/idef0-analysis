@@ -1,9 +1,9 @@
 ---
 name: idef0-analysis
-description: "Build multi-level IDEF0 function models as one standalone, explorable HTML: context diagram A-0, decompositions A0/A1/A11, ICOM arrows (Input, Control, Output, Mechanism), standard node numbering, a classic diagonal sheet with full-width header/footer information strips, selection-driven flow motion, and double-click/right-click drill-down inside the same file (#/A2 routes). Turn a natural-language system description into a validated JSON model and one self-contained page. Use when the user asks for IDEF0, IDEF0 建模, function modeling, functional decomposition, ICOM, activity modeling, or a hierarchical function/process model. No install or network needed."
+description: "Build multi-level IDEF0 function models as one standalone, explorable HTML: context diagram A-0, decompositions A0/A1/A11, ICOM arrows (Input, Control, Output, Mechanism), standard node numbering, a classic diagonal sheet with full-width header/footer information strips, lane-and-row control/mechanism channels, selection-driven activity/flow focus, double-click/right-click drill-down inside the same file (#/A2 routes), and a read-only FIPS 183 status rail. Turn a natural-language system description into a validated JSON model and one self-contained page. Use when the user asks for IDEF0, IDEF0 建模, function modeling, functional decomposition, ICOM, activity modeling, or a hierarchical function/process model. No install or network needed."
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.2.0"
   author: perry-ai
 ---
 
@@ -27,9 +27,11 @@ Read [`references/idef0-concepts.md`](references/idef0-concepts.md) before model
 - A **context diagram A-0** with one activity box (A0) and its boundary ICOM arrows.
 - One **decomposition level per activity** that has children: A0 → A1…A6, A1 → A11…A16, and so on. All levels live in the same HTML and are reached by `#/A2` routes (or one page per level with `--split`).
 - **ICOM routing**: inputs enter from the left, controls from the top, outputs leave from the right, mechanisms enter from the bottom. Arrows that share a boundary port or an internal output share one trunk and branch at a bus; multiple outputs into one boundary output merge into a single arrow.
+- **Lane-and-row channels**: control bundles get a dedicated top band and mechanism bundles a bottom band. Each bundle has its own trunk lane and horizontal row, the labels sit in a reserved left column, and a faint leader ties a label to its row. Rows are at least one text line apart and different flows never share a vertical lane; high-density sheets grow the canvas instead of crossing labels with lines. Control/mechanism labels carry a compact target hint such as `→ A2/A3`.
 - **Standard page furniture**: IDEF0 double border, a full-width header strip (used-at, author, project, date, revision, notes, reader, status, context), a full-width bottom strip (node, title, number), node badge, light paper palette, and an ICOM legend.
-- **Reader interactions** in every page: click for activity details and branch-level arrow motion (only the branch that actually feeds or leaves the selected activity); click a flow label to highlight that whole flow; double-click / Enter / right-click to open a child level in the same file; Shift+right-click for the action menu (open, details, copy number, parent); `M` toggles continuous flow; breadcrumb + hierarchy drawer; pan/zoom; dark/light theme; print.
-- **Validation before rendering**: structural errors stop the build; modeling warnings are reported and can be made fatal with `--strict`.
+- **Reader interactions** in every page: click for activity details and **activity focus** (the activity and its ICOM flows/labels stay lit, unrelated content recedes, and only the branch that actually feeds or leaves the activity animates); click a flow label to highlight that whole flow; double-click / Enter / right-click to open a child level in the same file; Shift+right-click for the action menu (open, details, copy number, parent); `M` toggles continuous flow; breadcrumb + hierarchy drawer; pan/zoom; dark/light theme; print.
+- **Read-only status rail**: `WORKING` / `DRAFT` / `RECOMMENDED` / `PUBLICATION` follow FIPS PUB 183. Clicking a chip opens its definition, current state, history, and next step; the reader never advances status.
+- **Validation before rendering**: structural errors stop the build; modeling warnings are reported and can be made fatal with `--strict`. A high flow count produces a density-budget warning instead of silently cramming the sheet.
 
 ## Workflow
 
@@ -63,6 +65,8 @@ Every activity should normally carry all four roles. If one is genuinely absent,
 - Feedback is normal: route a later activity's output back to an earlier activity.
 - A child diagram may only use its parent's boundary ports and must retain the same ICOM role. `boundary-role-change` is an error; add a same-role port on the parent instead.
 - Every parent boundary port should appear in the child; missing ones produce `boundary-unused` warnings.
+- Controls and mechanisms are ordered by their target activity's x position (fan-out uses the average x). Do not reorder JSON ports to change the channel order; labels show a compact target hint such as `→ A2/A3`.
+- If an output is later reused as a control/mechanism elsewhere, keep both labels but let the renderer add `（来自 A1）` / `（→ A3）`; do not delete the duplicate label.
 
 ### 5. Name the model and levels
 
@@ -85,6 +89,17 @@ node <skill-root>/bin/idef0.mjs build model.json --out .idef0/<slug>/ --json
 
 A passing receipt lists each level with its node, title, activity count, and route; `entry` is the one file to open. Do not hand-edit generated HTML: edit the JSON and rebuild. Use `--split` only when the user asks for separate pages.
 
+A `model/diagram-density` warning means the sheet is above the flow budget (36 flows or 30 boundary flows on one diagram). Do not silence it by deleting real arrows: split an activity into a child diagram, or tell the user the sheet will be wider and its fit scale smaller. A `model/mechanism-role-audit` warning means a mechanism label reads like feedback or a conclusion; reclassify it as input/control instead of only changing color.
+
+Status changes are a separate audited command, never a JSON hand edit:
+
+```bash
+node <skill-root>/bin/idef0.mjs status model.json
+node <skill-root>/bin/idef0.mjs status model.json --set draft --by "作者" --note "提交评审"
+```
+
+Do not invent an approver, date, or note. If the user asks to advance status, use the flag they specified and let the CLI enforce the one-step-at-a-time rule.
+
 ### 7. Check the reader path
 
 Open `index.html` and follow the model the way the user will:
@@ -95,6 +110,9 @@ Open `index.html` and follow the model the way the user will:
 - Same-output crossings: if one output goes up to a channel and another goes down locally, the layout should place the upward one above the downward one. The renderer sorts input/output port display order by flow direction; do not reorder JSON ports just to fix a crossing.
 - Flow labels: click one to confirm it highlights the matching flow; labels stay on their own flow, and a small overlap is allowed if no clear slot exists.
 - Drill-down: a decomposed box has the **＋** badge; double-click and right-click both reach the same child level in the same HTML; the breadcrumb and browser back return to the parent.
+- Activity focus: clicking a box keeps that box, its ICOM flows, and their labels at full weight; other activities/flows/labels recede. Clicking it again, the background, a flow label, or `Escape` clears it.
+- Control/mechanism channels: labels sit beside their own row, never crossed by a trunk; target hints (`→ A2/A3`) make long bundles traceable. If a label is missing its hint, check `meta.target_hints`.
+- Status: clicking a chip opens a read-only panel; it must not change `meta.status`.
 - Flow motion: selecting a box animates only its connected arrows; `M` switches continuous motion for the whole sheet.
 - Leaf: no **＋**, and the inspector still explains its ICOM.
 
@@ -173,6 +191,10 @@ A non-zero exit is never success. Read the JSON receipt (`--json`) and fix by di
 | `model/port-unconnected` | a declared port has no arrow | connect it or delete it |
 | `model/port-duplicate` | duplicate port id in one activity | rename one id |
 | `model/decomposition-empty` | decomposition has no activities | add 3–6 or delete the decomposition |
+| `model/diagram-density` | more flows than one sheet can carry legibly | split into a child diagram or accept a wider sheet; do not delete real arrows |
+| `model/mechanism-role-audit` | a mechanism label reads like feedback/conclusion | move it to input or control; keep mechanisms for resources |
+| `model/status-transition` | illegal status jump / skipped step | advance one step; use `status --set` with `--by` and `--note` |
+| `model/status-history-fields` | history entry misses date/owner/reason | complete the audit fields; never fabricate them |
 
 Warnings never block a normal build; use `--strict` when the user asks for a lint-clean model. Do not silence a warning by deleting a real ICOM arrow; prefer fixing the flow.
 
@@ -184,14 +206,16 @@ Reply in the user's language, briefly:
 - State the level count, activity count, and depth (for example “5 层 / 16 个活动 / 3 层深”).
 - Name the viewpoint and anything deliberately left outside the model.
 - Mention warnings only when they remain; do not paste the whole receipt.
+- If the model has a status history, state the current status and last approval briefly; never imply the reader can change it.
 - Never offer a folder, a manifest, or the JSON when the single HTML is the deliverable; the manifest is for tooling.
 
 If validation or a browser check fails, say so plainly, keep the last passing output, and link it only if it is still the model the user asked for.
 
 ## Boundaries
 
-- This Skill renders the model; it does not decide business rules. Do not invent SLAs, approval thresholds, dates, or organization names to fill a box.
+- This Skill renders the model; it does not decide business rules. Do not invent SLAs, approval thresholds, dates, organization names, or status approvers to fill a box.
 - Do not install packages, start a server, or fetch remote assets. Every model is one self-contained HTML file, offline and shareable as a single attachment.
-- The single-file reader needs JavaScript for level routing, the inspector, and flow motion. `--split` writes one HTML per level for workflows that require separate files.
+- The single-file reader needs JavaScript for level routing, the inspector, activity focus, status history, and flow motion. `--split` writes one HTML per level for workflows that require separate files.
 - One diagonal cascade of 3–6 activities per diagram is the supported layout. Tunnelled arrows, free-form box placement, and ICOM role changes are not rendered; model around them.
+- The visual editor lives in a separate directory of the source repository. It is a semantic form editor that reuses this pipeline; it is not a free canvas and is not part of the Skill zip.
 - This is not a general architecture or BPMN tool. If the user asks for services, boundaries, or sequence semantics, use a tool dedicated to those notations instead.

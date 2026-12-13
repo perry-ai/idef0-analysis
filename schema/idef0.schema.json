@@ -25,11 +25,49 @@
         "project": { "type": "string" },
         "author": { "type": "string" },
         "date": { "type": "string" },
-        "status": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["WORKING", "DRAFT", "RECOMMENDED", "PUBLICATION"],
+          "description": "IDEF0 review/approval lifecycle (FIPS PUB 183). Advance with `idef0 status`; the reader only displays it."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Model revision. Increments on every status advance or published-model change."
+        },
+        "statusHistory": {
+          "type": "array",
+          "description": "Append-only status transitions with date, owner, reason and model hash.",
+          "items": { "$ref": "#/$defs/statusEntry" }
+        },
         "purpose": { "type": "string" },
         "viewpoint": { "type": "string" },
         "theme": { "enum": ["auto", "light", "dark"] },
-        "theme_toggle": { "type": "boolean" }
+        "theme_toggle": { "type": "boolean" },
+        "target_hints": {
+          "type": "boolean",
+          "description": "Show the R-002 target-activity hint (for example `→ A2/A3`) next to control/mechanism labels."
+        }
+      },
+      "additionalProperties": false
+    },
+    "statusEntry": {
+      "type": "object",
+      "required": ["to", "at", "by", "note"],
+      "properties": {
+        "from": {
+          "type": "string",
+          "enum": ["WORKING", "DRAFT", "RECOMMENDED", "PUBLICATION"]
+        },
+        "to": {
+          "type": "string",
+          "enum": ["WORKING", "DRAFT", "RECOMMENDED", "PUBLICATION"]
+        },
+        "at": { "type": "string", "format": "date" },
+        "by": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 },
+        "modelHash": { "type": "string" },
+        "revision": { "type": "integer", "minimum": 1 }
       },
       "additionalProperties": false
     },

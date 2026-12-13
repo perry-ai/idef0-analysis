@@ -4,6 +4,30 @@ All notable changes to IDEF0 Analysis are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
+### Added
+
+- **Lane-and-row decomposition layout (R-001, R-002, R-004, R-005, R-008, R-011).** Control and mechanism bundles now get dedicated top/bottom bands, one horizontal row and trunk lane per bundle, and labels in a reserved left column with faint leaders. Channels and labels are ordered by the target activity's x position; labels show a compact target hint (`→ A2/A3`). Rows are at least one text line apart, overlapping verticals get distinct x lanes, and labels are never crossed by a foreign route. High-density sheets grow the canvas instead of stacking labels.
+- **Activity focus (R-012).** Clicking an activity keeps the box, its ICOM flows, and their labels at full weight while unrelated activities/flows/labels recede; sibling branches stay dim. Mutually exclusive with flow-label focus; click again, background, close, or `Escape` clears; print restores everything.
+- **Status lifecycle (R-013).** New `idef0 status` command, `meta.revision`, and optional `meta.statusHistory` with date/owner/reason/model hash. The reader's four FIPS 183 status chips open a read-only definition/history/next-step panel; the reader never advances status. The header strip shows current status and last approval.
+- **Density budget and modeling audits (R-003, R-006, R-007).** `model/diagram-density` warns above 36 flows / 30 boundary flows; `model/mechanism-role-audit` flags mechanisms that read like feedback; reused output labels gain source/target annotations.
+- **Visual editor MVP (R-014).** A separate `editor/` directory with a local dependency-free server and three-pane UI: hierarchy tree, live rendered preview, and forms for model/activity/port/flow editing. Preview, save, and build all reuse the existing validate → layout → render → build chain. No drag/resize/free routing.
+- **Tooling and tests.** `scripts/screenshot.mjs` for CDP screenshots; status CLI tests; editor HTTP smoke test; browser tests for activity focus, status panel, print restore, and geometry audits for label crossings and merged lanes.
+
+### Changed
+
+- The context diagram A-0 keeps its classic layout; decomposition diagrams use the new router. Sheet dimensions grow and the fit-to-window scale drops (order-fulfillment A0 ≈0.80 → ≈0.71 at 1440×900; ≈0.92 at 1920×1080).
+- Order-fulfillment and paper-structure examples build with the new layout and pass the geometry invariants.
+- `meta.status` is normalized to the four official values; `REVIEW`/`FINAL` remain aliases, unknown values warn and fall back to `DRAFT`.
+- `SKILL.md`, model reference, READMEs, and roadmap document the new behavior and tradeoffs.
+
+### Fixed
+
+- Control/mechanism labels no longer overlap each other or get crossed by other trunks in high-density diagrams.
+- Different vertical flows no longer share one x line when their y ranges overlap.
+- The bottom information strip keeps a dynamic gap below the lowest mechanism row.
+
 ## [0.1.1] - 2026-12-11
 
 ### Changed
@@ -30,5 +54,7 @@ Initial public release.
 - MIT license and community documentation.
 - Standalone Agent Skill zip with a SHA-256 checksum, built by a tag-driven GitHub Release workflow.
 
-[Unreleased]: https://github.com/perry-ai/idef0-analysis/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/perry-ai/idef0-analysis/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.2.0
+[0.1.1]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.1.1
 [0.1.0]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.1.0

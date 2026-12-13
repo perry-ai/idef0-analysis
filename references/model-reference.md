@@ -28,11 +28,31 @@ The whole model is one JSON file. `validate` checks it structurally and semantic
 | `project` | string | `""` | Header-strip project cell. |
 | `author` | string | `""` | Header-strip author cell. |
 | `date` | string | `""` | Header-strip date. Use the user's date or leave blank; do not invent one. |
-| `status` | string | `DRAFT` | Upper-cased; marks the active status chip in the header strip. |
+| `status` | string | `DRAFT` | One of `WORKING`, `DRAFT`, `RECOMMENDED`, `PUBLICATION` (FIPS PUB 183). Upper-cased; aliases `REVIEW`/`FINAL` map to `DRAFT`/`PUBLICATION`. Unknown values warn and render as `DRAFT`. |
+| `revision` | number | `1` | Positive integer; increments when the CLI advances status. Shown in the header strip. |
+| `statusHistory` | array | `[]` | Append-only transitions written by `idef0 status`: `{from,to,at,by,note,modelHash,revision}`. The reader displays it; it never writes it. |
 | `purpose` | string | `""` | Why the model exists; shown in the header strip and help dialog. |
 | `viewpoint` | string | `""` | Whose perspective the model takes. |
 | `theme` | `auto` \| `light` \| `dark` | `light` | Initial theme. `light` is the paper look; `auto` follows the reader's system preference. |
 | `theme_toggle` | boolean | `true` | Set `false` to hide the theme button. |
+| `target_hints` | boolean | `true` | Show the R-002 target hint (`→ A2/A3`) beside control/mechanism labels. Set `false` for a quieter sheet. |
+
+## Status lifecycle
+
+Status is a review/approval state, not a display theme. The four official states and their meaning (FIPS PUB 183, C.4.1.3):
+
+| State | Meaning | Next |
+|---|---|---|
+| `WORKING` | New or globally revised model; not in formal review. | `DRAFT` |
+| `DRAFT` | Ready for review; acceptable to readers but not final. | `RECOMMENDED` |
+| `RECOMMENDED` | Reviewed and approved; expected to be stable. | `PUBLICATION` |
+| `PUBLICATION` | Frozen for final publication. | rollback to `WORKING` for a new revision |
+
+- Advance only through the CLI: `node bin/idef0.mjs status model.json --set draft --by "作者" --note "提交评审"`.
+- Every transition needs `at`, `by`, and `note`; the CLI rejects skipped steps and writes `meta.statusHistory` plus `meta.revision`.
+- Any state may roll back to `WORKING` with a reason; the next approval cycle starts again.
+- The HTML reader shows a status rail. Clicking a chip opens definitions, the current state, history, and the next requirement; it never changes the model.
+- Old models without `statusHistory` remain valid.
 
 ## Ports
 
@@ -61,7 +81,7 @@ Kinds and sides:
 | `outputs` | `output` | right | produced results |
 | `mechanisms` | `mechanism` | bottom | performing resources |
 
-Ports are evenly distributed along their side. Input/output ports are additionally display-sorted by flow direction (upward channel flows use upper slots, downward local/feedback flows use lower slots), so JSON array order does not force an avoidable crossing. Control/mechanism ports keep array order.
+Ports are evenly distributed along their side. Input/output ports are additionally display-sorted by flow direction (upward channel flows use upper slots, downward local/feedback flows use lower slots), so JSON array order does not force an avoidable crossing. Control/mechanism ports keep array order on the box side; the control/mechanism **channel rows and root labels** are sorted by the target activity's x position (fan-out uses the average x), matching R-001.
 
 ## Activities
 
@@ -179,17 +199,21 @@ Every build also writes `idef0-manifest.json`, which lists `node`, `title`, `fil
 ## Rendering behavior
 
 - The sheet is a diagonal cascade of 3–6 activities from the top-left to the bottom-right. Forward flows rise above their source and run left-to-right; feedback drops below its source and runs right-to-left.
-- Adjacent boxes route through the cell gap; non-adjacent forward flows use the clear band above the source.
-- Boundary arrows enter horizontally from the left, leave horizontally to the right, drop from the top (controls), and rise from the bottom (mechanisms).
+- **Control band (top).** Each boundary-control bundle gets one horizontal row above the boxes, one trunk lane in the left channel block, and a branch (with a short jog only when needed) into each target port. Rows are ordered by target activity x.
+- **Mechanism band (bottom).** The mirror image: one row and trunk per mechanism bundle below the boxes, branches rising into the target ports.
+- **Label column.** Root control/mechanism labels sit in a dedicated column left of the lanes, one per row. A faint dashed leader connects a label to its trunk, and a smaller target hint (`→ A2/A3`) names the target activities. Because no vertical line enters the column, a label cannot be crossed by another flow.
+- **Row/lane invariants (R-011).** Parallel horizontal rows and horizontal segments are separated by at least one text line; vertical segments that overlap in y get distinct x lanes (8px minimum); only the same bundle may share a trunk beyond a fork. If these constraints do not fit, the canvas grows before labels are allowed to collide.
+- Adjacent boxes route local flows through the cell gap; non-adjacent forward flows use a row in the upper corridor. Boundary arrows enter horizontally from the left, leave horizontally to the right, drop from the top (controls), and rise from the bottom (mechanisms).
 - Boundary ports with several targets are drawn once as a trunk plus a bus and one branch per activity; several activity outputs into the same boundary output merge into one arrow. Internal outputs that feed several activities use the same one-trunk/many-branches pattern, with one label per bundle.
 - A source activity's output ports are display-sorted by departure direction, and a target's input ports by arrival direction. An upward channel and a downward local flow therefore do not cross at the same box side.
-- The A-0 context box is rendered wider and taller than a decomposition box, so its control/mechanism arrows and midpoint labels have room. Decomposition activities keep the compact diagonal size.
+- The A-0 context box keeps the classic wider/taller layout and midpoint labels; its geometry does not use the lane/row bands. Decomposition activities use the compact diagonal size.
 - A full-width header strip and a full-width footer strip carry the document metadata and the node/title/number block. Both span the inner frame exactly and are drawn behind the frame line, so their left, right, top, and bottom edges align with the border.
-- Selecting an activity animates only the branch that actually enters or leaves it. The shared trunk and the bus span up to that branch stay lit; the bus beyond the junction and sibling branches do not. The `M` button switches continuous motion for the whole sheet. The motion layer uses a 50/50 role-color/white core and a moderate 4/11 dash rhythm at 1s; reduced-motion readers get a static highlight.
+- Selecting an activity enters **activity focus**: the box, its ICOM flows, and the corresponding flow labels stay at full weight; unrelated activities, flows, and labels recede (0.26 for activities/flows, 0.42 for labels). Only the branch that actually enters or leaves the activity animates; sibling branches and the bus beyond the junction stay dim. Clicking the activity again, the background, a flow label, or `Escape` clears it. The `M` button switches continuous motion for the whole sheet.
+- Clicking a status chip opens a read-only status panel; clicking a flow label highlights that flow; clicking it again clears the highlight.
 - The default palette is light paper with pastel activity boxes and role-colored arrows; dark mode is a reader preference.
-- On A-0, boundary labels sit at the midpoint of their arrows. On child diagrams, boundary inputs sit at the frame root, boundary outputs at the frame target, and internal flow labels at the middle of their longest horizontal run. The label stays on its own flow; a small overlap is preferred over relocating it beside another flow.
-- Clicking a label highlights that flow; clicking it again clears the highlight.
-- The reader shells (pan/zoom, inspector, menu, drawer, theme, print) are inline; there are no external assets or network calls.
+- On A-0, boundary labels sit at the midpoint of their arrows. On child diagrams, boundary inputs sit at the frame root, boundary outputs at the frame target, internal flow labels on their longest horizontal run, and control/mechanism labels in the reserved column. A label is never deliberately crossed by a foreign line.
+- The reader shells (pan/zoom, inspector, menu, drawer, theme, print, status panel) are inline; there are no external assets or network calls.
+- Print restores all recession/opacity states and keeps the current status and last approval in the header strip.
 
 ## Validation diagnostics
 
@@ -215,6 +239,14 @@ Every build also writes `idef0-manifest.json`, which lists `node`, `title`, `fil
 | `model/label-long` | warning | Activity label is likely to wrap/truncate. |
 | `model/activity-id-rewritten` | warning | Duplicate id was made unique. |
 | `model/schema-version` | warning | Unknown schema version, read as 1. |
+| `model/diagram-density` | warning | More than 36 flows or 30 boundary flows on one sheet (R-003 density budget); split or accept a wider canvas. |
+| `model/mechanism-role-audit` | warning | A mechanism label reads like feedback/conclusion/report (R-007); reclassify it instead of only changing color. |
+| `model/status-unknown` | warning | `meta.status` is not one of the four FIPS 183 states; rendered as DRAFT. |
+| `model/status-mismatch` | warning | `meta.status` disagrees with the last `statusHistory` step. |
+| `model/status-history-invalid` | error | A history entry has an unknown status or bad shape. |
+| `model/status-history-fields` | error | A history entry misses `at`, `by`, or `note`. |
+| `model/status-transition` | error | A history entry skips a lifecycle step. |
+| `model/publication-drift` | warning | A `PUBLICATION` model's content changed after approval; build/validate report it instead of silently treating it as the same revision. |
 
 Exit codes: `0` when no errors (warnings allowed unless `--strict`), `1` for validation/build failure, `2` for CLI argument errors.
 
@@ -223,6 +255,8 @@ Exit codes: `0` when no errors (warnings allowed unless `--strict`), `1` for val
 ```bash
 node bin/idef0.mjs validate <model.json> [--json] [--strict]
 node bin/idef0.mjs build <model.json> [--out <dir>] [--json] [--strict] [--split] [--open]
+node bin/idef0.mjs status <model.json> [--json]
+node bin/idef0.mjs status <model.json> --set draft --by "作者" --note "提交评审" [--date 2026-12-14]
 node bin/idef0.mjs template [output.json]
 node bin/idef0.mjs demo [out-dir]
 ```
@@ -232,11 +266,15 @@ node bin/idef0.mjs demo [out-dir]
 - `--json` prints one machine-readable receipt (`ok`, `mode`, `pages`, `counts`, `diagnostics`).
 - `--strict` treats warnings as failure (useful for CI).
 - `--open` opens the entry page after a successful build.
+- `status` without `--set` prints the current state, history, and next step. With `--set` it validates the step, requires `--by`/`--note` (and an optional `--date`), writes `meta.statusHistory` + `meta.revision`, and refuses to skip a state. It never asks the reader/browser to approve anything.
 
 ## Limits
 
 - Tunnelled arrows, off-page connectors, and ICOM role changes are not rendered.
 - One diagonal staircase per diagram; free-form placement and multi-column grids are not supported.
+- High-density diagrams grow taller/wider to keep labels and lanes clear; the fit-to-window scale drops accordingly. Use `--split`, a larger screen, or pan/zoom for reading. The density warning names the budget.
+- The status rail is read-only. Advancing status is a CLI/file operation; the generated HTML has no authentication or persistence.
+- The visual editor is a separate local tool (`editor/`), not part of the single-file artifact.
 - The default single-file reader needs JavaScript for `#/node` routing, the inspector, and flow motion. `--split` pages also need JavaScript for their interactions.
 - In `--split` mode, links stay in the same folder and use `.html` filenames.
 - `note` is limited to a readable length in the box (two lines); the inspector shows the full string.

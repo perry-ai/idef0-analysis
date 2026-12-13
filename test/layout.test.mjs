@@ -118,8 +118,131 @@ test('the diagonal sheet fits a laptop viewport at a readable scale', () => {
   const layout = layoutDiagram(page, model.meta);
   assert.equal(layout.boxes.length, 6);
   assert.ok(layout.width < 1750, `diagonal sheet width ${layout.width}`);
+  // R-011 buys label/line clearance with a wider, taller sheet. The pre-R-011
+  // layout fitted 1440x900 at 0.80 but crossed control labels with other
+  // trunks; the lane-and-row router lands at ~0.71 and stays readable at
+  // 1920x1080, which is the supported default.
   const fitScale = Math.min((1440 - 56) / layout.width, (900 - 58 - 36 - 56) / layout.height);
-  assert.ok(fitScale > 0.8, `projected fit scale ${fitScale}`);
+  assert.ok(fitScale > 0.70, `projected fit scale ${fitScale}`);
+  const laptopScale = Math.min((1920 - 56) / layout.width, (1080 - 58 - 36 - 56) / layout.height);
+  assert.ok(laptopScale > 0.85, `1920x1080 fit scale ${laptopScale}`);
+});
+
+test('control and mechanism rows follow the target activity x', () => {
+  const model = example();
+  const page = model.pages.find((entry) => entry.node === 'A0');
+  const layout = layoutDiagram(page, model.meta);
+  const boxById = new Map(layout.boxes.map((box) => [box.activity.id, box]));
+  for (const type of ['boundary-control', 'boundary-mechanism']) {
+    const rows = layout.routes
+      .filter((route) => route.bundle && route.type === type)
+      .map((route) => {
+        const targets = route.toIds.map((id) => boxById.get(id).x);
+        return {
+          text: route.labelText,
+          order: route.label?.rect.y ?? 0,
+          key: targets.reduce((sum, value) => sum + value, 0) / targets.length,
+        };
+      })
+      .sort((left, right) => left.order - right.order);
+    for (let index = 1; index < rows.length; index += 1) {
+      assert.ok(rows[index - 1].key <= rows[index].key,
+        `${type} rows must be ordered by target x: ${rows[index - 1].text} (${rows[index - 1].key}) before ${rows[index].text} (${rows[index].key})`);
+    }
+  }
+});
+
+test('labels are not crossed by other routes and vertical lanes do not merge', () => {
+  const model = example();
+  for (const page of model.pages) {
+    const layout = layoutDiagram(page, model.meta);
+    const segments = [];
+    for (const route of layout.routes) {
+      for (const segment of segmentsOf(route)) {
+        for (let index = 0; index < segment.points.length - 1; index += 1) {
+          segments.push({ a: segment.points[index], b: segment.points[index + 1], route });
+        }
+      }
+    }
+    for (const route of layout.routes) {
+      const label = route.label;
+      if (!label) continue;
+      const rect = { x: label.rect.x + 1, y: label.rect.y + 1, w: label.rect.w - 2, h: label.rect.h - 2 };
+      for (const segment of segments) {
+        if (segment.route === route) continue;
+        const minX = Math.min(segment.a.x, segment.b.x);
+        const maxX = Math.max(segment.a.x, segment.b.x);
+        const minY = Math.min(segment.a.y, segment.b.y);
+        const maxY = Math.max(segment.a.y, segment.b.y);
+        const hit = maxX >= rect.x && minX <= rect.x + rect.w && maxY >= rect.y && minY <= rect.y + rect.h;
+        assert.equal(hit, false, `${page.node} label "${label.lines.join(' ')}" is crossed by ${segment.route.id}`);
+      }
+    }
+    const verticals = segments
+      .filter((segment) => Math.abs(segment.a.x - segment.b.x) < 0.01 && Math.abs(segment.a.y - segment.b.y) > 6)
+      .map((segment) => ({
+        x: segment.a.x,
+        y1: Math.min(segment.a.y, segment.b.y),
+        y2: Math.max(segment.a.y, segment.b.y),
+        route: segment.route,
+      }));
+    for (let left = 0; left < verticals.length; left += 1) {
+      for (let right = left + 1; right < verticals.length; right += 1) {
+        const a = verticals[left];
+        const b = verticals[right];
+        if (a.route === b.route) continue;
+        const overlap = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
+        if (overlap > 4) {
+          assert.ok(Math.abs(a.x - b.x) >= 8,
+            `${page.node} vertical lanes ${a.route.id}/${b.route.id} merge at x=${Math.round(a.x)}`);
+        }
+      }
+    }
+  }
+});
+
+test('reused output labels gain source and target hints', () => {
+  const model = starterTemplate();
+  const decomposition = model.context.decomposition;
+  model.context.controls.push({ id: 'result_ctl', label: '服务结果' });
+  decomposition.activities[1].controls.push({ id: 'result_ctl', label: '服务结果' });
+  decomposition.flows.push({ from: '.result_ctl', to: 'process.result_ctl' });
+  const prepared = prepareModel(model);
+  assert.equal(prepared.ok, true, JSON.stringify(prepared.diagnostics, null, 2));
+  const layout = layoutDiagram(prepared.model.pages.find((page) => page.node === 'A0'), prepared.model.meta);
+  const control = layout.routes.find((route) => route.route === 'boundary-control' && route.labelText.includes('服务结果'));
+  const output = layout.routes.find((route) => route.route === 'boundary-output' && route.labelText.includes('服务结果'));
+  assert.ok(control, 'annotated control route');
+  assert.ok(output, 'annotated output route');
+  assert.ok(control.labelText.includes('（来自 A2/A3）'), control.labelText);
+  assert.ok(output.labelText.includes('（→ A2）'), output.labelText);
+});
+
+test('target hints can be turned off', () => {
+  const input = JSON.parse(fs.readFileSync(new URL('../examples/order-fulfillment.idef0.json', import.meta.url), 'utf8'));
+  input.meta.target_hints = false;
+  const prepared = prepareModel(input);
+  const layout = layoutDiagram(prepared.model.pages.find((page) => page.node === 'A0'), prepared.model.meta);
+  const channelRoutes = layout.routes.filter((route) => route.route === 'boundary-control' || route.route === 'boundary-mechanism');
+  assert.ok(channelRoutes.length > 0);
+  for (const route of channelRoutes) {
+    assert.equal(route.label?.targetHint ?? null, null, `${route.labelText} should have no hint`);
+  }
+});
+
+test('the lower information strip clears the lowest channel row', () => {
+  const model = example();
+  for (const page of model.pages) {
+    const layout = layoutDiagram(page, model.meta);
+    const lowest = Math.max(
+      ...[...layout.routes.flatMap((route) => route.segments ?? [{ points: route.points }])
+        .flatMap((segment) => segment.points)]
+        .map((point) => point.y),
+      ...layout.labels.filter(Boolean).map((label) => label.rect.y + label.rect.h),
+    );
+    assert.ok(layout.bottomBlock.y - lowest >= 10,
+      `${page.node} bottom strip gap ${Math.round(layout.bottomBlock.y - lowest)}`);
+  }
 });
 
 test('layout is deterministic', () => {

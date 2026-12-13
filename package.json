@@ -1,6 +1,6 @@
 {
   "name": "idef0-analysis",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "IDEF0 function models as one self-contained, explorable HTML file.",
   "keywords": [
@@ -41,10 +41,13 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test test/model.test.mjs test/layout.test.mjs test/build.test.mjs test/template.test.mjs",
+    "test": "node --test test/model.test.mjs test/layout.test.mjs test/build.test.mjs test/template.test.mjs test/status.test.mjs",
     "test:browser": "node test/browser-smoke.mjs",
     "validate:examples": "node bin/idef0.mjs validate examples/order-fulfillment.idef0.json && node bin/idef0.mjs validate examples/paper-structure.idef0.json",
     "demo": "node bin/idef0.mjs build examples/order-fulfillment.idef0.json --out demo/order-fulfillment",
+    "editor": "node editor/server.mjs",
+    "test:editor": "node editor/smoke.mjs",
+    "shot": "node scripts/screenshot.mjs",
     "pack:skill": "node scripts/pack-skill.mjs",
     "verify:version": "node scripts/verify-version.mjs"
   }
