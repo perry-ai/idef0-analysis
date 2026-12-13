@@ -130,7 +130,7 @@ node test/browser-smoke.mjs   # 需要 Chrome 或 Edge
 
 ## 参与贡献
 
-见 [`CONTRIBUTING.md`](CONTRIBUTING.md)、[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) 和 [`SECURITY.md`](SECURITY.md)。不要在 issue 或 fixture 中放客户名、内部 URL 或凭据。
+见 [`CONTRIBUTING.md`](CONTRIBUTING.md)、[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) 和 [`SECURITY.md`](SECURITY.md)。议案、已实现项和已否决/暂缓项统一记录在 [`ROADMAP.md`](ROADMAP.md)。不要在 issue 或 fixture 中放客户名、内部 URL 或凭据。
 
 ## 致谢
 

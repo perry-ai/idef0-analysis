@@ -130,7 +130,7 @@ node test/browser-smoke.mjs   # needs Chrome or Edge
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), and [`SECURITY.md`](SECURITY.md). Do not put customer names, internal URLs, or credentials into issues or fixtures.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), and [`SECURITY.md`](SECURITY.md). Proposals, implemented items, and rejected/deferred ideas are tracked in [`ROADMAP.md`](ROADMAP.md). Do not put customer names, internal URLs, or credentials into issues or fixtures.
 
 ## Acknowledgements
 
