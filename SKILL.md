@@ -20,14 +20,18 @@ node <skill-root>/bin/idef0.mjs build model.json --out .idef0/order/ --json
 
 `build` writes a single `index.html` containing every level, plus `idef0-manifest.json`. Open `index.html`; any box marked **＋** drills down by double-click or right-click without leaving the file. Add `--split` if the user explicitly wants one HTML per level.
 
-Read [`references/idef0-concepts.md`](references/idef0-concepts.md) before modeling. It is short and defines the ICOM, node-numbering, and decomposition rules this renderer enforces.
+Read [`references/idef0-concepts.md`](references/idef0-concepts.md) before modeling. It is short and defines the ICOM, node-numbering, and decomposition rules this renderer enforces. Before changing routing, labels, or layout, read [`references/rendering-spec.md`](references/rendering-spec.md); it is the normative rendering spec and maps each rule to its implementation and tests.
 
 ## What the user gets
 
 - A **context diagram A-0** with one activity box (A0) and its boundary ICOM arrows.
 - One **decomposition level per activity** that has children: A0 → A1…A6, A1 → A11…A16, and so on. All levels live in the same HTML and are reached by `#/A2` routes (or one page per level with `--split`).
 - **ICOM routing**: inputs enter from the left, controls from the top, outputs leave from the right, mechanisms enter from the bottom. Arrows that share a boundary port or an internal output share one trunk and branch at a bus; multiple outputs into one boundary output merge into a single arrow.
-- **Lane-and-row channels**: control bundles get a dedicated top band and mechanism bundles a bottom band. Each bundle has its own horizontal row and a trunk source spread across the band near its target region; the label sits immediately beside that source (with the target hint), not in a far-away column and not behind a long leader. Rows are at least one text line apart and different flows never share a vertical lane; high-density sheets grow the canvas instead of crossing labels with lines. Boundary-input and short local-flow labels also stay at their source stub.
+- **One output, one internal flow**: an output to 2–3 internal activities is one fan-out with a shared trunk/fork and direct branches, not two independent flows. The label sits at the fork; focusing it highlights the branch paths and label together. Only 4+ targets use the shared corridor/几-shaped bus.
+- **Gap verticals**: vertical approaches into one activity are spread across the gap between the previous and target activity — one at 1/2, two at 1/3+2/3, three at 1/4+2/4+3/4. The nearest source uses the lowest input port so its horizontal run does not cross farther verticals.
+- **One output, one internal label**: a source output port may branch to the boundary and to internal activities. Keep the boundary label at the frame and one label at the internal fork/source; suppress only duplicate internal branch labels.
+- **Edge order**: when one activity has several controls or mechanisms, their ports on the top/bottom edge are ordered by the incoming source's x position. Arrival order therefore matches the source order and lines do not cross just outside the box. Input ports follow the incoming source's y order on the left edge.
+- **Lane-and-row channels**: control bundles get a dedicated top band and mechanism bundles a bottom band. Sources are assigned across their own target ports in proportion to where their target activities sit: leftmost source to leftmost port, rightmost source to rightmost port, middle sources in between. Tight source gaps are penalised, so a source moves to its second or third port when the label would not fit beside the first. The chosen branch continues straight into its activity; additional targets branch off the bus (T/cross), never a mid-air left/right fork. Labels stay beside those source lanes; when sources still cluster, labels use a clean left column immediately beside them. Rows are at least one text line apart and different flows never share a vertical lane; high-density sheets grow the canvas instead of crossing labels with lines. Boundary-input and short local-flow labels also stay at their source stub.
 - **Standard page furniture**: IDEF0 double border, a full-width header strip (used-at, author, project, date, revision, notes, reader, status, context), a full-width bottom strip (node, title, number), node badge, light paper palette, and an ICOM legend.
 - **Reader interactions** in every page: click for activity details and **activity focus** (the activity and its ICOM flows/labels stay lit, unrelated content recedes, and only the branch that actually feeds or leaves the activity animates); click a flow label to highlight that whole flow; double-click / Enter / right-click to open a child level in the same file; Shift+right-click for the action menu (open, details, copy number, parent); `M` toggles continuous flow; breadcrumb + hierarchy drawer; pan/zoom; dark/light theme; print.
 - **Read-only status rail**: `WORKING` / `DRAFT` / `RECOMMENDED` / `PUBLICATION` follow FIPS PUB 183. Clicking a chip opens its definition, current state, history, and next step; the reader never advances status.
@@ -65,7 +69,7 @@ Every activity should normally carry all four roles. If one is genuinely absent,
 - Feedback is normal: route a later activity's output back to an earlier activity.
 - A child diagram may only use its parent's boundary ports and must retain the same ICOM role. `boundary-role-change` is an error; add a same-role port on the parent instead.
 - Every parent boundary port should appear in the child; missing ones produce `boundary-unused` warnings.
-- Controls and mechanisms are ordered by their target activity's x position (fan-out uses the average x). Do not reorder JSON ports to change the channel order; labels show a compact target hint such as `→ A2/A3`.
+- Controls and mechanisms are ranked by their target activities' positions, then assigned left-to-right target ports in proportion (leftmost source → leftmost port, rightmost → rightmost). The source trunk sits on the chosen port; do not reorder JSON ports to change the channel order. Do not add target-arrow hints to labels; labels stay clean near the source.
 - If an output is later reused as a control/mechanism elsewhere, keep both labels but let the renderer add `（来自 A1）` / `（→ A3）`; do not delete the duplicate label.
 
 ### 5. Name the model and levels
@@ -111,7 +115,7 @@ Open `index.html` and follow the model the way the user will:
 - Flow labels: click one to confirm it highlights the matching flow; labels stay on their own flow, and a small overlap is allowed if no clear slot exists.
 - Drill-down: a decomposed box has the **＋** badge; double-click and right-click both reach the same child level in the same HTML; the breadcrumb and browser back return to the parent.
 - Activity focus: clicking a box keeps that box, its ICOM flows, and their labels at full weight; other activities/flows/labels recede. Clicking it again, the background, a flow label, or `Escape` clears it.
-- Control/mechanism channels: labels sit beside their own row, never crossed by a trunk; target hints (`→ A2/A3`) make long bundles traceable. If a label is missing its hint, check `meta.target_hints`.
+- Control/mechanism channels: labels sit beside their own source lane, never crossed by a trunk; no target-arrow hint is added.
 - Status: clicking a chip opens a read-only panel; it must not change `meta.status`.
 - Flow motion: selecting a box animates only its connected arrows; `M` switches continuous motion for the whole sheet.
 - Leaf: no **＋**, and the inspector still explains its ICOM.

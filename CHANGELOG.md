@@ -2,19 +2,27 @@
 
 All notable changes to IDEF0 Analysis are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
 ## [0.2.2] - 2026-12-14
 
 ### Changed
 
-- Control/mechanism root labels now sit immediately beside their own trunk at the top/bottom frame (with the target hint), instead of in a far-left column with long dashed leaders. The dashed leaders are removed, which also removes the ambiguous leader/channel crossings.
+- Control/mechanism root labels now sit immediately beside their own trunk at the top/bottom frame, instead of in a far-left column with long dashed leaders. The dashed leaders and target-arrow hints are removed.
 - Boundary-input labels are anchored at the frame root on their trunk; short forward-local labels sit beside the source port/stub instead of far along an unrelated run.
 - Source label lanes allocate space from the label width, so neighbouring source labels cannot overlap or drift into another trunk.
+- An internal output with 2–3 targets is now one fan-out: a shared trunk/fork with direct branches, one label at the fork, and focus highlights the branch paths together. Only 4+ targets use the shared corridor/几-shaped bus.
+- Vertical approaches into one input are spread across the gap between the previous and target activity (1 at 1/2, 2 at 1/3+2/3, 3 at 1/4+2/4+3/4); the nearest source takes the lowest input port and lower sources take the left lanes, so their horizontal runs do not cross the upper verticals.
+- Boundary output labels are always retained, even when the same source output also feeds internal activities. Only duplicate **internal** branch labels are suppressed; the internal branches share one label at their fork/source.
+- Multiple forward/feedback flows into the same input port now receive separate vertical approach lanes, so their verticals no longer overlap (e.g. 现状清单与投入 / 试点运行数据 / 团队推进记录).
+- Activity control/mechanism ports on the top/bottom edge now follow the incoming source's left-to-right order, so multiple controls or mechanisms enter in the same order as their source lanes instead of crossing just outside the box.
+- Control/mechanism sources are assigned across their own target ports in proportion to target-activity positions: leftmost source → leftmost port, rightmost → rightmost, middle sources in between. A tight gap moves a source to its next port so its label can stay beside the line. The chosen branch continues straight into the activity; additional targets branch off the bus (T/cross), and no source stops mid-air to split left/right.
+- When several sources cluster on the same activity, labels fall back to a clean left label column immediately beside the source lanes; no long leader is used.
+- Mechanism-input rows now sit below feedback/forward-mechanism rows in the lower band, so A5 output flows stay above the mechanism horizontals.
+- Internal activity-to-activity fan-out labels now sit at the fork where the output splits into its targets.
 
 ### Fixed
 
-- Inline target hints rendered on top of the label text when the label used a start anchor; they now follow the text in reading order.
+- Control/mechanism buses now start at the trunk and run outward to each branch; join buses run inward to the merge. Dash motion therefore follows source → target instead of running backward on a bus.
+- Control/mechanism buses now extend to the trunk source even when the trunk is to the right of every branch lane; this removes the visible gaps on `AI 工具使用规定`, `研发工具链`, and `统计分析工具`.
 - Internal labels such as 指标清单与埋点方案 / 试点运行数据 / 团队推进记录 are now adjacent to their source or flow instead of being displaced by fallback placement.
 
 ## [0.2.1] - 2026-12-14

@@ -118,36 +118,31 @@ test('the diagonal sheet fits a laptop viewport at a readable scale', () => {
   const layout = layoutDiagram(page, model.meta);
   assert.equal(layout.boxes.length, 6);
   assert.ok(layout.width < 1750, `diagonal sheet width ${layout.width}`);
-  // R-011 buys label/line clearance with a wider, taller sheet. The pre-R-011
-  // layout fitted 1440x900 at 0.80 but crossed control labels with other
-  // trunks; the lane-and-row router lands at ~0.71 and stays readable at
-  // 1920x1080, which is the supported default.
+  // R-011 buys label/line clearance with a wider, taller sheet. Source labels
+  // are assigned proportionally to target ports and use a two-row band, so the
+  // 1440x900 fit is ~0.68 while 1920x1080 stays ~0.84.
   const fitScale = Math.min((1440 - 56) / layout.width, (900 - 58 - 36 - 56) / layout.height);
-  assert.ok(fitScale > 0.70, `projected fit scale ${fitScale}`);
+  assert.ok(fitScale > 0.67, `projected fit scale ${fitScale}`);
   const laptopScale = Math.min((1920 - 56) / layout.width, (1080 - 58 - 36 - 56) / layout.height);
-  assert.ok(laptopScale > 0.85, `1920x1080 fit scale ${laptopScale}`);
+  assert.ok(laptopScale > 0.83, `1920x1080 fit scale ${laptopScale}`);
 });
 
-test('control and mechanism rows follow the target activity x', () => {
+test('control and mechanism rows follow their source lanes', () => {
   const model = example();
   const page = model.pages.find((entry) => entry.node === 'A0');
   const layout = layoutDiagram(page, model.meta);
-  const boxById = new Map(layout.boxes.map((box) => [box.activity.id, box]));
   for (const type of ['boundary-control', 'boundary-mechanism']) {
     const rows = layout.routes
       .filter((route) => route.bundle && route.type === type)
-      .map((route) => {
-        const targets = route.toIds.map((id) => boxById.get(id).x);
-        return {
-          text: route.labelText,
-          order: route.rowY ?? route.label?.rect.y ?? 0,
-          key: targets.reduce((sum, value) => sum + value, 0) / targets.length,
-        };
-      })
+      .map((route) => ({
+        text: route.labelText,
+        order: route.rowY ?? 0,
+        key: route.points[0].x,
+      }))
       .sort((left, right) => left.order - right.order);
     for (let index = 1; index < rows.length; index += 1) {
       assert.ok(rows[index - 1].key <= rows[index].key,
-        `${type} rows must be ordered by target x: ${rows[index - 1].text} (${rows[index - 1].key}) before ${rows[index].text} (${rows[index].key})`);
+        `${type} rows must follow their source lanes: ${rows[index - 1].text} (${rows[index - 1].key}) before ${rows[index].text} (${rows[index].key})`);
     }
   }
 });
@@ -218,15 +213,13 @@ test('reused output labels gain source and target hints', () => {
   assert.ok(output.labelText.includes('（→ A2）'), output.labelText);
 });
 
-test('target hints can be turned off', () => {
-  const input = JSON.parse(fs.readFileSync(new URL('../examples/order-fulfillment.idef0.json', import.meta.url), 'utf8'));
-  input.meta.target_hints = false;
-  const prepared = prepareModel(input);
-  const layout = layoutDiagram(prepared.model.pages.find((page) => page.node === 'A0'), prepared.model.meta);
+test('channel labels carry no target-arrow hints', () => {
+  const model = example();
+  const layout = layoutDiagram(model.pages.find((page) => page.node === 'A0'), model.meta);
   const channelRoutes = layout.routes.filter((route) => route.route === 'boundary-control' || route.route === 'boundary-mechanism');
   assert.ok(channelRoutes.length > 0);
   for (const route of channelRoutes) {
-    assert.equal(route.label?.targetHint ?? null, null, `${route.labelText} should have no hint`);
+    assert.equal(route.label?.targetHint ?? null, null, `${route.labelText} should have no target hint`);
   }
 });
 
@@ -264,8 +257,9 @@ test('channel labels sit at their source and local labels stay near the source',
       if (!label) continue;
       if (route.route === 'boundary-control' || route.route === 'boundary-mechanism') {
         const trunk = route.points[0];
-        assert.ok(label.rect.x >= trunk.x, `${page.node} ${route.labelText} label starts before its trunk`);
-        assert.ok(label.rect.x - trunk.x <= 18, `${page.node} ${route.labelText} label drifted from its trunk (${Math.round(label.rect.x - trunk.x)}px)`);
+        const center = { x: label.rect.x + label.rect.w / 2, y: label.rect.y + label.rect.h / 2 };
+        assert.ok(Math.abs(center.x - trunk.x) <= 160,
+          `${page.node} ${route.labelText} label drifted from its source (${Math.round(Math.abs(center.x - trunk.x))}px)`);
       }
       if (route.route === 'forward-local') {
         const source = route.points[0];
@@ -273,12 +267,161 @@ test('channel labels sit at their source and local labels stay near the source',
         assert.ok(Math.abs(center.y - source.y) <= 42,
           `${page.node} ${route.flow.label} local label is too far from its source (${Math.round(Math.abs(center.y - source.y))}px)`);
       }
+      if (route.bundle && route.type === 'internal-fanout' && route.fork) {
+        const center = { x: label.rect.x + label.rect.w / 2, y: label.rect.y + label.rect.h / 2 };
+        const distance = Math.hypot(center.x - route.fork.x, center.y - route.fork.y);
+        assert.ok(distance <= 60,
+          `${page.node} ${route.labelText} branch label should sit at the fork (${Math.round(distance)}px away)`);
+      }
       if (route.route === 'boundary-input') {
         const source = route.points[0];
         const center = { x: label.rect.x + label.rect.w / 2, y: label.rect.y + label.rect.h / 2 };
         assert.ok(label.rect.x <= layout.area.x + 24, `${page.node} boundary input label should start at the frame root`);
         assert.ok(Math.abs(center.y - source.y) <= 44,
           `${page.node} ${route.flow.label} boundary input label is too far from its source (${Math.round(Math.abs(center.y - source.y))}px)`);
+      }
+    }
+  }
+});
+
+test('channel buses reach their trunk source', () => {
+  const model = example();
+  const layout = layoutDiagram(model.pages.find((page) => page.node === 'A0'), model.meta);
+  for (const route of layout.routes) {
+    if (!route.bundle) continue;
+    if (route.route !== 'boundary-control' && route.route !== 'boundary-mechanism') continue;
+    const trunk = route.points[1];
+    const connected = (route.segments ?? []).some((segment) => {
+      if (segment.role !== 'bus') return false;
+      const xs = segment.points.map((point) => point.x);
+      return Math.abs(segment.points[0].y - trunk.y) < 0.1
+        && Math.min(...xs) - 0.5 <= trunk.x
+        && trunk.x <= Math.max(...xs) + 0.5;
+    });
+    assert.ok(connected, `${route.labelText} bus does not reach trunk x=${Math.round(trunk.x)}`);
+    const primary = (route.branches ?? []).find(
+      (branch) => Math.abs(branch.points[0].x - trunk.x) < 0.5,
+    );
+    assert.ok(primary, `${route.labelText} has no branch continuing from the source`);
+    const end = primary.points[primary.points.length - 1];
+    assert.ok(Math.abs(end.x - trunk.x) < 0.5,
+      `${route.labelText} source does not continue straight into its first activity`);
+  }
+});
+
+test('bus segment direction matches source-to-target motion', () => {
+  const model = example();
+  for (const page of model.pages) {
+    if (page.kind === 'context') continue;
+    const layout = layoutDiagram(page, model.meta);
+    for (const route of layout.routes) {
+      if (!route.bundle) continue;
+      const busSegments = (route.segments ?? []).filter((segment) => segment.role === 'bus');
+      if (!busSegments.length) continue;
+      if (route.route === 'boundary-control' || route.route === 'boundary-mechanism') {
+        const fixedY = route.points[1].y;
+        const trunkX = route.points[1].x;
+        for (const segment of busSegments) {
+          const start = segment.points[0];
+          const end = segment.points[1];
+          assert.ok(Math.abs(start.y - fixedY) < 0.1 && Math.abs(end.y - fixedY) < 0.1);
+          assert.ok(Math.abs(end.x - trunkX) >= Math.abs(start.x - trunkX) - 0.1,
+            `${page.node} ${route.labelText} bus runs back toward the trunk`);
+        }
+      } else if (route.route === 'boundary-input') {
+        const trunkY = route.points[0].y;
+        for (const segment of busSegments) {
+          const start = segment.points[0];
+          const end = segment.points[1];
+          assert.ok(Math.abs(end.y - trunkY) >= Math.abs(start.y - trunkY) - 0.1,
+            `${page.node} ${route.labelText} input bus runs back toward the frame`);
+        }
+      } else if (route.route === 'boundary-output') {
+        const trunkY = route.points[0].y;
+        for (const segment of busSegments) {
+          const start = segment.points[0];
+          const end = segment.points[1];
+          assert.ok(Math.abs(end.y - trunkY) <= Math.abs(start.y - trunkY) + 0.1,
+            `${page.node} ${route.labelText} join bus runs away from the frame`);
+        }
+      } else if (route.type === 'internal-fanout' && route.fork) {
+        for (const segment of busSegments) {
+          const start = segment.points[0];
+          const end = segment.points[1];
+          assert.ok(Math.abs(end.x - route.fork.x) >= Math.abs(start.x - route.fork.x) - 0.1,
+            `${page.node} ${route.labelText} internal bus runs back toward the fork`);
+        }
+      }
+    }
+  }
+});
+
+test('channel sources use proportional target ports', () => {
+  const model = example();
+  const page = model.pages.find((entry) => entry.node === 'A0');
+  const layout = layoutDiagram(page, model.meta);
+  for (const type of ['boundary-control', 'boundary-mechanism']) {
+    const routes = layout.routes
+      .filter((route) => route.route === type)
+      .sort((left, right) => left.points[0].x - right.points[0].x);
+    assert.ok(routes.length > 1);
+    const candidateXs = (route) => (route.branches ?? []).map((branch) => branch.points[branch.points.length - 1].x);
+    assert.equal(routes[0].points[0].x, Math.min(...candidateXs(routes[0])), `${type} leftmost source should use its leftmost port`);
+    assert.equal(routes[routes.length - 1].points[0].x, Math.max(...candidateXs(routes[routes.length - 1])), `${type} rightmost source should use its rightmost port`);
+    for (const route of routes) {
+      const xs = candidateXs(route);
+      assert.ok(xs.some((x) => Math.abs(x - route.points[0].x) < 0.5),
+        `${type} ${route.labelText} source must sit on one of its target ports`);
+    }
+  }
+});
+
+test('activity edge order follows the incoming source order', () => {
+  const model = example();
+  for (const page of model.pages) {
+    if (page.kind === 'context') continue;
+    const layout = layoutDiagram(page, model.meta);
+    for (const activity of page.activities) {
+      const incoming = [];
+      for (const route of layout.routes) {
+        for (const branch of route.branches ?? []) {
+          if (branch.flow.to.activity.id !== activity.id) continue;
+          const kind = branch.flow.to.port.kind;
+          if (kind !== 'control' && kind !== 'mechanism') continue;
+          incoming.push({
+            kind,
+            portX: branch.points[branch.points.length - 1].x,
+            sourceX: route.points[0].x,
+          });
+        }
+      }
+      for (const kind of ['control', 'mechanism']) {
+        const ports = incoming.filter((item) => item.kind === kind)
+          .sort((left, right) => left.portX - right.portX);
+        for (let index = 1; index < ports.length; index += 1) {
+          assert.ok(ports[index - 1].sourceX <= ports[index].sourceX + 0.5,
+            `${page.node} ${activity.number} ${kind} ports must follow source order (${ports[index - 1].sourceX} before ${ports[index].sourceX})`);
+        }
+      }
+    }
+  }
+});
+
+test('channel labels do not overlap each other', () => {
+  const model = example();
+  for (const page of model.pages) {
+    if (page.kind === 'context') continue;
+    const layout = layoutDiagram(page, model.meta);
+    const channelLabels = layout.routes
+      .filter((route) => route.route === 'boundary-control' || route.route === 'boundary-mechanism')
+      .map((route) => route.label?.rect)
+      .filter(Boolean);
+    for (let left = 0; left < channelLabels.length; left += 1) {
+      for (let right = left + 1; right < channelLabels.length; right += 1) {
+        const a = channelLabels[left];
+        const b = channelLabels[right];
+        const overlap = a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+        assert.ok(!overlap, `${page.node} channel labels overlap at ${a.x},${a.y} / ${b.x},${b.y}`);
       }
     }
   }
@@ -347,6 +490,10 @@ test('forward flows run left-to-right and feedback runs right-to-left', () => {
     const layout = layoutDiagram(page, model.meta);
     for (const route of layout.routes) {
       if (route.route === 'forward' || route.route === 'forward-local') {
+        const start = route.points[0];
+        const next = route.points[1];
+        assert.ok(next && next.x > start.x && Math.abs(next.y - start.y) < 0.01,
+          `${page.node} ${route.flow.label} forward flow must leave to the upper-right, not dive left/down`);
         const horizontals = route.points.slice(0, -1).map((point, index) => ({ point, next: route.points[index + 1] }));
         for (const { point, next } of horizontals) {
           if (Math.abs(point.y - next.y) < 0.01 && Math.abs(point.x - next.x) > 8) {
@@ -437,22 +584,170 @@ test('boundary output joins share one arrow to the frame', () => {
   assert.equal(markerSegments.length, 1, 'exactly one arrow reaches the boundary');
 });
 
-test('shared internal output becomes one trunk with branches', () => {
+test('small internal fan-outs share one fork/trunk', () => {
   const model = example();
   const page = model.pages.find((entry) => entry.node === 'A0');
   const layout = layoutDiagram(page, model.meta);
-  const adjust = layout.routes.find((route) => route.bundle && route.type === 'internal-fanout'
+  const adjust = layout.routes.filter((route) => route.bundle
+    && route.type === 'internal-fanout'
     && route.labelText === '调整指令');
-  assert.ok(adjust, 'adjust output should be one internal bundle');
-  assert.deepEqual([...adjust.toIds].sort(), ['allocate', 'pick']);
-  assert.ok(adjust.segments.length >= 4, 'trunk + bus + two branches');
+  assert.equal(adjust.length, 1);
+  assert.deepEqual([...adjust[0].toIds].sort(), ['allocate', 'pick']);
+  assert.ok(adjust[0].segments.some((segment) => segment.role === 'bus'));
   assert.equal(layout.routes.filter((route) => !route.bundle && route.flow.label === '调整指令').length, 0);
 
   const template = prepareModel(starterTemplate()).model;
   const a1 = layoutDiagram(template.pages.find((entry) => entry.node === 'A1'), template.meta);
-  const registered = a1.routes.find((route) => route.bundle && route.type === 'internal-fanout');
+  const registered = a1.routes.find((route) => route.type === 'internal-fanout');
   assert.ok(registered);
   assert.equal(registered.toIds.length, 2);
+});
+
+test('4+ internal targets share a trunk and bus', () => {
+  const raw = JSON.parse(fs.readFileSync(new URL('../examples/order-fulfillment.idef0.json', import.meta.url), 'utf8'));
+  raw.context.decomposition.flows.push(
+    { from: 'receive.valid_order', to: 'pick.adjust' },
+    { from: 'receive.valid_order', to: 'ship.parcel' },
+    { from: 'receive.valid_order', to: 'settle.waybill' },
+    { from: 'receive.valid_order', to: 'exception.shortage' },
+  );
+  const model = prepareModel(raw).model;
+  const layout = layoutDiagram(model.pages.find((entry) => entry.node === 'A0'), model.meta);
+  const bundle = layout.routes.find((route) => route.bundle
+    && route.type === 'internal-fanout'
+    && route.fromIds?.includes('receive'));
+  assert.ok(bundle, '4+ targets should share one internal trunk');
+  assert.ok(bundle.toIds.length >= 4);
+  assert.ok(bundle.segments.some((segment) => segment.role === 'bus'));
+});
+
+test('multiple flows into one input keep separate vertical lanes', () => {
+  const raw = JSON.parse(fs.readFileSync(new URL('../examples/order-fulfillment.idef0.json', import.meta.url), 'utf8'));
+  raw.context.decomposition.flows.push(
+    { from: 'allocate.shortage', to: 'settle.waybill' },
+    { from: 'pick.parcel', to: 'settle.waybill' },
+  );
+  const model = prepareModel(raw).model;
+  const layout = layoutDiagram(model.pages.find((entry) => entry.node === 'A0'), model.meta);
+  const settleBox = layout.boxes.find((box) => box.activity.id === 'settle');
+  const previousBox = layout.boxes.find((box) => box.index === settleBox.index - 1);
+  const gapLeft = previousBox.x + previousBox.w;
+  const gapRight = settleBox.x;
+  const arms = [];
+  for (const route of layout.routes) {
+    if (route.bundle) {
+      for (const branch of route.branches ?? []) {
+        if (branch.flow.to.activity.id !== 'settle' || branch.flow.to.port.kind !== 'input') continue;
+        const sourceBox = layout.boxes.find((box) => box.activity.id === route.flow.from.activity.id);
+        arms.push({
+          route,
+          points: branch.points,
+          sourceX: sourceBox.x + sourceBox.w,
+          portY: branch.points[branch.points.length - 1].y,
+        });
+      }
+    } else if (route.flow?.to?.activity?.id === 'settle' && route.flow.to.port.kind === 'input') {
+      const sourceBox = layout.boxes.find((box) => box.activity.id === route.flow.from.activity.id);
+      arms.push({
+        route,
+        points: route.points,
+        sourceX: sourceBox.x + sourceBox.w,
+        portY: route.points[route.points.length - 1].y,
+      });
+    }
+  }
+  const approaches = arms.map((arm) => {
+    const verticals = [];
+    for (let index = 0; index < arm.points.length - 1; index += 1) {
+      const a = arm.points[index];
+      const b = arm.points[index + 1];
+      if (Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) > 6) verticals.push(a.x);
+    }
+    return verticals[verticals.length - 1];
+  });
+  assert.equal(approaches.length, 3);
+  const sorted = [...approaches].sort((left, right) => left - right);
+  const fractions = [1 / 4, 2 / 4, 3 / 4];
+  sorted.forEach((x, index) => {
+    const expected = gapLeft + fractions[index] * (gapRight - gapLeft);
+    assert.ok(Math.abs(x - expected) <= 2,
+      `input lane ${index + 1} should sit at ${Math.round(expected)}px, got ${Math.round(x)}px`);
+  });
+  const arrivals = [...arms].sort((left, right) => left.sourceX - right.sourceX);
+  for (let index = 1; index < arrivals.length; index += 1) {
+    assert.ok(arrivals[index - 1].portY <= arrivals[index].portY + 0.5,
+      'the nearest source should enter the lowest input port');
+  }
+  for (let left = 0; left < arms.length; left += 1) {
+    for (let right = left + 1; right < arms.length; right += 1) {
+      const a = arms[left];
+      const b = arms[right];
+      for (let ai = 0; ai < a.points.length - 1; ai += 1) {
+        for (let bi = 0; bi < b.points.length - 1; bi += 1) {
+          const ah = a.points[ai];
+          const ah2 = a.points[ai + 1];
+          const bv = b.points[bi];
+          const bv2 = b.points[bi + 1];
+          if (Math.abs(ah.y - ah2.y) > 0.01 || Math.abs(bv.x - bv2.x) > 0.01) continue;
+          const x = bv.x;
+          const y = ah.y;
+          const insideA = x > Math.min(ah.x, ah2.x) + 1 && x < Math.max(ah.x, ah2.x) - 1;
+          const insideB = y > Math.min(bv.y, bv2.y) + 1 && y < Math.max(bv.y, bv2.y) - 1;
+          assert.ok(!(insideA && insideB), `${a.route.id}/${b.route.id} elbows cross`);
+        }
+      }
+    }
+  }
+  const verticals = [];
+  for (const route of layout.routes) {
+    for (const segment of segmentsOf(route)) {
+      for (let index = 0; index < segment.points.length - 1; index += 1) {
+        const a = segment.points[index];
+        const b = segment.points[index + 1];
+        if (Math.abs(a.x - b.x) > 0.01 || Math.abs(a.y - b.y) <= 6) continue;
+        verticals.push({
+          x: a.x,
+          y1: Math.min(a.y, b.y),
+          y2: Math.max(a.y, b.y),
+          route,
+        });
+      }
+    }
+  }
+  for (let left = 0; left < verticals.length; left += 1) {
+    for (let right = left + 1; right < verticals.length; right += 1) {
+      const a = verticals[left];
+      const b = verticals[right];
+      if (a.route === b.route) continue;
+      if (Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1) <= 4) continue;
+      assert.ok(Math.abs(a.x - b.x) >= 8,
+        `${a.route.id}/${b.route.id} vertical lanes merge at x=${Math.round(a.x)}`);
+    }
+  }
+});
+
+test('one internal label per source output port, boundary label retained', () => {
+  const model = example();
+  for (const page of model.pages) {
+    if (page.kind === 'context') continue;
+    const layout = layoutDiagram(page, model.meta);
+    const groups = new Map();
+    for (const route of layout.routes) {
+      if (!route.flow?.from?.activity || route.flow.from.boundary) continue;
+      if (!['boundary-output', 'forward', 'forward-local', 'feedback'].includes(route.route)) continue;
+      const key = `${route.flow.from.activity.id}:${route.flow.from.port.id}`;
+      const list = groups.get(key) ?? [];
+      list.push(route);
+      groups.set(key, list);
+    }
+    for (const group of groups.values()) {
+      const internalLabels = group.filter((route) => route.route !== 'boundary-output' && route.label);
+      assert.ok(internalLabels.length <= 1,
+        `${page.node} output ${group[0].flow.from.port.label} carries ${internalLabels.length} internal labels`);
+      const boundary = group.find((route) => route.route === 'boundary-output');
+      if (boundary) assert.ok(boundary.label, `${page.node} boundary label must be retained for ${boundary.labelText}`);
+    }
+  }
 });
 
 test('the starter template obeys the same routing and label invariants', () => {

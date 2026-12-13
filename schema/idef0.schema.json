@@ -43,11 +43,7 @@
         "purpose": { "type": "string" },
         "viewpoint": { "type": "string" },
         "theme": { "enum": ["auto", "light", "dark"] },
-        "theme_toggle": { "type": "boolean" },
-        "target_hints": {
-          "type": "boolean",
-          "description": "Show the R-002 target-activity hint (for example `→ A2/A3`) next to control/mechanism labels."
-        }
+        "theme_toggle": { "type": "boolean" }
       },
       "additionalProperties": false
     },

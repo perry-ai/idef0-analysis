@@ -103,7 +103,7 @@ The model is a small JSON IR:
 - Nodes are derived: A-0 → A0 → A1… → A11….
 - Every child diagram inherits the parent boundary ports.
 
-See [`references/model-reference.md`](references/model-reference.md), [`references/idef0-concepts.md`](references/idef0-concepts.md), and [`references/authoring-guide.md`](references/authoring-guide.md).
+See [`references/rendering-spec.md`](references/rendering-spec.md), [`references/model-reference.md`](references/model-reference.md), [`references/idef0-concepts.md`](references/idef0-concepts.md), and [`references/authoring-guide.md`](references/authoring-guide.md).
 
 ## Validation
 
