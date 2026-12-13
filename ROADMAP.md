@@ -48,6 +48,7 @@
 - 建立本路线图，方案一保持 `Proposed`。
 - 新增 R-011：高密度图流线的最小横向净距与纵向独立分道，作为高密度图流效果的核心约束。
 - 新增 R-012：活动聚焦效果，聚焦活动及其 ICOM 流，并同步高亮流标签文字。
+- 新增 R-013：WORKING / DRAFT / RECOMMENDED / PUBLICATION 状态工作流与交互。
 
 ## 总索引
 
@@ -67,6 +68,7 @@
 | [R-010](#r-010-npm-发布) | npm 发布 | Deferred | 当前 `private: true` |
 | [R-011](#r-011-高密度图流线净距与纵向独立分道) | 高密度图流线净距与纵向独立分道 | Proposed | 横线留文字高度，纵线不合并不同语义流 |
 | [R-012](#r-012-活动聚焦效果) | 活动聚焦效果 | Proposed | 聚焦活动及其 ICOM 流，其他内容按流聚焦参数退后，流标签文字同步高亮 |
+| [R-013](#r-013-状态工作流与交互) | 状态工作流与交互 | Proposed | 四个 IDEF0 状态目前只读；设计状态推进、审批和历史 |
 
 ### 已实现
 
@@ -384,6 +386,117 @@ A5 位于右下角时，A5 输出标签、底部机制标签与信息栏之间�
 - `lib/svg.mjs` 已有 flow/label 的 data 属性，优先复用，不新增模型字段；
 - `test/browser-smoke.mjs`：活动聚焦、流标签切换、背景取消、Escape、打印恢复；
 - 不改 JSON、不改 ICOM 语义。
+
+### R-013 状态工作流与交互
+
+**状态：** `Proposed`
+
+**现状：**
+
+页面顶部的 `WORKING`、`DRAFT`、`RECOMMENDED`、`PUBLICATION` 目前只是 `meta.status` 的静态展示：
+
+- 四个状态都不可点击；
+- 没有状态历史、审批人、日期和变更原因；
+- 没有“下一步能做什么”的提示；
+- 生成后的 HTML 是只读产物，即使做成可点击，也没有可信的持久化/鉴权机制。
+
+**FIPS PUB 183 的官方定义：**
+
+IDEF0 的 Status 字段用于实现带评审和批准步骤的正式发布流程，四个阶段是：
+
+| 状态 | 官方含义（概括） | 进入该状态时通常意味着 |
+|---|---|---|
+| `WORKING` | 新图、作者新建，或发生全局性修改 | 仍在工作中，尚未进入正式评审 |
+| `DRAFT` | 已达到读者可接受的程度，准备提交评审委员会 | 可供评审，但还不是最终批准稿 |
+| `RECOMMENDED` | 图和支撑文字已经评审、批准，预计不再有重大修改 | 已获推荐，可进入最终出版准备 |
+| `PUBLICATION` | 准备最终印刷/发布 | 发布状态，应视为冻结版本 |
+
+参考：[FIPS PUB 183 (1993)](https://www.itl.nist.gov/fipspubs/idef02.doc) *Integration Definition for Function Modeling (IDEF0)*，Status 字段（C.4.1.3）；FIPS 183 已于 2008 年撤销为联邦标准，但仍是 IDEF0 的经典规范文本。
+
+**核心判断：**
+
+状态不是“阅读器主题”之类的显示开关，而是**模型生命周期和审批状态**。  
+因此不建议让四个 chip 直接变成可点击切换；应该把“查看状态”和“推进状态”分开。
+
+**推荐方案：CLI/编辑器负责推进，HTML 负责展示**
+
+1. **HTML 阅读器**
+   - 四个状态显示为一条 status rail；
+   - 当前状态高亮，其他状态弱化；
+   - 点击任一状态打开说明面板：定义、当前状态、历史、下一步要求；
+   - 不在阅读器里直接改状态，避免无鉴权、无持久化的假操作。
+
+2. **CLI/编辑器**
+   - 新增状态命令，例如：
+
+     ```bash
+     node bin/idef0.mjs status model.json
+     node bin/idef0.mjs status model.json --set draft --by "作者" --note "提交评审"
+     node bin/idef0.mjs status model.json --set recommended --by "评审人" --note "评审通过"
+     node bin/idef0.mjs status model.json --set publication --by "发布人" --note "批准发布"
+     ```
+
+   - 状态变更写回 JSON，并追加历史记录；
+   - 重新 build 后，HTML 头部显示新状态和历史。
+
+3. **状态机与门槛**
+   - 默认 `WORKING`；
+   - `WORKING → DRAFT`：校验通过、warning 已确认、作者/日期/说明齐全；
+   - `DRAFT → RECOMMENDED`：评审人、评审日期、评审结论；
+   - `RECOMMENDED → PUBLICATION`：发布批准、冻结模型、记录模型 hash；
+   - 任何状态 → `WORKING`：允许回退，但必须记录原因，并使后续批准失效；
+   - `PUBLICATION` 后修改内容，应自动创建新的 `WORKING` 修订，而不是静默改写已发布版本。
+
+4. **数据建议**
+   - 保持 `meta.status` 兼容；
+   - 新增可选 `meta.statusHistory`：
+     ```json
+     {
+       "from": "draft",
+       "to": "recommended",
+       "at": "2026-12-14",
+       "by": "评审人",
+       "note": "评审通过",
+       "modelHash": "…"
+     }
+     ```
+   - `meta.revision` 与状态历史一起递增；
+   - 不把审批信息写进生成的 HTML 逻辑，HTML 只读取并展示。
+
+**为什么暂不在 HTML 里直接改状态：**
+
+- 静态 HTML 没有可信身份和持久化；
+- 浏览器 localStorage 不是审批记录；
+- 状态必须进入源 JSON/版本控制，才能审计；
+- 直接点 chip 改状态会制造“看起来批准了，实际没有记录”的假象。
+
+**未来可选的 UI：**
+
+- 只读状态 rail + 历史时间线；
+- 在编辑器模式中显示 `推进状态` 按钮，点击后弹出审批表单；
+- 校验不通过时按钮禁用并说明原因；
+- 发布状态显示锁图标和“已冻结”提示。
+
+**验收标准：**
+
+- 四个状态的含义和顺序与 FIPS PUB 183 一致；
+- HTML 中点击状态只打开说明/历史，不直接修改状态；
+- CLI 状态推进有必填的 by/date/note，并写入历史；
+- 非法跳级（如 WORKING → PUBLICATION）被拒绝；
+- 回退到 WORKING 有原因记录，并使后续审批失效；
+- PUBLICATION 后内容修改不能静默覆盖，必须产生新修订；
+- 打印/导出中显示当前状态和最后批准信息；
+- 旧模型没有 history 时仍可正常读取。
+
+**实施范围（未来）：**
+
+- `lib/model.mjs`：状态枚举、状态机、历史校验；
+- `bin/idef0.mjs`：`status` 子命令；
+- `schema/idef0.schema.json`：可选 `statusHistory`；
+- `lib/svg.mjs`：状态 rail 的只读展示；
+- `lib/bundle-js.mjs`：点击状态打开说明面板；
+- tests：状态跳级、回退、发布冻结、旧模型兼容；
+- 不改现有 `meta.status` 的读取方式。
 
 ## 如何新增议案
 
