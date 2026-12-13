@@ -67,9 +67,10 @@ For people who want to define activities, ports, and flows by hand, the reposito
 
 ```bash
 node editor/server.mjs --model my-model.idef0.json --open
+# Windows: double-click editor/start.cmd
 ```
 
-It is a **semantic editor + preview**, not a free canvas: it edits the same JSON IR and reuses the same `validate → layout → render → build` chain. It deliberately does not support dragging/resizing activity boxes, custom routing, or free placement. Click **渲染** to re-layout the current level; **保存 JSON** writes the source file; **构建 HTML** produces the same single-file bundle as the CLI.
+It is a **semantic editor + preview**, not a free canvas: it edits the same JSON IR and reuses the same `validate → layout → render → build` chain. It deliberately does not support dragging/resizing activity boxes, custom routing, or free placement. Click **渲染** to re-layout the current level; **保存 JSON** writes the source file; **构建 HTML** produces the same single-file bundle as the CLI. Flows are grouped by source port and can be searched/collapsed; the model panel carries the full four-state FIPS 183 rail, definitions, history, and an audited status-advance form.
 
 ## Output
 

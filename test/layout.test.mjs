@@ -230,6 +230,30 @@ test('target hints can be turned off', () => {
   }
 });
 
+test('control and mechanism trunk sources are spread across the band', () => {
+  const model = example();
+  const page = model.pages.find((entry) => entry.node === 'A0');
+  const layout = layoutDiagram(page, model.meta);
+  for (const type of ['boundary-control', 'boundary-mechanism']) {
+    const rows = layout.routes
+      .filter((route) => route.route === type && route.points?.length)
+      .map((route) => ({
+        row: route.label?.rect.y ?? 0,
+        x: route.points[0].x,
+        text: route.labelText,
+      }))
+      .sort((left, right) => left.row - right.row);
+    assert.ok(rows.length >= 2, `${type} needs at least two rows`);
+    const xs = rows.map((row) => row.x);
+    assert.ok(Math.max(...xs) - Math.min(...xs) > 180,
+      `${type} sources should be spread, got ${xs.map((x) => Math.round(x)).join(', ')}`);
+    for (let index = 1; index < rows.length; index += 1) {
+      assert.ok(rows[index].x - rows[index - 1].x >= 17,
+        `${type} source lanes should stay separated and ordered: ${rows[index - 1].text} / ${rows[index].text}`);
+    }
+  }
+});
+
 test('the lower information strip clears the lowest channel row', () => {
   const model = example();
   for (const page of model.pages) {

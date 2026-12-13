@@ -116,6 +116,31 @@ try {
   assert(html.includes('data-idef0-bundle="1"'), 'build should be the single-file bundle');
   console.log('✓ build');
 
+  const skipped = await post('/api/status', {
+    model,
+    to: 'PUBLICATION',
+    by: '发布人',
+    note: '跳过评审',
+    date: '2026-12-14',
+  });
+  assert(skipped.status === 422, 'skipped status steps must be rejected');
+  assert(!skipped.body.ok, 'skipped status steps should return ok:false');
+
+  const advanced = await post('/api/status', {
+    model,
+    to: 'RECOMMENDED',
+    by: '评审人',
+    note: '冒烟评审通过',
+    date: '2026-12-14',
+  });
+  assert(advanced.status === 200, JSON.stringify(advanced.body));
+  assert(advanced.body.status === 'RECOMMENDED', 'status should advance to RECOMMENDED');
+  assert(advanced.body.history.length === 1, 'status history should contain one transition');
+  const savedAfterStatus = JSON.parse(fs.readFileSync(modelPath, 'utf8'));
+  assert(savedAfterStatus.meta.status === 'RECOMMENDED', 'status should be written to the model file');
+  assert(savedAfterStatus.meta.revision === 2, 'revision should increment');
+  console.log('✓ status advance');
+
   console.log(`editor smoke passed: ${modelPath}`);
 } finally {
   child.kill();

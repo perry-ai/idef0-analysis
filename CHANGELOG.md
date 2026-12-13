@@ -4,6 +4,19 @@ All notable changes to IDEF0 Analysis are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-14
+
+### Changed
+
+- Control and mechanism trunk sources are now spread across the top/bottom bands near their target regions instead of being packed into one narrow left lane block. Rows, source order, labels, and leaders stay consistent; the reserved label column keeps text off the routing.
+- The visual editor groups flows by source port, with collapsible groups, counts, search, expand/collapse all, and selection that highlights the matching trunk/bus/branch in the preview.
+- The editor model panel now shows the full FIPS 183 status rail, definitions, current revision, last record, and history, and can advance status with the same audited rules as `idef0 status` (by/note/date, one legal step, history + hash).
+- Added `editor/start.cmd` (Windows double-click) and `editor/start.sh` for starting the local editor. A `file://` standalone HTML editor is discussed in `editor/README.md` but remains a separate, unimplemented mode.
+
+### Added
+
+- Spread-source geometry regression test and editor status-transition smoke coverage.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added
@@ -54,7 +67,8 @@ Initial public release.
 - MIT license and community documentation.
 - Standalone Agent Skill zip with a SHA-256 checksum, built by a tag-driven GitHub Release workflow.
 
-[Unreleased]: https://github.com/perry-ai/idef0-analysis/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/perry-ai/idef0-analysis/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.2.1
 [0.2.0]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.2.0
 [0.1.1]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.1.1
 [0.1.0]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.1.0

@@ -67,9 +67,10 @@ Skill 会设计层级、写 JSON、校验、修复提示、构建 HTML，并报�
 
 ```bash
 node editor/server.mjs --model my-model.idef0.json --open
+# Windows 可直接双击 editor/start.cmd
 ```
 
-它是**语义编辑器 + 预览**，不是自由画布：编辑同一份 JSON IR，复用同一套 `validate → layout → render → build`。明确不提供拖拽/缩放活动框、自定义走线或自由摆放。点击“渲染”重新布局当前层级；“保存 JSON”写回源文件；“构建 HTML”生成与 CLI 相同的单文件产物。
+它是**语义编辑器 + 预览**，不是自由画布：编辑同一份 JSON IR，复用同一套 `validate → layout → render → build`。明确不提供拖拽/缩放活动框、自定义走线或自由摆放。点击“渲染”重新布局当前层级；“保存 JSON”写回源文件；“构建 HTML”生成与 CLI 相同的单文件产物。流按源端口分组，可搜索/折叠；模型页带完整的四态 FIPS 183 rail、定义、历史，以及带审计字段的状态推进表单。
 
 ## 产物
 
