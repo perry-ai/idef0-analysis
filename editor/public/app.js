@@ -16,6 +16,7 @@
   var state = {
     model: null,
     path: '',
+    mode: 'server',
     node: 'A-0',
     ownerId: null,
     levels: [],
@@ -24,8 +25,8 @@
     statusView: null,
     selectedActivityId: null,
     selectedFlowId: null,
-    flowSearch: '',
-    flowCollapsed: null,
+    addForm: null,
+    boundaryOpen: false,
     tab: 'model',
     dirty: false,
     busy: false,
@@ -41,6 +42,14 @@
     return node;
   }
   function api(path, body) {
+    var bridge = window.IDEF0_EDITOR_BRIDGE;
+    if (bridge && typeof bridge.request === 'function') {
+      try {
+        return Promise.resolve(bridge.request(path, body));
+      } catch (error) {
+        return Promise.reject(error);
+      }
+    }
     var options = body === undefined ? {} : {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -61,6 +70,26 @@
     state.dirty = true;
     $('#dirty').hidden = false;
     setStatus('已修改：点击“渲染”更新预览');
+  }
+  function isStandalone() { return state.mode === 'standalone'; }
+  function applyStandaloneChrome() {
+    if (!isStandalone()) return;
+    var brand = document.querySelector('.brand strong');
+    if (brand) brand.textContent = '编辑器 · 单文件版';
+    var save = $('#btn-save');
+    if (save) {
+      save.textContent = '保存 JSON（下载）';
+      save.title = '下载编辑后的 JSON（Ctrl+S）';
+    }
+    var build = $('#btn-build');
+    if (build) {
+      build.textContent = '构建 HTML（下载）';
+      build.title = '下载由当前渲染引擎生成的单文件 HTML';
+    }
+    var hint = document.querySelector('.statusbar .hint');
+    if (hint) {
+      hint.textContent = '单文件模式：校验、布局、预览、状态推进与构建都在浏览器内完成，产物通过下载保存。';
+    }
   }
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
 
@@ -120,17 +149,52 @@
     if (!activity) return null;
     return allPorts(activity).filter(function (entry) { return entry.id === value.slice(dot + 1); })[0] || null;
   }
-  function endpointLabel(value) {
-    if (!value) return '—';
+  function endpointInfo(value) {
+    if (!value) return null;
+    var dot = value.indexOf('.');
     if (value.charAt(0) === '.') {
       var boundary = portFromEndpoint(value);
-      return '边界 · ' + (boundary ? boundary.label : value.slice(1));
+      return {
+        boundary: true,
+        activityId: null,
+        activity: null,
+        portId: value.slice(1),
+        key: boundary ? boundary.key : null,
+        kind: boundary ? boundary.kind : '',
+        port: boundary ? boundary.port : null,
+        label: boundary ? boundary.label : value.slice(1),
+      };
     }
-    var port = portFromEndpoint(value);
+    if (dot <= 0) return null;
+    var activityId = value.slice(0, dot);
+    var portIdValue = value.slice(dot + 1);
+    var entry = portFromEndpoint(value);
+    return {
+      boundary: false,
+      activityId: activityId,
+      activity: findActivity(activityId),
+      portId: portIdValue,
+      key: entry ? entry.key : null,
+      kind: entry ? entry.kind : '',
+      port: entry ? entry.port : null,
+      label: entry ? entry.label : portIdValue,
+    };
+  }
+  function endpointText(value) {
+    var info = endpointInfo(value);
+    if (!info) return value || '—';
+    if (info.boundary) {
+      var boundaryKind = info.key ? KIND_BY_KEY[info.key] : null;
+      return '边界 · ' + (boundaryKind ? boundaryKind.title : '') + '「' + info.label + '」';
+    }
+    var kindInfo = info.key ? KIND_BY_KEY[info.key] : null;
+    var activityName = info.activity ? numberFor(info.activity.id) + ' ' + info.activity.label : info.activityId;
+    return activityName + ' · ' + (kindInfo ? kindInfo.title : '端口') + '「' + info.label + '」';
+  }
+  function endpointActivityId(value) {
+    if (!value || value.charAt(0) === '.') return null;
     var dot = value.indexOf('.');
-    var activity = findActivity(value.slice(0, dot));
-    return (activity ? numberFor(activity.id) + ' ' + activity.label : value.slice(0, dot))
-      + ' · ' + (port ? port.label : value.slice(dot + 1));
+    return dot > 0 ? value.slice(0, dot) : null;
   }
 
   function currentStatus() {
@@ -168,57 +232,6 @@
     if (map[current]) targets.push(map[current]);
     if (current !== 'WORKING') targets.push('WORKING');
     return targets;
-  }
-
-  function activityIndexInCurrent(id) {
-    var decomp = currentDecomp();
-    if (!decomp) return -1;
-    return (decomp.activities || []).map(function (activity) { return activity.id; }).indexOf(id);
-  }
-  function flowGroupInfo(flow) {
-    var from = flow.from || '';
-    if (from.charAt(0) === '.') {
-      var entry = portFromEndpoint(from);
-      return {
-        key: from,
-        label: '边界 · ' + (entry ? KIND_BY_KEY[entry.key].title + '「' + entry.label + '」' : from.slice(1)),
-        order: -1,
-        suborder: 0,
-        kind: entry ? entry.kind : '',
-      };
-    }
-    var dot = from.indexOf('.');
-    var activity = findActivity(from.slice(0, dot));
-    var port = portFromEndpoint(from);
-    return {
-      key: from,
-      label: (activity ? numberFor(activity.id) + ' ' + activity.label : from.slice(0, dot))
-        + ' · 输出「' + (port ? port.label : from.slice(dot + 1)) + '」',
-      order: activityIndexInCurrent(activity ? activity.id : ''),
-      suborder: port ? allPorts(activity).map(function (item) { return item.id; }).indexOf(port.id) : 0,
-      kind: 'output',
-    };
-  }
-  function flowTargetLabel(flow) {
-    var to = flow.to || '';
-    if (to.charAt(0) === '.') {
-      var boundary = portFromEndpoint(to);
-      return '边界 · 输出「' + (boundary ? boundary.label : to.slice(1)) + '」';
-    }
-    return endpointLabel(to);
-  }
-  function flowMatchesSearch(flow, group, query) {
-    if (!query) return true;
-    var haystack = [
-      group.label,
-      flow.label || '',
-      flow.from || '',
-      flow.to || '',
-      endpointLabel(flow.from),
-      endpointLabel(flow.to),
-      flowTargetLabel(flow),
-    ].join(' ').toLowerCase();
-    return haystack.indexOf(query.toLowerCase()) !== -1;
   }
 
   function rebuildLevels() {
@@ -274,18 +287,21 @@
       button.classList.toggle('is-active', button.getAttribute('data-tab') === state.tab);
     });
   }
-  function gotoLevel(node) {
+  function gotoLevel(node, selectedActivityId) {
     var level = levelByNode(node);
     if (!level) return;
     state.node = level.node;
     state.ownerId = level.ownerId;
-    state.selectedActivityId = null;
+    state.selectedActivityId = selectedActivityId || null;
     state.selectedFlowId = null;
-    state.tab = level.node === 'A-0' ? 'model' : 'activity';
+    state.addForm = null;
+    state.boundaryOpen = false;
+    state.tab = selectedActivityId || level.node !== 'A-0' ? 'activity' : 'model';
     renderHeader();
     renderTree();
     renderTabs();
     renderPanel();
+    if (selectedActivityId) scrollToActivityDetail();
     if (window.history && history.replaceState) {
       history.replaceState(null, '', '?node=' + encodeURIComponent(level.node));
     }
@@ -350,9 +366,7 @@
     panel.textContent = '';
     if (!state.model) return;
     if (state.tab === 'model') renderModelPanel(panel);
-    else if (state.tab === 'activity') renderActivityPanel(panel);
-    else if (state.tab === 'ports') renderPortsPanel(panel);
-    else renderFlowsPanel(panel);
+    else renderActivityPanel(panel);
   }
 
   function renderModelPanel(panel) {
@@ -375,7 +389,7 @@
     panel.appendChild(el('h3', null, '上下文活动'));
     panel.appendChild(textField('上下文名称', state.model.context, 'label'));
     panel.appendChild(textField('上下文说明', state.model.context, 'note', { multiline: true }));
-    panel.appendChild(el('p', 'note', 'A-0 的边界端口在“端口”页编辑；上下文活动没有子层。'));
+    panel.appendChild(el('p', 'note', 'A-0 的边界箭头在“活动”页的上下文 ICOM 中编辑；上下文活动没有子层。'));
   }
 
   function renderStatusSection(panel) {
@@ -481,12 +495,14 @@
           return;
         }
         state.model = result.model;
+        state.path = result.path || state.path;
         state.dirty = false;
         state.statusView = result.status;
         renderHeader();
         renderPanel();
         await preview();
-        setStatus('状态已推进：' + result.from + ' → ' + result.status + '（' + result.at + ' · ' + result.by + '）', 'ok');
+        setStatus((isStandalone() ? '状态已推进并下载：' : '状态已推进：')
+          + result.from + ' → ' + result.status + '（' + result.at + ' · ' + result.by + '）', 'ok');
       }));
       form.appendChild(el('p', 'note', '与 CLI 的 idef0 status 使用同一套校验：逐级推进、写入日期/责任人/原因/模型 hash；不伪造审批记录。'));
       panel.appendChild(form);
@@ -495,15 +511,22 @@
 
   function renderActivityPanel(panel) {
     if (!currentDecomp()) {
-      panel.appendChild(el('p', 'note', 'A-0 只有上下文活动。打开 A0 层编辑具体活动。'));
+      panel.appendChild(el('h3', null, '上下文 ICOM'));
+      panel.appendChild(el('p', 'note', 'A-0 的边界箭头由上下文活动的 ICOM 自动生成；A-0 没有内部流。修改这里会改变上下文活动本身。'));
+      renderBoundaryPortGroups(panel, state.model.context, true);
       var a0 = state.levels.filter(function (level) { return level.node === 'A0'; })[0];
-      if (a0) panel.appendChild(button('打开 A0 层', 'primary', function () { gotoLevel('A0'); }));
+      if (a0) {
+        panel.appendChild(el('h3', null, '内部活动'));
+        panel.appendChild(el('p', 'note', 'A0 的内部活动、流和子层在下一层编辑。'));
+        panel.appendChild(button('打开 A0 层', 'primary', function () { gotoLevel('A0'); }));
+      }
       return;
     }
     var decomp = currentDecomp();
     panel.appendChild(el('h3', null, '当前层级'));
     panel.appendChild(textField('层级标题', decomp, 'title'));
     panel.appendChild(textField('层级说明', decomp, 'note', { multiline: true }));
+    renderBoundarySection(panel);
 
     var selected = state.selectedActivityId ? activityById(state.selectedActivityId) : null;
     panel.appendChild(el('h3', null, '活动'));
@@ -515,7 +538,7 @@
       grow.appendChild(el('span', null, activity.label));
       if (activity.note) grow.appendChild(el('span', 'sub', activity.note));
       item.appendChild(grow);
-      var open = button('编辑', 'tiny', function () { selectActivity(activity.id); });
+      var open = button('展开', 'tiny', function () { selectActivity(activity.id); });
       item.appendChild(open);
       var remove = button('删除', 'tiny danger', function () { deleteActivity(activity); });
       item.appendChild(remove);
@@ -528,10 +551,10 @@
     panel.appendChild(button('+ 添加活动', '', function () { addActivity(); }));
 
     if (!selected) {
-      panel.appendChild(el('p', 'note', '选择一个活动后可以编辑名称、说明、端口和子层。'));
+      panel.appendChild(el('p', 'note', '选择一个活动后展开它的输入、控制、输出和机制；也可以在预览中直接点击活动。'));
       return;
     }
-    panel.appendChild(el('h3', null, '活动属性 · ' + numberFor(selected.id)));
+    panel.appendChild(el('h3', 'activity-detail-heading', '活动属性 · ' + numberFor(selected.id)));
     panel.appendChild(readonlyField('活动 id（流引用它的稳定标识）', selected.id));
     panel.appendChild(textField('名称', selected, 'label'));
     panel.appendChild(textField('说明', selected, 'note', { multiline: true }));
@@ -548,17 +571,14 @@
       }));
     } else {
       actions.appendChild(button('+ 添加子层', '', function () {
-        addDecomposition(selected);
+        var seedId = addDecomposition(selected);
         rebuildLevels();
-        gotoLevel(numberFor(selected.id));
+        gotoLevel(numberFor(selected.id), seedId);
       }));
     }
     actions.appendChild(button('删除活动', 'danger', function () { deleteActivity(selected); }));
     panel.appendChild(actions);
-    panel.appendChild(el('h3', null, '端口'));
-    panel.appendChild(el('p', 'note', '在“端口”页维护这个活动的 ICOM 端口；端口 id 保持稳定。'));
-    var ports = allPorts(selected);
-    panel.appendChild(el('p', 'note', ports.length ? ports.map(function (entry) { return KIND_BY_KEY[entry.key].letter + ' ' + entry.label; }).join(' · ') : '（还没有端口）'));
+    renderActivityIcom(panel, selected);
   }
 
   function parentLevelOf(activityId) {
@@ -573,24 +593,704 @@
     return found;
   }
 
-  function renderPortsPanel(panel) {
-    var owner = ownerActivity();
-    if (!owner) return;
-    panel.appendChild(el('h3', null, '边界端口 · ' + (owner.label || '上下文活动')));
-    panel.appendChild(el('p', 'note', '边界端口属于当前层级的所有者活动；子层的 .端口 id 从这里继承。'));
-    renderPortGroups(panel, owner, true);
-
-    var selected = state.selectedActivityId ? activityById(state.selectedActivityId) : null;
-    panel.appendChild(el('h3', null, '活动端口'));
-    if (!selected) {
-      panel.appendChild(el('p', 'note', '选择一个活动后编辑它的输入/控制/输出/机制端口。'));
-      return;
-    }
-    panel.appendChild(el('p', 'note', numberFor(selected.id) + ' · ' + selected.label));
-    renderPortGroups(panel, selected, false);
+  function kindCounts(activity) {
+    return KINDS.map(function (kind) {
+      return kind.letter + ' ' + ((activity[kind.key] || []).length);
+    }).join(' · ');
   }
 
-  function renderPortGroups(panel, activity, isBoundary) {
+  function renderBoundarySection(panel) {
+    var owner = ownerActivity();
+    if (!owner) return;
+    panel.appendChild(el('h3', null, '本层边界'));
+    var card = el('div', 'boundary-card');
+    var toggle = el('button', 'boundary-toggle');
+    toggle.type = 'button';
+    toggle.appendChild(el('span', 'boundary-caret', state.boundaryOpen ? '▾' : '▸'));
+    var ownerName = owner === state.model.context
+      ? '上下文活动'
+      : numberFor(owner.id) + ' ' + owner.label;
+    toggle.appendChild(el('span', 'boundary-summary', '继承自 ' + ownerName));
+    toggle.appendChild(el('span', 'count', kindCounts(owner)));
+    toggle.addEventListener('click', function () {
+      state.boundaryOpen = !state.boundaryOpen;
+      renderPanel();
+    });
+    card.appendChild(toggle);
+    if (state.boundaryOpen) {
+      var body = el('div', 'boundary-body');
+      body.appendChild(el('p', 'note', '这些箭头就是所有者活动的 ICOM；在这里改名、增删会同步影响父层活动和子层边界。'));
+      renderBoundaryPortGroups(body, owner, true);
+      card.appendChild(body);
+    }
+    panel.appendChild(card);
+  }
+
+  function endpointSelect(options, value, settings) {
+    var config = settings || {};
+    var select = el('select');
+    if (config.blank !== undefined) {
+      var blank = el('option', null, config.blank);
+      blank.value = '';
+      select.appendChild(blank);
+    }
+    var found = false;
+    options.forEach(function (entry) {
+      var option = el('option', null, entry.label);
+      option.value = entry.value;
+      if (entry.value === value) {
+        option.selected = true;
+        found = true;
+      }
+      select.appendChild(option);
+    });
+    if (value && !found) {
+      var fallback = el('option', null, groupLabelFromValue(value));
+      fallback.value = value;
+      fallback.selected = true;
+      select.appendChild(fallback);
+    }
+    if (value) select.value = value;
+    if (config.disabled) select.disabled = true;
+    if (config.role) select.setAttribute('data-endpoint-role', config.role);
+    return select;
+  }
+
+  function endpointField(labelText, select) {
+    var wrap = el('label', 'field');
+    wrap.appendChild(el('span', null, labelText));
+    wrap.appendChild(select);
+    return wrap;
+  }
+
+  function activityGroup(activity, component) {
+    var kind = KIND_BY_KEY[component];
+    return {
+      value: 'activity:' + encodeURIComponent(activity.id) + ':' + component,
+      label: numberFor(activity.id) + ' ' + activity.label + ' · ' + (kind ? kind.title : ''),
+    };
+  }
+
+  function boundaryPortValue(component, portIdValue) {
+    return 'boundary:' + component + ':' + encodeURIComponent(portIdValue);
+  }
+
+  function boundaryPortOption(component, port) {
+    var kind = KIND_BY_KEY[component];
+    return {
+      value: boundaryPortValue(component, portId(port)),
+      label: '边界 · ' + (kind ? kind.title : '') + '「' + portLabel(port) + '」',
+    };
+  }
+
+  function boundaryPortOptions(component) {
+    var owner = ownerActivity();
+    var ports = owner && Array.isArray(owner[component]) ? owner[component] : [];
+    return ports.map(function (port) { return boundaryPortOption(component, port); });
+  }
+
+  function groupOptions(components, excludeActivityId) {
+    var decomp = currentDecomp();
+    var options = [];
+    ((decomp && decomp.activities) || []).forEach(function (activity) {
+      if (activity.id === excludeActivityId) return;
+      components.forEach(function (component) {
+        options.push(activityGroup(activity, component));
+      });
+    });
+    return options;
+  }
+
+  function parseGroupValue(value) {
+    if (!value) return null;
+    if (value.indexOf('boundary:') === 0) {
+      var boundaryRest = value.slice('boundary:'.length);
+      var boundarySplit = boundaryRest.indexOf(':');
+      var boundaryComponent = boundarySplit < 0 ? boundaryRest : boundaryRest.slice(0, boundarySplit);
+      var boundaryPortRef = boundarySplit < 0 ? null : decodeURIComponent(boundaryRest.slice(boundarySplit + 1));
+      var boundaryOwner = ownerActivity();
+      var boundaryPort = null;
+      if (boundaryPortRef && boundaryOwner && Array.isArray(boundaryOwner[boundaryComponent])) {
+        boundaryPort = boundaryOwner[boundaryComponent].filter(function (port) {
+          return portId(port) === boundaryPortRef;
+        })[0] || null;
+      }
+      return {
+        boundary: true,
+        activity: boundaryOwner,
+        activityId: null,
+        component: boundaryComponent,
+        kind: KIND_BY_KEY[boundaryComponent] ? KIND_BY_KEY[boundaryComponent].kind : '',
+        port: boundaryPort,
+        portId: boundaryPortRef,
+      };
+    }
+    if (value.indexOf('activity:') !== 0) return null;
+    var rest = value.slice('activity:'.length);
+    var split = rest.indexOf(':');
+    if (split <= 0) return null;
+    var activityId = decodeURIComponent(rest.slice(0, split));
+    var component = rest.slice(split + 1);
+    var activity = findActivity(activityId);
+    if (!activity && activityId === contextId()) activity = state.model.context;
+    return {
+      boundary: false,
+      activity: activity,
+      activityId: activityId,
+      component: component,
+      kind: KIND_BY_KEY[component] ? KIND_BY_KEY[component].kind : '',
+    };
+  }
+
+  function groupLabelFromValue(value) {
+    var group = parseGroupValue(value);
+    if (!group) return value || '—';
+    if (group.boundary) {
+      var boundaryKind = KIND_BY_KEY[group.component];
+      var boundaryLabel = group.port ? '「' + portLabel(group.port) + '」' : '';
+      return '边界 · ' + (boundaryKind ? boundaryKind.title : '') + boundaryLabel;
+    }
+    var activity = group.activity;
+    var kindInfo = KIND_BY_KEY[group.component];
+    return (activity ? numberFor(activity.id) + ' ' + activity.label : group.activityId)
+      + ' · ' + (kindInfo ? kindInfo.title : '');
+  }
+
+  function endpointGroupValue(value, isSource) {
+    var info = endpointInfo(value);
+    if (!info) return '';
+    if (info.boundary) return boundaryPortValue(info.key, info.portId);
+    if (isSource) return 'activity:' + encodeURIComponent(info.activityId) + ':outputs';
+    return 'activity:' + encodeURIComponent(info.activityId) + ':' + info.key;
+  }
+
+  function endpointGroupLabel(value, isSource) {
+    var info = endpointInfo(value);
+    if (!info) return value || '';
+    if (info.boundary) {
+      var boundaryKind = info.key ? KIND_BY_KEY[info.key] : null;
+      return '边界 · ' + (boundaryKind ? boundaryKind.title : '') + '「' + info.label + '」';
+    }
+    var component = isSource ? 'outputs' : info.key;
+    var kindInfo = component ? KIND_BY_KEY[component] : null;
+    var activityName = info.activity ? numberFor(info.activity.id) + ' ' + info.activity.label : info.activityId;
+    return activityName + ' · ' + (kindInfo ? kindInfo.title : '');
+  }
+
+  function incomingSourceGroupOptions(activity, kind) {
+    return boundaryPortOptions(kind.key).concat(groupOptions(['outputs'], activity.id));
+  }
+
+  function outgoingTargetGroupOptions(activity) {
+    return boundaryPortOptions('outputs').concat(groupOptions(['inputs', 'controls', 'mechanisms'], activity.id));
+  }
+
+  function flowSourceOptions(flow) {
+    var fromInfo = endpointInfo(flow.from);
+    var currentValue = endpointGroupValue(flow.from, true);
+    if (fromInfo && fromInfo.boundary) {
+      return {
+        fixed: true,
+        currentValue: currentValue,
+        options: [{ value: currentValue, label: endpointGroupLabel(flow.from, true) }],
+      };
+    }
+    return {
+      fixed: false,
+      currentValue: currentValue,
+      options: groupOptions(['outputs'], null),
+    };
+  }
+
+  function flowTargetOptions(flow) {
+    var toInfo = endpointInfo(flow.to);
+    var currentValue = endpointGroupValue(flow.to, false);
+    if (toInfo && toInfo.boundary) {
+      return {
+        fixed: true,
+        currentValue: currentValue,
+        options: [{ value: currentValue, label: endpointGroupLabel(flow.to, false) }],
+      };
+    }
+    var fromInfo = endpointInfo(flow.from);
+    if (fromInfo && fromInfo.boundary && fromInfo.key) {
+      return {
+        fixed: false,
+        currentValue: currentValue,
+        options: groupOptions([fromInfo.key], null),
+      };
+    }
+    return {
+      fixed: false,
+      currentValue: currentValue,
+      options: groupOptions(['inputs', 'controls', 'mechanisms'], null),
+    };
+  }
+
+  function setPortLabel(activity, kindKey, index, value) {
+    var port = activity[kindKey][index];
+    if (typeof port === 'string') activity[kindKey][index] = { id: port, label: value };
+    else port.label = value;
+  }
+
+  function portFlows(activity, kind, port) {
+    var decomp = currentDecomp();
+    var endpoint = activity.id + '.' + portId(port);
+    var result = [];
+    ((decomp && decomp.flows) || []).forEach(function (flow, index) {
+      var matches = kind.kind === 'output'
+        ? flow.from === endpoint
+        : flow.to === endpoint;
+      if (matches) result.push({ flow: flow, index: index });
+    });
+    return result;
+  }
+
+  function findFlowIndex(from, to, exceptIndex) {
+    var decomp = currentDecomp();
+    var flows = (decomp && decomp.flows) || [];
+    for (var index = 0; index < flows.length; index += 1) {
+      if (index === exceptIndex) continue;
+      if (flows[index].from === from && flows[index].to === to) return index;
+    }
+    return -1;
+  }
+
+  function pushFlow(from, to) {
+    var decomp = currentDecomp();
+    if (!decomp) return { ok: false, error: '当前层级没有可编辑的流。' };
+    if (findFlowIndex(from, to, -1) >= 0) {
+      return { ok: false, error: '这条流已经存在。' };
+    }
+    if (!Array.isArray(decomp.flows)) decomp.flows = [];
+    decomp.flows.push({ from: from, to: to });
+    return { ok: true, index: decomp.flows.length - 1 };
+  }
+
+  function effectiveFlowName(flow) {
+    if (flow.label) return flow.label;
+    var fromInfo = endpointInfo(flow.from);
+    if (fromInfo) return fromInfo.label;
+    var toInfo = endpointInfo(flow.to);
+    return toInfo ? toInfo.label : '';
+  }
+
+  function ensurePortForGroup(group, label) {
+    if (!group || !group.activity) {
+      return { ok: false, error: '目标活动不存在。' };
+    }
+    if (!label) {
+      return { ok: false, error: '流的名称不能为空。' };
+    }
+    if (!KIND_BY_KEY[group.component]) {
+      return { ok: false, error: '未知的 ICOM 角色。' };
+    }
+    if (group.boundary) {
+      if (!group.port) {
+        return { ok: false, error: '请选择一个具体的边界箭头。' };
+      }
+      return {
+        ok: true,
+        port: group.port,
+        created: false,
+        endpoint: '.' + portId(group.port),
+      };
+    }
+    if (!Array.isArray(group.activity[group.component])) group.activity[group.component] = [];
+    var ports = group.activity[group.component];
+    for (var index = 0; index < ports.length; index += 1) {
+      if (portLabel(ports[index]) === label) {
+        return {
+          ok: true,
+          port: ports[index],
+          created: false,
+          endpoint: group.boundary
+            ? '.' + portId(ports[index])
+            : group.activity.id + '.' + portId(ports[index]),
+        };
+      }
+    }
+    var port = { id: nextPortId(group.activity), label: label, note: '' };
+    ports.push(port);
+    return {
+      ok: true,
+      port: port,
+      created: true,
+      activity: group.activity,
+      component: group.component,
+      endpoint: group.boundary
+        ? '.' + portId(port)
+        : group.activity.id + '.' + portId(port),
+    };
+  }
+
+  function rollbackPorts(createdPorts) {
+    (createdPorts || []).forEach(function (entry) {
+      if (!entry || !entry.created || !entry.activity) return;
+      var list = entry.activity[entry.component];
+      if (!Array.isArray(list)) return;
+      var index = list.indexOf(entry.port);
+      if (index >= 0) list.splice(index, 1);
+    });
+  }
+
+  function openAddPort(activity, kind) {
+    state.addForm = { activityId: activity.id, kindKey: kind.key, portId: null };
+    state.selectedFlowId = null;
+    renderPanel();
+    applySelection();
+  }
+
+  function openBranchForm(activity, kind, portIdValue) {
+    state.addForm = { activityId: activity.id, kindKey: kind.key, portId: portIdValue };
+    state.selectedFlowId = null;
+    renderPanel();
+    applySelection();
+  }
+
+  function renderPortCard(activity, kind, port, index) {
+    var card = el('div', 'port-card');
+    card.setAttribute('data-port-id', portId(port));
+    var head = el('div', 'port-card-head');
+    var input = el('input');
+    input.type = 'text';
+    input.value = portLabel(port);
+    input.title = '端口 id：' + portId(port);
+    input.setAttribute('data-role', 'port-label');
+    input.addEventListener('input', function () {
+      setPortLabel(activity, kind.key, index, input.value);
+      markDirty();
+    });
+    head.appendChild(input);
+    head.appendChild(el('span', 'pid', portId(port)));
+    var remove = button('×', 'tiny danger', function () {
+      deletePort(activity, kind.key, index, false);
+    });
+    remove.title = '删除箭头及其全部流';
+    head.appendChild(remove);
+    card.appendChild(head);
+
+    var flows = portFlows(activity, kind, port);
+    var branches = el('div', 'branch-list');
+    if (!flows.length) branches.appendChild(el('div', 'branch-empty', '未连接'));
+    flows.forEach(function (entry) {
+      branches.appendChild(renderFlowBranch(activity, kind, port, entry));
+    });
+    card.appendChild(branches);
+
+    var branchFormOpen = state.addForm
+      && state.addForm.activityId === activity.id
+      && state.addForm.kindKey === kind.key
+      && state.addForm.portId === portId(port);
+    if (branchFormOpen) {
+      card.appendChild(renderBranchForm(activity, kind, port));
+    } else {
+      var addBranch = button(
+        kind.kind === 'output' ? '＋ 添加去向' : '＋ 添加来源',
+        'tiny branch-add',
+        function () { openBranchForm(activity, kind, portId(port)); },
+      );
+      card.appendChild(addBranch);
+    }
+    return card;
+  }
+
+  function renderFlowBranch(activity, kind, port, entry) {
+    var flow = entry.flow;
+    var index = entry.index;
+    var selected = state.selectedFlowId === 'flow-' + index;
+    var block = el('div', 'branch-block');
+    block.setAttribute('data-flow-index', String(index));
+    var row = el('div', 'branch-row');
+    var main = el('button', 'branch-main' + (selected ? ' is-selected' : ''));
+    main.type = 'button';
+    main.appendChild(el('span', 'branch-arrow', kind.kind === 'output' ? '→' : '←'));
+    main.appendChild(el('span', 'branch-text', endpointGroupLabel(
+      kind.kind === 'output' ? flow.to : flow.from,
+      kind.kind !== 'output',
+    )));
+    if (flow.label) main.appendChild(el('span', 'flow-tag', flow.label));
+    main.title = endpointText(flow.from) + ' → ' + endpointText(flow.to);
+    main.addEventListener('click', function () {
+      state.selectedFlowId = selected ? null : 'flow-' + index;
+      state.addForm = null;
+      renderPanel();
+      applySelection();
+      scrollToActivityDetail();
+    });
+    row.appendChild(main);
+    row.appendChild(button('×', 'tiny danger', function () { flowDelete(index); }));
+    block.appendChild(row);
+    if (selected) block.appendChild(renderFlowEditor(entry));
+    return block;
+  }
+
+  function renderFlowEditor(entry) {
+    var flow = entry.flow;
+    var index = entry.index;
+    var source = flowSourceOptions(flow);
+    var target = flowTargetOptions(flow);
+    var form = el('div', 'flow-editor');
+    form.setAttribute('data-flow-editor', String(index));
+    var sourceSelect = endpointSelect(source.options, source.currentValue, {
+      disabled: source.fixed,
+      role: 'source',
+    });
+    var targetSelect = endpointSelect(target.options, target.currentValue, {
+      disabled: target.fixed,
+      role: 'target',
+    });
+    form.appendChild(endpointField('源', sourceSelect));
+    form.appendChild(endpointField('目标', targetSelect));
+    var labelWrap = el('label', 'field');
+    labelWrap.appendChild(el('span', null, '标签'));
+    var labelInput = el('input');
+    labelInput.type = 'text';
+    labelInput.setAttribute('data-role', 'flow-label');
+    labelInput.value = flow.label || '';
+    labelInput.placeholder = '留空 = 源端口标签「' + (endpointInfo(flow.from) ? endpointInfo(flow.from).label : '') + '」';
+    labelWrap.appendChild(labelInput);
+    form.appendChild(labelWrap);
+    if (source.fixed || target.fixed) {
+      form.appendChild(el('p', 'note', '边界端固定，只能修改另一侧；边界箭头不能改变 ICOM 角色。'));
+    }
+
+    var actions = el('div', 'flow-editor-actions');
+    actions.appendChild(button('应用', 'primary', function () {
+      var sourceGroup = parseGroupValue(sourceSelect.value);
+      var targetGroup = parseGroupValue(targetSelect.value);
+      if (!sourceGroup || !targetGroup) {
+        setStatus('源和目标都需要填写。', 'error');
+        return;
+      }
+      if (!sourceGroup.boundary && !targetGroup.boundary
+        && sourceGroup.activityId === targetGroup.activityId) {
+        setStatus('源和目标不能是同一个活动。', 'error');
+        return;
+      }
+      var flowName = labelInput.value.trim() || effectiveFlowName(flow);
+      var createdPorts = [];
+      var from = flow.from;
+      var to = flow.to;
+      var sourceInfo = endpointInfo(flow.from);
+      var targetInfo = endpointInfo(flow.to);
+      if (!(sourceInfo && sourceInfo.boundary) && sourceSelect.value !== source.currentValue) {
+        var sourceResult = ensurePortForGroup(sourceGroup, flowName);
+        if (!sourceResult.ok) {
+          setStatus(sourceResult.error, 'error');
+          return;
+        }
+        from = sourceResult.endpoint;
+        if (sourceResult.created) createdPorts.push(sourceResult);
+      }
+      if (!(targetInfo && targetInfo.boundary) && targetSelect.value !== target.currentValue) {
+        var targetResult = ensurePortForGroup(targetGroup, flowName);
+        if (!targetResult.ok) {
+          rollbackPorts(createdPorts);
+          setStatus(targetResult.error, 'error');
+          return;
+        }
+        to = targetResult.endpoint;
+        if (targetResult.created) createdPorts.push(targetResult);
+      }
+      if (findFlowIndex(from, to, index) >= 0) {
+        rollbackPorts(createdPorts);
+        setStatus('这条流已经存在。', 'error');
+        return;
+      }
+      flow.from = from;
+      flow.to = to;
+      var label = labelInput.value.trim();
+      if (label) flow.label = label;
+      else delete flow.label;
+      var fromActivity = endpointActivityId(from);
+      var toActivity = endpointActivityId(to);
+      if (state.selectedActivityId !== fromActivity && state.selectedActivityId !== toActivity) {
+        state.selectedActivityId = fromActivity || toActivity;
+      }
+      state.selectedFlowId = 'flow-' + index;
+      state.addForm = null;
+      markDirty();
+      renderPanel();
+      applySelection();
+      preview();
+    }));
+    actions.appendChild(button('取消', '', function () {
+      state.selectedFlowId = null;
+      renderPanel();
+      applySelection();
+    }));
+    actions.appendChild(button('删除流', 'danger', function () { flowDelete(index); }));
+    form.appendChild(actions);
+    return form;
+  }
+
+  function renderAddPortForm(activity, kind) {
+    var form = el('div', 'add-form');
+    form.setAttribute('data-form', 'new-port');
+    form.appendChild(el('div', 'add-form-title', '新增' + kind.title));
+    var labelWrap = el('label', 'field');
+    labelWrap.appendChild(el('span', null, kind.title + '名称'));
+    var labelInput = el('input');
+    labelInput.type = 'text';
+    labelInput.setAttribute('data-role', 'new-port-label');
+    labelInput.placeholder = '例如：处理结果';
+    labelWrap.appendChild(labelInput);
+    form.appendChild(labelWrap);
+
+    var connectionOptions = kind.kind === 'output'
+      ? outgoingTargetGroupOptions(activity)
+      : incomingSourceGroupOptions(activity, kind);
+    var connectionWrap = el('label', 'field');
+    connectionWrap.appendChild(el('span', null, kind.kind === 'output' ? '立即连接到（可选）' : '立即连接来源（可选）'));
+    var connectionSelect = endpointSelect(connectionOptions, '', {
+      blank: '（暂不连接）',
+      role: 'connection',
+    });
+    connectionWrap.appendChild(connectionSelect);
+    form.appendChild(connectionWrap);
+
+    var actions = el('div', 'flow-editor-actions');
+    actions.appendChild(button('添加' + kind.title, 'primary', function () {
+      var label = labelInput.value.trim();
+      var connection = connectionSelect.value;
+      if (!label) {
+        setStatus('请输入' + kind.title + '名称。', 'error');
+        labelInput.focus();
+        return;
+      }
+      if (!Array.isArray(activity[kind.key])) activity[kind.key] = [];
+      var portIdValue = nextPortId(activity);
+      var newPort = { id: portIdValue, label: label, note: '' };
+      activity[kind.key].push(newPort);
+      var flowResult = null;
+      var createdPort = null;
+      if (connection) {
+        var group = parseGroupValue(connection);
+        if (!group || (!group.boundary && group.activityId === activity.id)) {
+          activity[kind.key].pop();
+          setStatus('源和目标不能是同一个活动。', 'error');
+          return;
+        }
+        var other = ensurePortForGroup(group, label);
+        if (!other.ok) {
+          activity[kind.key].pop();
+          setStatus(other.error, 'error');
+          return;
+        }
+        createdPort = other.created ? other : null;
+        var currentEndpoint = activity.id + '.' + portIdValue;
+        var from = kind.kind === 'output' ? currentEndpoint : other.endpoint;
+        var to = kind.kind === 'output' ? other.endpoint : currentEndpoint;
+        flowResult = pushFlow(from, to);
+        if (!flowResult.ok) {
+          activity[kind.key].pop();
+          rollbackPorts(createdPort ? [createdPort] : []);
+          setStatus(flowResult.error, 'error');
+          return;
+        }
+      }
+      state.addForm = null;
+      state.selectedFlowId = flowResult ? 'flow-' + flowResult.index : null;
+      markDirty();
+      renderPanel();
+      applySelection();
+      preview();
+    }));
+    actions.appendChild(button('取消', '', function () {
+      state.addForm = null;
+      renderPanel();
+    }));
+    form.appendChild(actions);
+    return form;
+  }
+
+  function renderBranchForm(activity, kind, port) {
+    var form = el('div', 'add-form');
+    form.setAttribute('data-form', 'branch');
+    form.appendChild(el('div', 'add-form-title', kind.kind === 'output' ? '添加去向' : '添加来源'));
+    var options = kind.kind === 'output'
+      ? outgoingTargetGroupOptions(activity)
+      : incomingSourceGroupOptions(activity, kind);
+    var select = endpointSelect(options, '', {
+      blank: kind.kind === 'output' ? '选择目标…' : '选择来源…',
+      role: 'connection',
+    });
+    form.appendChild(endpointField(kind.kind === 'output' ? '目标' : '来源', select));
+    if (!options.length) form.appendChild(el('p', 'note', '当前没有可用的' + (kind.kind === 'output' ? '目标' : '来源') + '。'));
+
+    var actions = el('div', 'flow-editor-actions');
+    actions.appendChild(button('添加流', 'primary', function () {
+      if (!select.value) {
+        setStatus(kind.kind === 'output' ? '请选择目标。' : '请选择来源。', 'error');
+        return;
+      }
+      var group = parseGroupValue(select.value);
+      if (!group || (!group.boundary && group.activityId === activity.id)) {
+        setStatus('源和目标不能是同一个活动。', 'error');
+        return;
+      }
+      var name = portLabel(port);
+      var other = ensurePortForGroup(group, name);
+      if (!other.ok) {
+        setStatus(other.error, 'error');
+        return;
+      }
+      var fixedEndpoint = activity.id + '.' + portId(port);
+      var from = kind.kind === 'output' ? fixedEndpoint : other.endpoint;
+      var to = kind.kind === 'output' ? other.endpoint : fixedEndpoint;
+      var result = pushFlow(from, to);
+      if (!result.ok) {
+        rollbackPorts(other.created ? [other] : []);
+        setStatus(result.error, 'error');
+        return;
+      }
+      state.addForm = null;
+      state.selectedFlowId = 'flow-' + result.index;
+      markDirty();
+      renderPanel();
+      applySelection();
+      preview();
+    }));
+    actions.appendChild(button('取消', '', function () {
+      state.addForm = null;
+      renderPanel();
+    }));
+    form.appendChild(actions);
+    return form;
+  }
+
+  function renderActivityIcom(panel, activity) {
+    panel.appendChild(el('h3', null, '输入 / 控制 / 输出 / 机制'));
+    panel.appendChild(el('p', 'note', '箭头是活动上的 ICOM 定义，流是箭头的一条连接。新增箭头会自动创建底层端口；已有流可直接在分支下编辑。'));
+    KINDS.forEach(function (kind) {
+      var group = el('div', 'port-group icom-group');
+      group.setAttribute('data-kind', kind.kind);
+      group.setAttribute('data-activity-id', activity.id);
+      var head = el('header');
+      head.appendChild(el('span', 'dot ' + kind.kind));
+      head.appendChild(el('span', null, kind.title));
+      head.appendChild(el('span', 'count', String((activity[kind.key] || []).length)));
+      var add = button('＋ 添加' + kind.title, 'tiny add-port', function () { openAddPort(activity, kind); });
+      add.title = '添加' + kind.title;
+      head.appendChild(add);
+      group.appendChild(head);
+      var list = el('div', 'port-list');
+      (activity[kind.key] || []).forEach(function (port, index) {
+        list.appendChild(renderPortCard(activity, kind, port, index));
+      });
+      if (state.addForm
+        && state.addForm.activityId === activity.id
+        && state.addForm.kindKey === kind.key
+        && !state.addForm.portId) {
+        list.appendChild(renderAddPortForm(activity, kind));
+      }
+      group.appendChild(list);
+      panel.appendChild(group);
+    });
+  }
+
+  function renderBoundaryPortGroups(panel, activity, isBoundary) {
     KINDS.forEach(function (kind) {
       var group = el('div', 'port-group');
       var head = el('header');
@@ -606,11 +1306,7 @@
         input.value = portLabel(port);
         input.title = '端口 id：' + portId(port);
         input.addEventListener('input', function () {
-          if (typeof port === 'string') {
-            activity[kind.key][index] = { id: port, label: input.value };
-          } else {
-            port.label = input.value;
-          }
+          setPortLabel(activity, kind.key, index, input.value);
           markDirty();
         });
         row.appendChild(input);
@@ -630,6 +1326,7 @@
         activity[kind.key].push({ id: nextPortId(activity), label: label, note: '' });
         markDirty();
         renderPanel();
+        preview();
       });
       addButton.title = '添加' + kind.title + '端口';
       addRow.appendChild(addButton);
@@ -641,200 +1338,6 @@
     if (isBoundary && activity === state.model.context) {
       panel.appendChild(el('p', 'note', 'A-0 的边界箭头由这些端口自动生成。'));
     }
-  }
-
-  function renderFlowsPanel(panel) {
-    var decomp = currentDecomp();
-    if (!decomp) {
-      panel.appendChild(el('p', 'note', 'A-0 没有流列表：它的边界箭头由上下文端口自动生成。'));
-      return;
-    }
-    var owner = ownerActivity();
-    var flows = decomp.flows || [];
-    var query = state.flowSearch.trim();
-    var groups = {};
-    var order = [];
-    flows.forEach(function (flow, index) {
-      var info = flowGroupInfo(flow);
-      if (!groups[info.key]) {
-        groups[info.key] = { info: info, flows: [] };
-        order.push(info.key);
-      }
-      groups[info.key].flows.push({ flow: flow, index: index });
-    });
-    var groupList = order.map(function (key) { return groups[key]; }).sort(function (left, right) {
-      return left.info.order - right.info.order
-        || left.info.suborder - right.info.suborder
-        || left.info.label.localeCompare(right.info.label);
-    });
-    if (state.flowCollapsed === null) {
-      state.flowCollapsed = {};
-      groupList.forEach(function (group) { state.flowCollapsed[group.info.key] = true; });
-    }
-    panel.appendChild(el('h3', null, '流 · ' + flows.length + ' 条 · ' + groupList.length + ' 组'));
-
-    var toolbar = el('div', 'flow-toolbar');
-    var search = el('input');
-    search.id = 'flow-search';
-    search.type = 'search';
-    search.placeholder = '搜索活动、端口、标签…';
-    search.value = state.flowSearch;
-    search.addEventListener('input', function () {
-      state.flowSearch = search.value;
-      var caret = search.selectionStart;
-      renderPanel();
-      var next = $('#flow-search');
-      if (next) {
-        next.focus();
-        try { next.setSelectionRange(caret, caret); } catch (error) {}
-      }
-    });
-    toolbar.appendChild(search);
-    var bulk = el('div', 'flow-toolbar-actions');
-    bulk.appendChild(button('展开', 'tiny', function () {
-      state.flowCollapsed = {};
-      groupList.forEach(function (group) { state.flowCollapsed[group.info.key] = false; });
-      renderPanel();
-    }));
-    bulk.appendChild(button('折叠', 'tiny', function () {
-      state.flowCollapsed = {};
-      groupList.forEach(function (group) { state.flowCollapsed[group.info.key] = true; });
-      renderPanel();
-    }));
-    toolbar.appendChild(bulk);
-    panel.appendChild(toolbar);
-    panel.appendChild(el('p', 'note', '点击组名展开/折叠；搜索会自动展开匹配组。'));
-
-    var visibleGroups = 0;
-    var list = el('div', 'flow-groups');
-    groupList.forEach(function (group) {
-      var matches = group.flows.filter(function (entry) { return flowMatchesSearch(entry.flow, group.info, query); });
-      if (!matches.length) return;
-      visibleGroups += 1;
-      var collapsed = query ? false : Boolean(state.flowCollapsed[group.info.key]);
-      var selectedHere = matches.some(function (entry) { return state.selectedFlowId === 'flow-' + entry.index; });
-      if (selectedHere) collapsed = false;
-      var wrap = el('div', 'flow-group' + (collapsed ? ' is-collapsed' : ''));
-      var head = el('button', 'flow-group-head');
-      head.type = 'button';
-      head.appendChild(el('span', 'flow-caret', collapsed ? '▸' : '▾'));
-      head.appendChild(el('span', 'flow-group-title', group.info.label));
-      head.appendChild(el('span', 'count', String(group.flows.length)));
-      head.addEventListener('click', function () {
-        state.flowCollapsed[group.info.key] = !collapsed;
-        renderPanel();
-      });
-      wrap.appendChild(head);
-      if (!collapsed) {
-        var body = el('div', 'flow-group-body');
-        matches.forEach(function (entry) {
-          var flow = entry.flow;
-          var item = el('div', 'flow-item' + (state.selectedFlowId === 'flow-' + entry.index ? ' is-selected' : ''));
-          var main = el('div', 'flow-main');
-          var target = el('div', 'flow-target');
-          target.appendChild(el('span', 'flow-arrow', '→'));
-          target.appendChild(el('span', 'flow-target-label', flowTargetLabel(flow)));
-          if (flow.label) target.appendChild(el('span', 'flow-tag', flow.label));
-          main.appendChild(target);
-          main.appendChild(el('span', 'edge', flow.from + '  →  ' + flow.to));
-          item.appendChild(main);
-          item.appendChild(button('×', 'tiny danger', function () { flowDelete(entry.index); }));
-          item.addEventListener('click', function () {
-            state.selectedFlowId = 'flow-' + entry.index;
-            state.selectedActivityId = null;
-            state.tab = 'flows';
-            renderTabs();
-            renderPanel();
-            applySelection();
-          });
-          body.appendChild(item);
-        });
-        wrap.appendChild(body);
-      }
-      list.appendChild(wrap);
-    });
-    if (!flows.length) {
-      list.appendChild(el('p', 'diag-empty', '还没有流。'));
-    } else if (!visibleGroups) {
-      list.appendChild(el('p', 'diag-empty', '没有匹配的流。'));
-    }
-    panel.appendChild(list);
-    panel.appendChild(el('p', 'note', '按源端口分组：每个输出/边界端口一组，组内列出它的所有目标；搜索会临时展开匹配组。'));
-
-    panel.appendChild(el('h3', null, '添加流'));
-    var sources = [];
-    (decomp.activities || []).forEach(function (activity) {
-      (activity.outputs || []).forEach(function (port) {
-        sources.push({ value: activity.id + '.' + portId(port), label: numberFor(activity.id) + ' ' + activity.label + ' · 输出 ' + portLabel(port) });
-      });
-    });
-    allPorts(owner).forEach(function (entry) {
-      sources.push({ value: '.' + entry.id, label: '边界 · ' + KIND_BY_KEY[entry.key].title + ' ' + entry.label });
-    });
-    var targets = [];
-    (decomp.activities || []).forEach(function (activity) {
-      ['inputs', 'controls', 'mechanisms'].forEach(function (key) {
-        (activity[key] || []).forEach(function (port) {
-          targets.push({
-            value: activity.id + '.' + portId(port),
-            label: numberFor(activity.id) + ' ' + activity.label + ' · ' + KIND_BY_KEY[key].title + ' ' + portLabel(port),
-          });
-        });
-      });
-    });
-    (owner.outputs || []).forEach(function (port) {
-      targets.push({ value: '.' + portId(port), label: '边界 · 输出 ' + portLabel(port) });
-    });
-
-    var form = el('div', 'flow-form');
-    var sourceWrap = el('label', 'field');
-    sourceWrap.appendChild(el('span', null, '源（输出或边界端口）'));
-    var sourceSelect = el('select');
-    sourceSelect.appendChild(el('option', null, '选择源…'));
-    sourceSelect.firstChild.value = '';
-    sources.forEach(function (entry) {
-      var option = el('option', null, entry.label);
-      option.value = entry.value;
-      sourceSelect.appendChild(option);
-    });
-    sourceWrap.appendChild(sourceSelect);
-    form.appendChild(sourceWrap);
-
-    var targetWrap = el('label', 'field');
-    targetWrap.appendChild(el('span', null, '目标（输入/控制/机制或边界输出）'));
-    var targetSelect = el('select');
-    targetSelect.appendChild(el('option', null, '选择目标…'));
-    targetSelect.firstChild.value = '';
-    targets.forEach(function (entry) {
-      var option = el('option', null, entry.label);
-      option.value = entry.value;
-      targetSelect.appendChild(option);
-    });
-    targetWrap.appendChild(targetSelect);
-    form.appendChild(targetWrap);
-
-    var labelWrap = el('label', 'field');
-    labelWrap.appendChild(el('span', null, '流标签（可留空，自动用源端口名）'));
-    var labelInput = el('input');
-    labelInput.type = 'text';
-    labelWrap.appendChild(labelInput);
-    form.appendChild(labelWrap);
-
-    form.appendChild(button('+ 添加流', 'primary', function () {
-      if (!sourceSelect.value || !targetSelect.value) {
-        setStatus('选择源和目标端口后才能添加流。', 'error');
-        return;
-      }
-      if (!decomp.flows) decomp.flows = [];
-      var flow = { from: sourceSelect.value, to: targetSelect.value };
-      if (labelInput.value.trim()) flow.label = labelInput.value.trim();
-      decomp.flows.push(flow);
-      state.selectedFlowId = null;
-      markDirty();
-      renderPanel();
-    }));
-    panel.appendChild(form);
-    panel.appendChild(el('p', 'note', '角色不匹配、端点不存在等错误会在渲染时由现有 validate 报出；这里不做第二套校验。'));
   }
 
   /* ---------- mutations ---------- */
@@ -853,10 +1356,14 @@
     };
     decomp.activities.push(activity);
     state.selectedActivityId = activity.id;
+    state.selectedFlowId = null;
+    state.addForm = null;
     markDirty();
     rebuildLevels();
     renderTree();
     renderPanel();
+    applySelection();
+    preview();
   }
 
   function deleteActivity(activity) {
@@ -868,17 +1375,21 @@
       return flow.from.indexOf(activity.id + '.') !== 0 && flow.to.indexOf(activity.id + '.') !== 0;
     });
     if (state.selectedActivityId === activity.id) state.selectedActivityId = null;
+    state.selectedFlowId = null;
+    state.addForm = null;
     markDirty();
     rebuildLevels();
     renderTree();
     renderPanel();
+    applySelection();
+    preview();
   }
 
   function deletePort(activity, key, index, isBoundary) {
     var port = (activity[key] || [])[index];
     if (!port) return;
     var id = portId(port);
-    if (!window.confirm('删除端口「' + portLabel(port) + '」？引用它的流会一起删除。')) return;
+    if (!window.confirm('删除箭头「' + portLabel(port) + '」？引用它的流会一起删除。')) return;
     activity[key].splice(index, 1);
     var containing = activity === state.model.context
       ? state.model.context.decomposition
@@ -898,8 +1409,12 @@
         });
       });
     });
+    state.selectedFlowId = null;
+    state.addForm = null;
     markDirty();
     renderPanel();
+    applySelection();
+    preview();
   }
 
   function flowDelete(index) {
@@ -907,64 +1422,117 @@
     if (!decomp) return;
     decomp.flows.splice(index, 1);
     state.selectedFlowId = null;
+    state.addForm = null;
     markDirty();
     renderPanel();
+    applySelection();
+    preview();
   }
 
   function addDecomposition(activity) {
+    var childId = 'act-1';
+    var ports = {};
+    var flows = [];
+    KINDS.forEach(function (kind) {
+      var copies = (activity[kind.key] || []).map(function (port) { return clone(port); });
+      ports[kind.key] = copies;
+      copies.forEach(function (port) {
+        var id = portId(port);
+        if (kind.kind === 'output') {
+          flows.push({ from: childId + '.' + id, to: '.' + id });
+        } else {
+          flows.push({ from: '.' + id, to: childId + '.' + id });
+        }
+      });
+    });
     activity.decomposition = {
       title: activity.label,
       note: '',
       activities: [{
-        id: 'act-1',
+        id: childId,
         label: '新活动',
         note: '',
-        inputs: [],
-        controls: [],
-        outputs: [],
-        mechanisms: [],
+        inputs: ports.inputs,
+        controls: ports.controls,
+        outputs: ports.outputs,
+        mechanisms: ports.mechanisms,
       }],
-      flows: [],
+      flows: flows,
     };
+    return childId;
   }
 
   /* ---------- selection / preview ---------- */
   function selectActivity(id) {
     state.selectedActivityId = id;
     state.selectedFlowId = null;
+    state.addForm = null;
     state.tab = 'activity';
     renderTabs();
     renderPanel();
     applySelection();
+    scrollToActivityDetail();
   }
   function selectFlow(id) {
+    var decomp = currentDecomp();
+    if (!decomp || id.indexOf('flow-') !== 0) return;
+    var index = Number(id.slice(5));
+    var flow = decomp.flows ? decomp.flows[index] : null;
+    if (!flow) return;
     state.selectedFlowId = id;
-    state.selectedActivityId = null;
-    state.tab = 'flows';
+    state.selectedActivityId = endpointActivityId(flow.from) || endpointActivityId(flow.to);
+    state.addForm = null;
+    state.tab = 'activity';
     renderTabs();
     renderPanel();
     applySelection();
+    scrollToActivityDetail();
+  }
+  function scrollToActivityDetail() {
+    var target = $('#panel .flow-editor') || $('#panel .activity-detail-heading');
+    if (target && target.scrollIntoView) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function splitTokens(value) {
+    return (value || '').split(/\s+/).filter(Boolean);
+  }
+  function flowMatchesActivity(flowNode, id) {
+    if (!id) return false;
+    if (flowNode.getAttribute('data-flow-from') === id || flowNode.getAttribute('data-flow-to') === id) return true;
+    return splitTokens(flowNode.getAttribute('data-flow-targets')).indexOf(id) !== -1
+      || splitTokens(flowNode.getAttribute('data-flow-sources')).indexOf(id) !== -1;
   }
   function applySelection() {
     var root = $('#preview');
-    Array.prototype.forEach.call(root.querySelectorAll('.activity.is-selected'), function (node) {
-      node.classList.remove('is-selected');
+    var svg = root.querySelector('svg.diagram');
+    Array.prototype.forEach.call(root.querySelectorAll('.activity'), function (node) {
+      node.classList.remove('is-selected', 'is-focused');
+      node.removeAttribute('aria-pressed');
     });
-    Array.prototype.forEach.call(root.querySelectorAll('.flow.is-active'), function (node) {
+    Array.prototype.forEach.call(root.querySelectorAll('.flow'), function (node) {
       node.classList.remove('is-active');
     });
-    Array.prototype.forEach.call(root.querySelectorAll('.flow-label-group.is-flow-selected'), function (node) {
-      node.classList.remove('is-flow-selected');
+    Array.prototype.forEach.call(root.querySelectorAll('.flow-segment'), function (node) {
+      node.classList.remove('is-active');
     });
+    Array.prototype.forEach.call(root.querySelectorAll('.flow-label-group'), function (node) {
+      node.classList.remove('is-flow-selected', 'is-activity-flow-label');
+    });
+    if (svg) svg.classList.remove('has-flow-focus', 'has-activity-focus');
+
     if (state.selectedActivityId) {
       var activity = Array.prototype.filter.call(root.querySelectorAll('.activity'), function (node) {
         return node.getAttribute('data-activity-id') === state.selectedActivityId;
       })[0];
       if (activity) {
         activity.classList.add('is-selected');
+        if (!state.selectedFlowId) {
+          activity.classList.add('is-focused');
+          activity.setAttribute('aria-pressed', 'true');
+        }
         if (activity.scrollIntoView) activity.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }
     }
+
     if (state.selectedFlowId && state.selectedFlowId.indexOf('flow-') === 0) {
       var index = Number(state.selectedFlowId.slice(5));
       var decomp = currentDecomp();
@@ -1010,9 +1578,54 @@
             return node.getAttribute('data-flow-id') === routeNode.getAttribute('data-flow-id');
           })[0];
           if (label) label.classList.add('is-flow-selected');
+          if (svg) svg.classList.add('has-flow-focus');
         }
       }
+      return;
     }
+
+    if (!state.selectedActivityId) return;
+    var id = state.selectedActivityId;
+    var flowElements = {};
+    Array.prototype.forEach.call(root.querySelectorAll('.flow'), function (flowNode) {
+      var match = flowMatchesActivity(flowNode, id);
+      flowNode.classList.toggle('is-active', match);
+      flowElements[flowNode.getAttribute('data-flow-id')] = flowNode;
+      var from = flowNode.getAttribute('data-flow-from') || '';
+      var to = flowNode.getAttribute('data-flow-to') || '';
+      var mode = flowNode.getAttribute('data-flow-mode') || 'single';
+      var targets = splitTokens(flowNode.getAttribute('data-flow-targets'));
+      var sources = splitTokens(flowNode.getAttribute('data-flow-sources'));
+      var sourceSelected = from === id || sources.indexOf(id) !== -1;
+      var targetSelected = to === id || targets.indexOf(id) !== -1;
+      Array.prototype.forEach.call(flowNode.querySelectorAll('.flow-segment'), function (segment) {
+        var active = false;
+        if (match) {
+          var role = segment.getAttribute('data-segment-role');
+          var segmentTargets = splitTokens(segment.getAttribute('data-segment-targets'));
+          var segmentSources = splitTokens(segment.getAttribute('data-segment-sources'));
+          if (role === 'branch' || role === 'bus') {
+            if (mode === 'fanout') {
+              if (sourceSelected) active = true;
+              else if (targetSelected) active = segmentTargets.indexOf(id) !== -1;
+            } else if (mode === 'join') {
+              if (sourceSelected) active = segmentSources.indexOf(id) !== -1;
+              else if (targetSelected) active = true;
+            } else {
+              active = true;
+            }
+          } else {
+            active = true;
+          }
+        }
+        segment.classList.toggle('is-active', active);
+      });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('.flow-label-group'), function (group) {
+      var flowNode = flowElements[group.getAttribute('data-flow-id')];
+      group.classList.toggle('is-activity-flow-label', Boolean(flowNode && flowNode.classList.contains('is-active')));
+    });
+    if (svg) svg.classList.add('has-activity-focus');
   }
   function bindPreview() {
     $('#preview').onclick = function (event) {
@@ -1026,7 +1639,7 @@
       var activity = event.target.closest && event.target.closest('.activity');
       if (activity) {
         var activityId = activity.getAttribute('data-activity-id');
-        if (activityId) selectActivity(activityId);
+        if (activityId && currentDecomp()) selectActivity(activityId);
       }
     };
   }
@@ -1102,7 +1715,7 @@
     }
     state.path = result.path || state.path;
     renderHeader();
-    setStatus('已保存：' + state.path, 'ok');
+    setStatus((isStandalone() ? '已下载：' : '已保存：') + state.path, 'ok');
   }
 
   async function build() {
@@ -1117,13 +1730,13 @@
     state.path = result.path || state.path;
     renderHeader();
     await preview();
-    setStatus('已构建：' + result.entry, 'ok');
+    setStatus((isStandalone() ? '已构建并下载：' : '已构建：') + result.entry, 'ok');
     var head = document.querySelector('.diag-head');
     var old = document.querySelector('.build-result');
     if (old) old.remove();
     var box = el('div', 'build-result');
     box.style.cssText = 'padding:7px 12px;border-bottom:1px solid var(--ui-line);background:#ecfdf5;color:#065f46;font-size:11.5px;';
-    box.appendChild(el('strong', null, '构建完成：'));
+    box.appendChild(el('strong', null, isStandalone() ? '已下载：' : '构建完成：'));
     box.appendChild(el('span', null, result.entry));
     head.parentNode.insertBefore(box, head.nextSibling);
   }
@@ -1137,11 +1750,14 @@
     }
     state.model = result.model;
     state.path = result.path;
+    state.mode = result.mode || 'server';
     state.statusValues = result.statusValues || state.statusValues;
     state.statusInfo = result.statusInfo || {};
     state.statusView = null;
     state.ownerId = null;
     state.node = 'A-0';
+    state.addForm = null;
+    state.boundaryOpen = false;
     state.tab = 'model';
     rebuildLevels();
     var params = new URLSearchParams(location.search);
@@ -1151,9 +1767,12 @@
       state.node = wantedLevel.node;
       state.ownerId = wantedLevel.ownerId;
       var wantedTab = params.get('tab');
-      state.tab = wantedTab || (wantedLevel.node === 'A-0' ? 'model' : 'activity');
+      state.tab = wantedTab === 'model' || wantedTab === 'activity'
+        ? wantedTab
+        : (wantedLevel.node === 'A-0' ? 'model' : 'activity');
     }
     renderHeader();
+    applyStandaloneChrome();
     renderTree();
     renderTabs();
     renderPanel();
@@ -1170,8 +1789,11 @@
     state.node = 'A-0';
     state.selectedActivityId = null;
     state.selectedFlowId = null;
+    state.addForm = null;
+    state.boundaryOpen = false;
     state.tab = 'model';
     state.dirty = true;
+    if (isStandalone()) state.path = '未命名.idef0.json';
     rebuildLevels();
     renderHeader();
     renderTree();
@@ -1191,8 +1813,11 @@
         state.node = 'A-0';
         state.selectedActivityId = null;
         state.selectedFlowId = null;
+        state.addForm = null;
+        state.boundaryOpen = false;
         state.tab = 'model';
         state.dirty = true;
+        if (isStandalone() && file.name) state.path = file.name;
         rebuildLevels();
         renderHeader();
         renderTree();

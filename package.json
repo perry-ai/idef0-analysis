@@ -41,12 +41,14 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test test/model.test.mjs test/layout.test.mjs test/build.test.mjs test/template.test.mjs test/status.test.mjs",
+    "test": "node --test test/model.test.mjs test/layout.test.mjs test/build.test.mjs test/template.test.mjs test/status.test.mjs test/hash.test.mjs test/editor-core.test.mjs test/editor-standalone-build.test.mjs",
     "test:browser": "node test/browser-smoke.mjs",
+    "build:editor": "node scripts/build-editor.mjs",
     "validate:examples": "node bin/idef0.mjs validate examples/order-fulfillment.idef0.json && node bin/idef0.mjs validate examples/paper-structure.idef0.json",
     "demo": "node bin/idef0.mjs build examples/order-fulfillment.idef0.json --out demo/order-fulfillment",
     "editor": "node editor/server.mjs",
     "test:editor": "node editor/smoke.mjs",
+    "test:editor:standalone": "node test/editor-standalone-smoke.mjs",
     "shot": "node scripts/screenshot.mjs",
     "pack:skill": "node scripts/pack-skill.mjs",
     "verify:version": "node scripts/verify-version.mjs"

@@ -30,7 +30,7 @@
   <aside class="panel tree-panel">
     <div class="panel-head">层级 <span id="tree-count" class="count"></span></div>
     <nav class="tree" id="tree" aria-label="层级树"></nav>
-    <p class="panel-foot">只编辑语义（活动、端口、流）；版式由现有布局引擎自动生成，不提供拖拽、缩放活动框或自定义走线。</p>
+    <p class="panel-foot">点击活动展开输入、控制、输出和机制；流直接挂在对应箭头下。版式仍由现有引擎自动生成。</p>
   </aside>
 
   <section class="canvas" aria-label="实时预览">
@@ -55,8 +55,6 @@
     <nav class="tabs" id="tabs" aria-label="属性面板">
       <button type="button" data-tab="model">模型</button>
       <button type="button" data-tab="activity">活动</button>
-      <button type="button" data-tab="ports">端口</button>
-      <button type="button" data-tab="flows">流</button>
     </nav>
     <div class="panel-body" id="panel"></div>
   </aside>

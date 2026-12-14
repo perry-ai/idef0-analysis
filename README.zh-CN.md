@@ -70,7 +70,16 @@ node editor/server.mjs --model my-model.idef0.json --open
 # Windows 可直接双击 editor/start.cmd
 ```
 
-它是**语义编辑器 + 预览**，不是自由画布：编辑同一份 JSON IR，复用同一套 `validate → layout → render → build`。明确不提供拖拽/缩放活动框、自定义走线或自由摆放。点击“渲染”重新布局当前层级；“保存 JSON”写回源文件；“构建 HTML”生成与 CLI 相同的单文件产物。流按源端口分组，可搜索/折叠；模型页带完整的四态 FIPS 183 rail、定义、历史，以及带审计字段的状态推进表单。
+它是**语义编辑器 + 预览**，不是自由画布：编辑同一份 JSON IR，复用同一套 `validate → layout → render → build`。明确不提供拖拽/缩放活动框、自定义走线或自由摆放。点击“渲染”重新布局当前层级；“保存 JSON”写回源文件；“构建 HTML”生成与 CLI 相同的单文件产物。现在从活动出发编辑：点击活动直接展开输入、控制、输出、机制，流分支就在对应箭头下编辑；活动端只选活动和 ICOM 角色，具体端口按流名称自动复用或新建，边界端则选择具体边界端口；新增子层会自动继承父活动的 ICOM。模型页带完整的四态 FIPS 183 rail、定义、历史，以及带审计字段的状态推进表单。
+
+同一个编辑器还可以构建为**完全内联的单文件 HTML**，双击即可离线使用，无需 Node 服务：
+
+```bash
+npm run build:editor
+# dist/idef0-editor-<version>.html + .sha256
+```
+
+单文件模式复用同一套模块化源码与渲染规则；它通过“导入”打开 JSON，通过下载保存 JSON / 构建 HTML。构建产物不提交到仓库：CI 会把当前提交的编辑器作为 workflow artifact，tag 发布时作为 Release 资产附带。源码仍按 `editor/core.mjs`、`editor/standalone.mjs`、`lib/*.mjs` 等模块划分，单文件 HTML 只是构建结果。
 
 ## 产物
 
@@ -137,6 +146,7 @@ zip 是目录式 Skill：解压到 skills 目录，注册 `idef0-analysis/`，�
 npm test
 node test/browser-smoke.mjs   # 需要 Chrome 或 Edge
 npm run test:editor           # 编辑器 HTTP 端到端
+npm run test:editor:standalone  # 单文件编辑器 file:// 与下载端到端
 ```
 
 ## 限制
@@ -144,6 +154,7 @@ npm run test:editor           # 编辑器 HTTP 端到端
 - 只做 IDEF0，不是通用架构图、BPMN 或时序图工具。
 - 每张图只有一条斜向阶梯，不支持自由摆放。
 - 生成的 HTML 需要 JavaScript 才能做路由和流动动画。
+- 单文件编辑器模式通过下载保存 JSON / HTML，不能直接覆盖本地原文件。
 
 ## 参与贡献
 

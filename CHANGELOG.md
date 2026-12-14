@@ -2,6 +2,28 @@
 
 All notable changes to IDEF0 Analysis are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Single-file editor artifact.** `npm run build:editor` now builds `dist/idef0-editor-<version>.html`, a fully inlined offline editor with the same forms, preview, validation, status advancement, and single-file reader build as the local editor. It stays out of the repository; CI uploads the current commit as a workflow artifact and tagged releases attach the versioned HTML and SHA-256 checksum.
+- Browser-safe editor core shared by the local server and the single-file build, with a dependency-free module bundler and a pure JavaScript SHA-256 implementation. No generated HTML is hand-edited.
+- Tests for hash parity, shared preview/status/build behavior, deterministic standalone output, and a `file://` browser smoke covering JSON and HTML downloads.
+- **Activity-first editor interaction.** The editor now has two tabs, 模型 and 活动. Selecting an activity expands its ICOM arrows and their flow branches; branches can be edited in place (source, target, label), and arrows can be added with an optional connection in one step. The separate 端口 and 流 tabs are removed.
+- **Automatic sublayer inheritance.** Adding a sublayer now creates one seed child activity with the parent activity's ICOM ports and generates the matching boundary flows, then opens and selects that child.
+- **Interaction specification.** [`editor/INTERACTION-SPEC.md`](editor/INTERACTION-SPEC.md) records the new activity-centric editing contract.
+- **Role-level activity flow endpoints.** Activity-side source/target selectors now show only activity + ICOM role (for example `A5 效果对比与适用条件 · 输入`). The specific port is resolved from the flow name: reuse an existing same-role same-label port, or create one on the selected activity automatically. This makes new relationships such as adding a new input on A5 possible without leaving the flow editor.
+- **Specific boundary port selection.** Boundary-side selectors keep one option per boundary arrow, for example `边界 · 输入「客户请求」`, so a flow can identify the parent arrow unambiguously; new boundary arrows are still defined in the owner activity rather than invented by the flow editor.
+
+### Changed
+
+- The local Node editor remains supported; only its server endpoints now call the same `editor/core.mjs` validation, preview, and status logic used by the standalone editor.
+- Single-file mode maps saving to browser downloads: JSON and built HTML are downloaded, and status advancement downloads the updated JSON.
+- Boundary ports are edited inside the activity panel as inherited owner-activity ICOM; the JSON IR, port ids, validation, layout, and rendering rules are unchanged.
+- Activity endpoint pickers now include roles that do not yet have any port, because creating a connection may create the destination/source activity port; boundary pickers remain tied to concrete existing boundary ports.
+- Selecting an activity in the editor now applies the reader's activity-focus presentation to the preview: the selected box and its connected ICOM flows/labels stay emphasized while unrelated content recedes. Flow selection switches to flow focus and returns to activity focus when cancelled.
+- Discrete structural edits (arrows, flows, activities, flow-editor apply, sublayer creation) refresh the preview automatically; text fields still use the Render action.
+
 ## [0.2.3] - 2026-12-14
 
 ### Changed

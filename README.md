@@ -70,7 +70,16 @@ node editor/server.mjs --model my-model.idef0.json --open
 # Windows: double-click editor/start.cmd
 ```
 
-It is a **semantic editor + preview**, not a free canvas: it edits the same JSON IR and reuses the same `validate → layout → render → build` chain. It deliberately does not support dragging/resizing activity boxes, custom routing, or free placement. Click **渲染** to re-layout the current level; **保存 JSON** writes the source file; **构建 HTML** produces the same single-file bundle as the CLI. Flows are grouped by source port and can be searched/collapsed; the model panel carries the full four-state FIPS 183 rail, definitions, history, and an audited status-advance form.
+It is a **semantic editor + preview**, not a free canvas: it edits the same JSON IR and reuses the same `validate → layout → render → build` chain. It deliberately does not support dragging/resizing activity boxes, custom routing, or free placement. Click **渲染** to re-layout the current level; **保存 JSON** writes the source file; **构建 HTML** produces the same single-file bundle as the CLI. The editor is now activity-first: selecting an activity expands its inputs, controls, outputs, and mechanisms, with flow branches edited directly under each arrow; activity-side pickers choose only the activity and ICOM role, and the exact port is reused or created from the flow name, while boundary-side pickers choose the specific boundary port; adding a sublayer auto-inherits the parent ICOM. The model panel carries the full four-state FIPS 183 rail, definitions, history, and an audited status-advance form.
+
+The same editor can also be built as a **fully inlined single-file HTML** for offline use without a Node server:
+
+```bash
+npm run build:editor
+# dist/idef0-editor-<version>.html + .sha256
+```
+
+Single-file mode imports JSON with the file picker and saves JSON / builds HTML through browser downloads. It reuses the same modular source and rendering rules. The generated HTML is not committed: CI uploads the current editor as a workflow artifact, and tagged releases attach it as a release asset. The source stays modular (`editor/core.mjs`, `editor/standalone.mjs`, `lib/*.mjs`, and the UI files); the single HTML is only a build result.
 
 ## Output
 
@@ -137,6 +146,7 @@ See [`RELEASING.md`](RELEASING.md) for versioning and release steps.
 npm test
 node test/browser-smoke.mjs   # needs Chrome or Edge
 npm run test:editor           # editor HTTP end-to-end
+npm run test:editor:standalone  # standalone editor file:// + downloads
 ```
 
 ## Limits
@@ -144,6 +154,7 @@ npm run test:editor           # editor HTTP end-to-end
 - IDEF0 only: not a general architecture, BPMN, or sequence-diagram tool.
 - One diagonal cascade per diagram; no free-form layout.
 - The generated HTML needs JavaScript for routing and flow motion.
+- The single-file editor saves JSON and HTML through browser downloads; it cannot overwrite an existing local file.
 
 ## Contributing
 

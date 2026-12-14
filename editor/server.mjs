@@ -17,18 +17,15 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { buildModel } from '../lib/build.mjs';
-import { layoutDiagram } from '../lib/layout.mjs';
+import { STATUS_INFO, STATUS_VALUES } from '../lib/model.mjs';
+import { starterTemplate } from '../lib/template.mjs';
 import {
-  canTransition,
-  contentHash,
-  modelSummary,
-  prepareModel,
-  STATUS_INFO,
-  STATUS_VALUES,
-} from '../lib/model.mjs';
-import { renderSvg } from '../lib/svg.mjs';
-import { PAGE_CSS } from '../lib/page-css.mjs';
-import { starterTemplate, templateText } from '../lib/template.mjs';
+  editorPreviewCss,
+  editorTemplateText,
+  previewEditorModel,
+  transitionEditorStatus,
+  validateEditorModel,
+} from './core.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(HERE, 'public');
@@ -113,119 +110,20 @@ function readBody(req, limit = 4 * 1024 * 1024) {
   });
 }
 
-function levelsFor(model) {
-  return model.pages.map((page) => ({
-    node: page.node,
-    title: page.title,
-    depth: page.depth,
-    parent: page.parentPage?.node ?? null,
-    ownerId: page.parentActivity?.id ?? null,
-    activities: page.activities.length,
-  }));
-}
-
-function preview(model, node) {
-  const prepared = prepareModel(model);
-  const diagnostics = prepared.diagnostics;
-  if (!prepared.ok) {
-    return {
-      ok: false,
-      diagnostics,
-      pages: [],
-    };
-  }
-  const normalized = prepared.model;
-  const page = normalized.pages.find((entry) => entry.node === node)
-    ?? normalized.pages[0];
-  const layout = layoutDiagram(page, normalized.meta);
-  const svg = renderSvg(layout, page, normalized.meta);
-  return {
-    ok: true,
-    node: page.node,
-    title: page.title,
-    svg,
-    diagnostics,
-    pages: levelsFor(normalized),
-    stats: modelSummary(normalized).counts,
-    layout: {
-      width: layout.width,
-      height: layout.height,
-      topBand: layout.channels?.topBandHeight ?? null,
-      bottomBand: layout.channels?.bottomBandHeight ?? null,
-    },
-    meta: {
-      status: normalized.meta.status,
-      revision: normalized.meta.revision,
-      statusHistory: normalized.meta.statusHistory,
-    },
-  };
-}
-
 function saveModel(model) {
-  const prepared = prepareModel(model);
-  if (!prepared.ok) {
-    return { ok: false, error: '模型校验失败，未保存。', diagnostics: prepared.diagnostics };
+  const checked = validateEditorModel(model);
+  if (!checked.ok) {
+    return { ok: false, error: '模型校验失败，未保存。', diagnostics: checked.diagnostics };
   }
   writeAtomic(modelPath, `${JSON.stringify(model, null, 2)}\n`);
-  return { ok: true, path: modelPath, diagnostics: prepared.diagnostics };
+  return { ok: true, path: modelPath, diagnostics: checked.diagnostics };
 }
 
-function todayISO() {
-  const now = new Date();
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 10);
-}
-
-// Same audited lifecycle as `idef0 status`; the local editor is allowed to
-// write it because it owns the file, but it must record by/note/date/hash.
 function advanceStatus(model, input) {
-  const prepared = prepareModel(model);
-  if (!prepared.ok) {
-    return { ok: false, error: '模型校验失败，未推进状态。', diagnostics: prepared.diagnostics };
-  }
-  const from = prepared.model.meta.status;
-  const to = String(input.to || '').toUpperCase();
-  if (!STATUS_VALUES.includes(to)) {
-    return { ok: false, error: `未知状态 "${input.to}"。可用：${STATUS_VALUES.join(' / ')}。` };
-  }
-  if (to === from) return { ok: false, error: `模型已经是 ${to}。` };
-  if (!canTransition(from, to)) {
-    return { ok: false, error: `非法状态跳级：${from} → ${to}。PUBLICATION 只能回退到 WORKING 再产生新修订。` };
-  }
-  const by = String(input.by || '').trim();
-  const note = String(input.note || '').trim();
-  const at = String(input.date || todayISO()).trim();
-  if (!by) return { ok: false, error: '推进状态需要 --by / 责任人。' };
-  if (!note) return { ok: false, error: '推进状态需要 --note / 原因。' };
-  if (!/^\d{4}-\d{2}-\d{2}$/u.test(at)) return { ok: false, error: `日期 "${at}" 需要 YYYY-MM-DD。` };
-
-  const revision = (Number(model.meta?.revision) || prepared.model.meta.revision || 1) + 1;
-  const next = JSON.parse(JSON.stringify(model));
-  next.meta = next.meta && typeof next.meta === 'object' ? next.meta : {};
-  next.meta.status = to;
-  next.meta.statusHistory = [
-    ...(Array.isArray(next.meta.statusHistory) ? next.meta.statusHistory : []),
-    { from, to, at, by, note, modelHash: contentHash(next), revision },
-  ];
-  next.meta.revision = revision;
-  const checked = prepareModel(next);
-  if (!checked.ok) {
-    return { ok: false, error: '推进后的模型校验失败。', diagnostics: checked.diagnostics };
-  }
-  writeAtomic(modelPath, `${JSON.stringify(next, null, 2)}\n`);
-  return {
-    ok: true,
-    path: modelPath,
-    model: next,
-    from,
-    status: to,
-    revision,
-    at,
-    by,
-    note,
-    history: checked.model.meta.statusHistory,
-    diagnostics: checked.diagnostics,
-  };
+  const result = transitionEditorStatus(model, input);
+  if (!result.ok) return result;
+  writeAtomic(modelPath, `${JSON.stringify(result.model, null, 2)}\n`);
+  return { ...result, path: modelPath };
 }
 
 function buildHtml(model) {
@@ -251,11 +149,7 @@ function buildHtml(model) {
   };
 }
 
-const PREVIEW_CSS = (() => {
-  const marker = '/* ---------- svg: classic light IDEF0 sheet ---------- */';
-  const index = PAGE_CSS.indexOf(marker);
-  return index >= 0 ? PAGE_CSS.slice(index) : PAGE_CSS;
-})();
+const PREVIEW_CSS = editorPreviewCss();
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -292,6 +186,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/state') {
       json(res, 200, {
         ok: true,
+        mode: 'server',
         path: modelPath,
         model: readModelFile(),
         statusValues: STATUS_VALUES,
@@ -301,7 +196,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.method === 'GET' && url.pathname === '/api/template') {
-      json(res, 200, { ok: true, text: templateText() });
+      json(res, 200, { ok: true, text: editorTemplateText() });
       return;
     }
     if (req.method === 'GET' && url.pathname === '/preview.css') {
@@ -318,7 +213,7 @@ const server = http.createServer(async (req, res) => {
         json(res, 400, { ok: false, error: '缺少 model。' });
         return;
       }
-      json(res, 200, preview(body.model, body.node || 'A-0'));
+      json(res, 200, previewEditorModel(body.model, body.node || 'A-0'));
       return;
     }
     if (req.method === 'POST' && url.pathname === '/api/save') {
