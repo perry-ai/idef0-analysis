@@ -750,6 +750,30 @@ test('one internal label per source output port, boundary label retained', () =>
   }
 });
 
+test('A-0 control/mechanism labels are centered chips with width-based wrapping', () => {
+  const model = example();
+  const page = model.pages.find((entry) => entry.node === 'A-0');
+  const layout = layoutDiagram(page, model.meta);
+  for (const routeType of ['boundary-control', 'boundary-mechanism']) {
+    const group = layout.routes.filter((route) => route.route === routeType);
+    const labels = group.filter((route) => route.label);
+    assert.ok(labels.length > 0);
+    const xs = group.map((route) => route.points[0].x).sort((left, right) => left - right);
+    const gaps = xs.slice(1).map((x, index) => x - xs[index]);
+    const maxWidth = Math.min(...gaps) - 8;
+    const centers = labels.map((route) => route.label.rect.y + route.label.rect.h / 2);
+    for (let index = 1; index < centers.length; index += 1) {
+      assert.ok(Math.abs(centers[index] - centers[0]) < 1, `${routeType} labels must share one vertical center`);
+    }
+    for (const route of labels) {
+      assert.equal(route.label.chip, true);
+      assert.equal(route.label.x, route.points[0].x);
+      assert.ok(route.label.rect.w <= maxWidth + 1,
+        `${route.labelText} is ${Math.round(route.label.rect.w)}px wide; gap limit is ${Math.round(maxWidth)}px`);
+    }
+  }
+});
+
 test('the starter template obeys the same routing and label invariants', () => {
   const model = prepareModel(starterTemplate()).model;
   for (const page of model.pages) {

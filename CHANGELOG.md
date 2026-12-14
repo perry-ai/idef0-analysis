@@ -2,6 +2,14 @@
 
 All notable changes to IDEF0 Analysis are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.3] - 2026-12-14
+
+### Changed
+
+- A-0 control and mechanism labels now sit centered directly on their source vertical lines. The line is masked only behind the text; there is no frame or visible box.
+- A-0 label wrapping is width-based: the maximum width is the smallest neighboring source-line gap minus 4px on each side, rather than a fixed character count. Lines are balanced by measured width and Latin words stay intact.
+- A-0 control/mechanism label groups share one visual center line, including single-line and multi-line labels.
+
 ## [0.2.2] - 2026-12-14
 
 ### Changed
@@ -88,7 +96,8 @@ Initial public release.
 - MIT license and community documentation.
 - Standalone Agent Skill zip with a SHA-256 checksum, built by a tag-driven GitHub Release workflow.
 
-[Unreleased]: https://github.com/perry-ai/idef0-analysis/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/perry-ai/idef0-analysis/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.2.3
 [0.2.2]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.2.2
 [0.2.1]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.2.1
 [0.2.0]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.2.0

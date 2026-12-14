@@ -458,6 +458,7 @@ kbd {
 .flow-label-mech { fill: var(--mech); }
 .flow-label-group { cursor: pointer; outline: none; }
 .flow-label-hit { fill: transparent; }
+.flow-label-bg { fill: var(--panel); stroke: none; }
 .flow-label-group:hover .flow-label-hit { fill: var(--panel); opacity: 0.72; }
 .flow-label-group:hover .flow-label,
 .flow-label-group.is-flow-selected .flow-label {
@@ -848,6 +849,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="boundary-input-order" data-flow-label="客户订单" role="button" tabindex="0" aria-label="高亮流：客户订单" aria-pressed="false">
         <rect class="flow-label-hit" x="146.08" y="261.33" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="172" y="272.33" text-anchor="middle">客户订单</text>
       </g>
       <g class="flow flow-in" data-flow-id="boundary-input-payment" data-flow-mode="single" data-flow-boundary-from="payment" data-flow-to="order_fulfillment">
@@ -858,6 +860,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="boundary-input-payment" data-flow-label="支付结果" role="button" tabindex="0" aria-label="高亮流：支付结果" aria-pressed="false">
         <rect class="flow-label-hit" x="146.08" y="314.67" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="172" y="325.67" text-anchor="middle">支付结果</text>
       </g>
       <g class="flow flow-ctrl" data-flow-id="boundary-control-policy" data-flow-mode="single" data-flow-boundary-from="policy" data-flow-to="order_fulfillment">
@@ -867,8 +870,9 @@ kbd {
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="boundary-control-policy" data-flow-label="履约策略" role="button" tabindex="0" aria-label="高亮流：履约策略" aria-pressed="false">
-        <rect class="flow-label-hit" x="430" y="167" width="51.84" height="16" rx="3"/>
-<text class="flow-label flow-label-ctrl" x="432" y="178" text-anchor="start">履约策略</text>
+        <rect class="flow-label-hit" x="401.08" y="172.25" width="47.84" height="11.5" rx="3"/>
+<rect class="flow-label-bg" x="401.08" y="172.25" width="47.84" height="11.5" rx="4"/>
+<text class="flow-label flow-label-ctrl" x="425" y="181.22" text-anchor="middle">履约策略</text>
       </g>
       <g class="flow flow-ctrl" data-flow-id="boundary-control-sla" data-flow-mode="single" data-flow-boundary-from="sla" data-flow-to="order_fulfillment">
         <g class="flow-segment" data-segment-role="shared">
@@ -877,8 +881,9 @@ kbd {
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="boundary-control-sla" data-flow-label="服务等级协议" role="button" tabindex="0" aria-label="高亮流：服务等级协议" aria-pressed="false">
-        <rect class="flow-label-hit" x="535" y="167" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-ctrl" x="537" y="178" text-anchor="start">服务等级协议</text>
+        <rect class="flow-label-hit" x="494.12" y="172.25" width="71.76" height="11.5" rx="3"/>
+<rect class="flow-label-bg" x="494.12" y="172.25" width="71.76" height="11.5" rx="4"/>
+<text class="flow-label flow-label-ctrl" x="530" y="181.22" text-anchor="middle">服务等级协议</text>
       </g>
       <g class="flow flow-ctrl" data-flow-id="boundary-control-compliance" data-flow-mode="single" data-flow-boundary-from="compliance" data-flow-to="order_fulfillment">
         <g class="flow-segment" data-segment-role="shared">
@@ -887,8 +892,9 @@ kbd {
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="boundary-control-compliance" data-flow-label="合规与风控规则" role="button" tabindex="0" aria-label="高亮流：合规与风控规则" aria-pressed="false">
-        <rect class="flow-label-hit" x="640" y="167" width="87.72" height="16" rx="3"/>
-<text class="flow-label flow-label-ctrl" x="642" y="178" text-anchor="start">合规与风控规则</text>
+        <rect class="flow-label-hit" x="593.14" y="172.25" width="83.72" height="11.5" rx="3"/>
+<rect class="flow-label-bg" x="593.14" y="172.25" width="83.72" height="11.5" rx="4"/>
+<text class="flow-label flow-label-ctrl" x="635" y="181.22" text-anchor="middle">合规与风控规则</text>
       </g>
       <g class="flow flow-out" data-flow-id="boundary-output-delivered" data-flow-group="order_fulfillment:delivered" data-flow-mode="single" data-flow-boundary-to="delivered" data-flow-from="order_fulfillment">
         <g class="flow-segment" data-segment-role="shared">
@@ -898,6 +904,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="boundary-output-delivered" data-flow-group="order_fulfillment:delivered" data-flow-label="已交付订单" role="button" tabindex="0" aria-label="高亮流：已交付订单" aria-pressed="false">
         <rect class="flow-label-hit" x="856.1" y="248" width="63.8" height="16" rx="3"/>
+
 <text class="flow-label flow-label-out" x="888" y="259" text-anchor="middle">已交付订单</text>
       </g>
       <g class="flow flow-out" data-flow-id="boundary-output-settlement" data-flow-group="order_fulfillment:settlement" data-flow-mode="single" data-flow-boundary-to="settlement" data-flow-from="order_fulfillment">
@@ -908,6 +915,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="boundary-output-settlement" data-flow-group="order_fulfillment:settlement" data-flow-label="履约结算单" role="button" tabindex="0" aria-label="高亮流：履约结算单" aria-pressed="false">
         <rect class="flow-label-hit" x="856.1" y="288" width="63.8" height="16" rx="3"/>
+
 <text class="flow-label flow-label-out" x="888" y="299" text-anchor="middle">履约结算单</text>
       </g>
       <g class="flow flow-out" data-flow-id="boundary-output-report" data-flow-group="order_fulfillment:report" data-flow-mode="single" data-flow-boundary-to="report" data-flow-from="order_fulfillment">
@@ -918,6 +926,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="boundary-output-report" data-flow-group="order_fulfillment:report" data-flow-label="履约分析报告" role="button" tabindex="0" aria-label="高亮流：履约分析报告" aria-pressed="false">
         <rect class="flow-label-hit" x="850.12" y="328" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-out" x="888" y="339" text-anchor="middle">履约分析报告</text>
       </g>
       <g class="flow flow-mech" data-flow-id="boundary-mechanism-oms" data-flow-mode="single" data-flow-boundary-from="oms" data-flow-to="order_fulfillment">
@@ -927,8 +936,9 @@ kbd {
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="boundary-mechanism-oms" data-flow-label="OMS 订单系统" role="button" tabindex="0" aria-label="高亮流：OMS 订单系统" aria-pressed="false">
-        <rect class="flow-label-hit" x="409" y="435" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-mech" x="411" y="446" text-anchor="start">OMS 订单系统</text>
+        <rect class="flow-label-hit" x="368.12" y="440.25" width="71.76" height="11.5" rx="3"/>
+<rect class="flow-label-bg" x="368.12" y="440.25" width="71.76" height="11.5" rx="4"/>
+<text class="flow-label flow-label-mech" x="404" y="449.22" text-anchor="middle">OMS 订单系统</text>
       </g>
       <g class="flow flow-mech" data-flow-id="boundary-mechanism-wms" data-flow-mode="single" data-flow-boundary-from="wms" data-flow-to="order_fulfillment">
         <g class="flow-segment" data-segment-role="shared">
@@ -937,8 +947,9 @@ kbd {
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="boundary-mechanism-wms" data-flow-label="WMS 仓储系统" role="button" tabindex="0" aria-label="高亮流：WMS 仓储系统" aria-pressed="false">
-        <rect class="flow-label-hit" x="493" y="435" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-mech" x="495" y="446" text-anchor="start">WMS 仓储系统</text>
+        <rect class="flow-label-hit" x="452.12" y="440.25" width="71.76" height="11.5" rx="3"/>
+<rect class="flow-label-bg" x="452.12" y="440.25" width="71.76" height="11.5" rx="4"/>
+<text class="flow-label flow-label-mech" x="488" y="449.22" text-anchor="middle">WMS 仓储系统</text>
       </g>
       <g class="flow flow-mech" data-flow-id="boundary-mechanism-tms" data-flow-mode="single" data-flow-boundary-from="tms" data-flow-to="order_fulfillment">
         <g class="flow-segment" data-segment-role="shared">
@@ -947,8 +958,9 @@ kbd {
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="boundary-mechanism-tms" data-flow-label="TMS 运输系统" role="button" tabindex="0" aria-label="高亮流：TMS 运输系统" aria-pressed="false">
-        <rect class="flow-label-hit" x="577" y="435" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-mech" x="579" y="446" text-anchor="start">TMS 运输系统</text>
+        <rect class="flow-label-hit" x="536.12" y="440.25" width="71.76" height="11.5" rx="3"/>
+<rect class="flow-label-bg" x="536.12" y="440.25" width="71.76" height="11.5" rx="4"/>
+<text class="flow-label flow-label-mech" x="572" y="449.22" text-anchor="middle">TMS 运输系统</text>
       </g>
       <g class="flow flow-mech" data-flow-id="boundary-mechanism-ops" data-flow-mode="single" data-flow-boundary-from="ops" data-flow-to="order_fulfillment">
         <g class="flow-segment" data-segment-role="shared">
@@ -957,8 +969,9 @@ kbd {
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="boundary-mechanism-ops" data-flow-label="履约运营团队" role="button" tabindex="0" aria-label="高亮流：履约运营团队" aria-pressed="false">
-        <rect class="flow-label-hit" x="661" y="435" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-mech" x="663" y="446" text-anchor="start">履约运营团队</text>
+        <rect class="flow-label-hit" x="620.12" y="440.25" width="71.76" height="11.5" rx="3"/>
+<rect class="flow-label-bg" x="620.12" y="440.25" width="71.76" height="11.5" rx="4"/>
+<text class="flow-label flow-label-mech" x="656" y="449.22" text-anchor="middle">履约运营团队</text>
       </g>
           </g>
         </g>
@@ -1158,6 +1171,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-control-compliance" data-flow-label="合规与风控规则" role="button" tabindex="0" aria-label="高亮流：合规与风控规则" aria-pressed="false">
         <rect class="flow-label-hit" x="162.28" y="134" width="87.72" height="16" rx="3"/>
+
 <text class="flow-label flow-label-ctrl" x="248" y="145.5" text-anchor="end">合规与风控规则</text>
       </g>
       <g class="flow flow-ctrl" data-flow-id="bundle-control-policy" data-flow-mode="fanout" data-flow-boundary-from="policy" data-flow-targets="allocate pick ship settle">
@@ -1196,6 +1210,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-control-policy" data-flow-label="履约策略" role="button" tabindex="0" aria-label="高亮流：履约策略" aria-pressed="false">
         <rect class="flow-label-hit" x="626.83" y="134" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-ctrl" x="676.67" y="145.5" text-anchor="end">履约策略</text>
       </g>
       <g class="flow flow-ctrl" data-flow-id="bundle-control-sla" data-flow-mode="fanout" data-flow-boundary-from="sla" data-flow-targets="pick ship exception">
@@ -1226,6 +1241,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-control-sla" data-flow-label="服务等级协议" role="button" tabindex="0" aria-label="高亮流：服务等级协议" aria-pressed="false">
         <rect class="flow-label-hit" x="1113.57" y="134" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-ctrl" x="1187.33" y="145.5" text-anchor="end">服务等级协议</text>
       </g>
       <g class="flow flow-mech" data-flow-id="bundle-mechanism-wms" data-flow-mode="fanout" data-flow-boundary-from="wms" data-flow-targets="allocate pick">
@@ -1248,6 +1264,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-mechanism-wms" data-flow-label="WMS 仓储系统" role="button" tabindex="0" aria-label="高亮流：WMS 仓储系统" aria-pressed="false">
         <rect class="flow-label-hit" x="374.91" y="943" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-mech" x="448.67" y="954.5" text-anchor="end">WMS 仓储系统</text>
       </g>
       <g class="flow flow-mech" data-flow-id="bundle-mechanism-oms" data-flow-mode="fanout" data-flow-boundary-from="oms" data-flow-targets="receive allocate settle">
@@ -1278,6 +1295,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-mechanism-oms" data-flow-label="OMS 订单系统" role="button" tabindex="0" aria-label="高亮流：OMS 订单系统" aria-pressed="false">
         <rect class="flow-label-hit" x="513.33" y="943" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-mech" x="515.33" y="954.5" text-anchor="start">OMS 订单系统</text>
       </g>
       <g class="flow flow-mech" data-flow-id="bundle-mechanism-ops" data-flow-mode="fanout" data-flow-boundary-from="ops" data-flow-targets="receive pick exception">
@@ -1308,6 +1326,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-mechanism-ops" data-flow-label="履约运营团队" role="button" tabindex="0" aria-label="高亮流：履约运营团队" aria-pressed="false">
         <rect class="flow-label-hit" x="657.57" y="943" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-mech" x="731.33" y="954.5" text-anchor="end">履约运营团队</text>
       </g>
       <g class="flow flow-mech" data-flow-id="A0-flow-19" data-flow-mode="single" data-flow-boundary-from="tms" data-flow-to="ship">
@@ -1322,6 +1341,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A0-flow-19" data-flow-label="TMS 运输系统" role="button" tabindex="0" aria-label="高亮流：TMS 运输系统" aria-pressed="false">
         <rect class="flow-label-hit" x="858.24" y="943" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-mech" x="932" y="954.5" text-anchor="end">TMS 运输系统</text>
       </g>
       <g class="flow flow-in" data-flow-id="A0-flow-1" data-flow-mode="single" data-flow-boundary-from="order" data-flow-to="receive">
@@ -1332,6 +1352,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A0-flow-1" data-flow-label="客户订单" role="button" tabindex="0" aria-label="高亮流：客户订单" aria-pressed="false">
         <rect class="flow-label-hit" x="30" y="251" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="32" y="262.5" text-anchor="start">客户订单</text>
       </g>
       <g class="flow flow-in" data-flow-id="A0-flow-2" data-flow-mode="single" data-flow-boundary-from="payment" data-flow-to="receive">
@@ -1342,6 +1363,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A0-flow-2" data-flow-label="支付结果" role="button" tabindex="0" aria-label="高亮流：支付结果" aria-pressed="false">
         <rect class="flow-label-hit" x="30" y="279" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="32" y="290.5" text-anchor="start">支付结果</text>
       </g>
       <g class="flow flow-out" data-flow-id="A0-flow-30" data-flow-group="ship:delivered" data-flow-mode="single" data-flow-boundary-to="delivered" data-flow-from="ship">
@@ -1352,6 +1374,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A0-flow-30" data-flow-group="ship:delivered" data-flow-label="已交付订单" role="button" tabindex="0" aria-label="高亮流：已交付订单" aria-pressed="false">
         <rect class="flow-label-hit" x="1562.2" y="555" width="63.8" height="16" rx="3"/>
+
 <text class="flow-label flow-label-out" x="1624" y="566.5" text-anchor="end">已交付订单</text>
       </g>
       <g class="flow flow-out" data-flow-id="A0-flow-31" data-flow-group="settle:settlement" data-flow-mode="single" data-flow-boundary-to="settlement" data-flow-from="settle">
@@ -1362,6 +1385,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A0-flow-31" data-flow-group="settle:settlement" data-flow-label="履约结算单" role="button" tabindex="0" aria-label="高亮流：履约结算单" aria-pressed="false">
         <rect class="flow-label-hit" x="1562.2" y="711" width="63.8" height="16" rx="3"/>
+
 <text class="flow-label flow-label-out" x="1624" y="722.5" text-anchor="end">履约结算单</text>
       </g>
       <g class="flow flow-out" data-flow-id="A0-flow-32" data-flow-group="settle:report" data-flow-mode="single" data-flow-boundary-to="report" data-flow-from="settle">
@@ -1372,6 +1396,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A0-flow-32" data-flow-group="settle:report" data-flow-label="履约分析报告" role="button" tabindex="0" aria-label="高亮流：履约分析报告" aria-pressed="false">
         <rect class="flow-label-hit" x="1550.24" y="739" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-out" x="1624" y="750.5" text-anchor="end">履约分析报告</text>
       </g>
       <g class="flow flow-in" data-flow-id="A0-flow-23" data-flow-group="receive:valid_order" data-flow-mode="single" data-flow-from="receive" data-flow-to="allocate">
@@ -1382,6 +1407,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A0-flow-23" data-flow-group="receive:valid_order" data-flow-label="有效订单" role="button" tabindex="0" aria-label="高亮流：有效订单" aria-pressed="false">
         <rect class="flow-label-hit" x="342" y="265" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="344" y="276.5" text-anchor="start">有效订单</text>
       </g>
       <g class="flow flow-in" data-flow-id="A0-flow-24" data-flow-group="allocate:allocation" data-flow-mode="single" data-flow-from="allocate" data-flow-to="pick">
@@ -1392,6 +1418,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A0-flow-24" data-flow-group="allocate:allocation" data-flow-label="分配结果" role="button" tabindex="0" aria-label="高亮流：分配结果" aria-pressed="false">
         <rect class="flow-label-hit" x="570" y="371" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="572" y="382.5" text-anchor="start">分配结果</text>
       </g>
       <g class="flow flow-in" data-flow-id="A0-flow-28" data-flow-group="pick:parcel" data-flow-mode="single" data-flow-from="pick" data-flow-to="ship">
@@ -1402,6 +1429,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A0-flow-28" data-flow-group="pick:parcel" data-flow-label="待发包裹" role="button" tabindex="0" aria-label="高亮流：待发包裹" aria-pressed="false">
         <rect class="flow-label-hit" x="798" y="449" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="800" y="460.5" text-anchor="start">待发包裹</text>
       </g>
       <g class="flow flow-in" data-flow-id="A0-flow-25" data-flow-group="allocate:shortage" data-flow-mode="single" data-flow-from="allocate" data-flow-to="exception">
@@ -1412,6 +1440,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A0-flow-25" data-flow-group="allocate:shortage" data-flow-label="缺货清单" role="button" tabindex="0" aria-label="高亮流：缺货清单" aria-pressed="false">
         <rect class="flow-label-hit" x="782.08" y="343" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="808" y="354.5" text-anchor="middle">缺货清单</text>
       </g>
       <g class="flow flow-in" data-flow-id="A0-flow-29" data-flow-group="ship:waybill" data-flow-mode="single" data-flow-from="ship" data-flow-to="settle">
@@ -1422,6 +1451,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A0-flow-29" data-flow-group="ship:waybill" data-flow-label="运单信息" role="button" tabindex="0" aria-label="高亮流：运单信息" aria-pressed="false">
         <rect class="flow-label-hit" x="1076.08" y="527" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="1102" y="538.5" text-anchor="middle">运单信息</text>
       </g>
       <g class="flow flow-in" data-flow-id="bundle-internal-exception.adjust" data-flow-group="exception:adjust" data-flow-mode="fanout" data-flow-targets="allocate pick" data-flow-sources="exception">
@@ -1448,6 +1478,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-internal-exception.adjust" data-flow-group="exception:adjust" data-flow-label="调整指令" role="button" tabindex="0" aria-label="高亮流：调整指令" aria-pressed="false">
         <rect class="flow-label-hit" x="1238.08" y="826" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="1264" y="837.5" text-anchor="middle">调整指令</text>
       </g>
           </g>
@@ -1605,6 +1636,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-control-policy" data-flow-label="履约策略" role="button" tabindex="0" aria-label="高亮流：履约策略" aria-pressed="false">
         <rect class="flow-label-hit" x="198.16" y="134" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-ctrl" x="248" y="145.5" text-anchor="end">履约策略</text>
       </g>
       <g class="flow flow-ctrl" data-flow-id="bundle-control-compliance" data-flow-mode="fanout" data-flow-boundary-from="compliance" data-flow-targets="lock gap">
@@ -1627,6 +1659,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-control-compliance" data-flow-label="合规与风控规则" role="button" tabindex="0" aria-label="高亮流：合规与风控规则" aria-pressed="false">
         <rect class="flow-label-hit" x="846.28" y="134" width="87.72" height="16" rx="3"/>
+
 <text class="flow-label flow-label-ctrl" x="932" y="145.5" text-anchor="end">合规与风控规则</text>
       </g>
       <g class="flow flow-mech" data-flow-id="bundle-mechanism-wms" data-flow-mode="fanout" data-flow-boundary-from="wms" data-flow-targets="check choose lock">
@@ -1657,6 +1690,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-mechanism-wms" data-flow-label="WMS 仓储系统" role="button" tabindex="0" aria-label="高亮流：WMS 仓储系统" aria-pressed="false">
         <rect class="flow-label-hit" x="174.24" y="680" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-mech" x="248" y="691.5" text-anchor="end">WMS 仓储系统</text>
       </g>
       <g class="flow flow-mech" data-flow-id="bundle-mechanism-oms" data-flow-mode="fanout" data-flow-boundary-from="oms" data-flow-targets="lock gap">
@@ -1679,6 +1713,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-mechanism-oms" data-flow-label="OMS 订单系统" role="button" tabindex="0" aria-label="高亮流：OMS 订单系统" aria-pressed="false">
         <rect class="flow-label-hit" x="858.24" y="680" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-mech" x="932" y="691.5" text-anchor="end">OMS 订单系统</text>
       </g>
       <g class="flow flow-in" data-flow-id="A2-flow-3" data-flow-mode="single" data-flow-boundary-from="adjust" data-flow-to="gap">
@@ -1689,6 +1724,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A2-flow-3" data-flow-label="调整指令" role="button" tabindex="0" aria-label="高亮流：调整指令" aria-pressed="false">
         <rect class="flow-label-hit" x="30" y="509" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="32" y="520.5" text-anchor="start">调整指令</text>
       </g>
       <g class="flow flow-in" data-flow-id="bundle-input-valid_order" data-flow-mode="fanout" data-flow-boundary-from="valid_order" data-flow-targets="check lock">
@@ -1711,6 +1747,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-input-valid_order" data-flow-label="有效订单" role="button" tabindex="0" aria-label="高亮流：有效订单" aria-pressed="false">
         <rect class="flow-label-hit" x="30" y="247" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="32" y="258.5" text-anchor="start">有效订单</text>
       </g>
       <g class="flow flow-out" data-flow-id="A2-flow-16" data-flow-group="lock:allocation" data-flow-mode="single" data-flow-boundary-to="allocation" data-flow-from="lock">
@@ -1721,6 +1758,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A2-flow-16" data-flow-group="lock:allocation" data-flow-label="分配结果" role="button" tabindex="0" aria-label="高亮流：分配结果" aria-pressed="false">
         <rect class="flow-label-hit" x="1118.16" y="431" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-out" x="1168" y="442.5" text-anchor="end">分配结果</text>
       </g>
       <g class="flow flow-out" data-flow-id="A2-flow-17" data-flow-group="gap:shortage" data-flow-mode="single" data-flow-boundary-to="shortage" data-flow-from="gap">
@@ -1731,6 +1769,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A2-flow-17" data-flow-group="gap:shortage" data-flow-label="缺货清单" role="button" tabindex="0" aria-label="高亮流：缺货清单" aria-pressed="false">
         <rect class="flow-label-hit" x="1118.16" y="523" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-out" x="1168" y="534.5" text-anchor="end">缺货清单</text>
       </g>
       <g class="flow flow-in" data-flow-id="A2-flow-13" data-flow-group="check:stock_available" data-flow-mode="single" data-flow-from="check" data-flow-to="choose">
@@ -1741,6 +1780,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A2-flow-13" data-flow-group="check:stock_available" data-flow-label="可用库存" role="button" tabindex="0" aria-label="高亮流：可用库存" aria-pressed="false">
         <rect class="flow-label-hit" x="342" y="261" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="344" y="272.5" text-anchor="start">可用库存</text>
       </g>
       <g class="flow flow-in" data-flow-id="A2-flow-15" data-flow-group="choose:warehouse_plan" data-flow-mode="single" data-flow-from="choose" data-flow-to="lock">
@@ -1751,6 +1791,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A2-flow-15" data-flow-group="choose:warehouse_plan" data-flow-label="履约仓方案" role="button" tabindex="0" aria-label="高亮流：履约仓方案" aria-pressed="false">
         <rect class="flow-label-hit" x="570" y="339" width="63.8" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="572" y="350.5" text-anchor="start">履约仓方案</text>
       </g>
       <g class="flow flow-in" data-flow-id="A2-flow-14" data-flow-group="check:stock_gap" data-flow-mode="single" data-flow-from="check" data-flow-to="gap">
@@ -1761,6 +1802,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A2-flow-14" data-flow-group="check:stock_gap" data-flow-label="库存缺口" role="button" tabindex="0" aria-label="高亮流：库存缺口" aria-pressed="false">
         <rect class="flow-label-hit" x="554.08" y="233" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="580" y="244.5" text-anchor="middle">库存缺口</text>
       </g>
           </g>
@@ -1909,6 +1951,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-control-sla" data-flow-label="服务等级协议" role="button" tabindex="0" aria-label="高亮流：服务等级协议" aria-pressed="false">
         <rect class="flow-label-hit" x="174.24" y="134" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-ctrl" x="248" y="145.5" text-anchor="end">服务等级协议</text>
       </g>
       <g class="flow flow-ctrl" data-flow-id="A3-flow-5" data-flow-mode="single" data-flow-boundary-from="policy" data-flow-to="pickcheck">
@@ -1923,6 +1966,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A3-flow-5" data-flow-label="履约策略" role="button" tabindex="0" aria-label="高亮流：履约策略" aria-pressed="false">
         <rect class="flow-label-hit" x="426.16" y="134" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-ctrl" x="476" y="145.5" text-anchor="end">履约策略</text>
       </g>
       <g class="flow flow-mech" data-flow-id="A3-flow-6" data-flow-mode="single" data-flow-boundary-from="wms" data-flow-to="task">
@@ -1937,6 +1981,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A3-flow-6" data-flow-label="WMS 仓储系统" role="button" tabindex="0" aria-label="高亮流：WMS 仓储系统" aria-pressed="false">
         <rect class="flow-label-hit" x="174.24" y="588" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-mech" x="248" y="599.5" text-anchor="end">WMS 仓储系统</text>
       </g>
       <g class="flow flow-mech" data-flow-id="bundle-mechanism-ops" data-flow-mode="fanout" data-flow-boundary-from="ops" data-flow-targets="pickcheck pack">
@@ -1959,6 +2004,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-mechanism-ops" data-flow-label="履约运营团队" role="button" tabindex="0" aria-label="高亮流：履约运营团队" aria-pressed="false">
         <rect class="flow-label-hit" x="630.24" y="588" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-mech" x="704" y="599.5" text-anchor="end">履约运营团队</text>
       </g>
       <g class="flow flow-in" data-flow-id="A3-flow-1" data-flow-mode="single" data-flow-boundary-from="allocation" data-flow-to="task">
@@ -1969,6 +2015,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A3-flow-1" data-flow-label="分配结果" role="button" tabindex="0" aria-label="高亮流：分配结果" aria-pressed="false">
         <rect class="flow-label-hit" x="30" y="247" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="32" y="258.5" text-anchor="start">分配结果</text>
       </g>
       <g class="flow flow-in" data-flow-id="A3-flow-2" data-flow-mode="single" data-flow-boundary-from="adjust" data-flow-to="pickcheck">
@@ -1979,6 +2026,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A3-flow-2" data-flow-label="调整指令" role="button" tabindex="0" aria-label="高亮流：调整指令" aria-pressed="false">
         <rect class="flow-label-hit" x="30" y="325" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="32" y="336.5" text-anchor="start">调整指令</text>
       </g>
       <g class="flow flow-out" data-flow-id="A3-flow-11" data-flow-group="pack:parcel" data-flow-mode="single" data-flow-boundary-to="parcel" data-flow-from="pack">
@@ -1989,6 +2037,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A3-flow-11" data-flow-group="pack:parcel" data-flow-label="待发包裹" role="button" tabindex="0" aria-label="高亮流：待发包裹" aria-pressed="false">
         <rect class="flow-label-hit" x="976.16" y="431" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-out" x="1026" y="442.5" text-anchor="end">待发包裹</text>
       </g>
       <g class="flow flow-in" data-flow-id="A3-flow-9" data-flow-group="task:pick_task" data-flow-mode="single" data-flow-from="task" data-flow-to="pickcheck">
@@ -1999,6 +2048,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A3-flow-9" data-flow-group="task:pick_task" data-flow-label="拣货任务" role="button" tabindex="0" aria-label="高亮流：拣货任务" aria-pressed="false">
         <rect class="flow-label-hit" x="342" y="247" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="344" y="258.5" text-anchor="start">拣货任务</text>
       </g>
       <g class="flow flow-in" data-flow-id="A3-flow-10" data-flow-group="pickcheck:checked" data-flow-mode="single" data-flow-from="pickcheck" data-flow-to="pack">
@@ -2009,6 +2059,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A3-flow-10" data-flow-group="pickcheck:checked" data-flow-label="复核包裹" role="button" tabindex="0" aria-label="高亮流：复核包裹" aria-pressed="false">
         <rect class="flow-label-hit" x="570" y="339" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="572" y="350.5" text-anchor="start">复核包裹</text>
       </g>
           </g>
@@ -2157,6 +2208,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-control-sla" data-flow-label="服务等级协议" role="button" tabindex="0" aria-label="高亮流：服务等级协议" aria-pressed="false">
         <rect class="flow-label-hit" x="174.24" y="134" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-ctrl" x="248" y="145.5" text-anchor="end">服务等级协议</text>
       </g>
       <g class="flow flow-ctrl" data-flow-id="A4-flow-4" data-flow-mode="single" data-flow-boundary-from="policy" data-flow-to="load">
@@ -2171,6 +2223,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A4-flow-4" data-flow-label="履约策略" role="button" tabindex="0" aria-label="高亮流：履约策略" aria-pressed="false">
         <rect class="flow-label-hit" x="426.16" y="134" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-ctrl" x="476" y="145.5" text-anchor="end">履约策略</text>
       </g>
       <g class="flow flow-mech" data-flow-id="bundle-mechanism-tms" data-flow-mode="fanout" data-flow-boundary-from="tms" data-flow-targets="book load deliver">
@@ -2201,6 +2254,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="bundle-mechanism-tms" data-flow-label="TMS 运输系统" role="button" tabindex="0" aria-label="高亮流：TMS 运输系统" aria-pressed="false">
         <rect class="flow-label-hit" x="174.24" y="570" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-mech" x="248" y="581.5" text-anchor="end">TMS 运输系统</text>
       </g>
       <g class="flow flow-in" data-flow-id="A4-flow-1" data-flow-mode="single" data-flow-boundary-from="parcel" data-flow-to="book">
@@ -2211,6 +2265,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A4-flow-1" data-flow-label="待发包裹" role="button" tabindex="0" aria-label="高亮流：待发包裹" aria-pressed="false">
         <rect class="flow-label-hit" x="30" y="247" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="32" y="258.5" text-anchor="start">待发包裹</text>
       </g>
       <g class="flow flow-out" data-flow-id="A4-flow-10" data-flow-group="deliver:delivered" data-flow-mode="single" data-flow-boundary-to="delivered" data-flow-from="deliver">
@@ -2221,6 +2276,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A4-flow-10" data-flow-group="deliver:delivered" data-flow-label="已交付订单" role="button" tabindex="0" aria-label="高亮流：已交付订单" aria-pressed="false">
         <rect class="flow-label-hit" x="964.2" y="417" width="63.8" height="16" rx="3"/>
+
 <text class="flow-label flow-label-out" x="1026" y="428.5" text-anchor="end">已交付订单</text>
       </g>
       <g class="flow flow-out" data-flow-id="A4-flow-11" data-flow-group="deliver:waybill_out" data-flow-mode="single" data-flow-boundary-to="waybill" data-flow-from="deliver">
@@ -2231,6 +2287,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A4-flow-11" data-flow-group="deliver:waybill_out" data-flow-label="运单信息" role="button" tabindex="0" aria-label="高亮流：运单信息" aria-pressed="false">
         <rect class="flow-label-hit" x="976.16" y="445" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-out" x="1026" y="456.5" text-anchor="end">运单信息</text>
       </g>
       <g class="flow flow-in" data-flow-id="A4-flow-8" data-flow-group="book:transport_task" data-flow-mode="single" data-flow-from="book" data-flow-to="load">
@@ -2241,6 +2298,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A4-flow-8" data-flow-group="book:transport_task" data-flow-label="运输任务" role="button" tabindex="0" aria-label="高亮流：运输任务" aria-pressed="false">
         <rect class="flow-label-hit" x="342" y="247" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="344" y="258.5" text-anchor="start">运输任务</text>
       </g>
       <g class="flow flow-in" data-flow-id="A4-flow-9" data-flow-group="load:waybill" data-flow-mode="single" data-flow-from="load" data-flow-to="deliver">
@@ -2251,6 +2309,7 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="A4-flow-9" data-flow-group="load:waybill" data-flow-label="运单信息" role="button" tabindex="0" aria-label="高亮流：运单信息" aria-pressed="false">
         <rect class="flow-label-hit" x="570" y="339" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="572" y="350.5" text-anchor="start">运单信息</text>
       </g>
           </g>

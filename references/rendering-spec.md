@@ -2,7 +2,7 @@
 
 本文是我们渲染 IDEF0 图的**规范**，不是建议清单。修改 `lib/layout.mjs`、`lib/svg.mjs` 或编辑器预览前，先对照这里的规则和实现状态；违反其中 MUST 规则的改动需要先改规范并补测试。
 
-> 当前状态：`v0.2.2`。实现主要集中在 `lib/layout.mjs`，渲染在 `lib/svg.mjs`，交互在 `lib/bundle-js.mjs` / `lib/page-js.mjs`。
+> 当前状态：`v0.2.3`。实现主要集中在 `lib/layout.mjs`，渲染在 `lib/svg.mjs`，交互在 `lib/bundle-js.mjs` / `lib/page-js.mjs`。
 
 ## 1. 总原则
 
@@ -173,7 +173,23 @@
 
 实现：`placeLabel` 的候选分支、`placeChannelLabel`。测试：`every flow label stays inside the inner frame`、`every flow label avoids activity boxes and information strips`、`channel labels do not overlap each other`。
 
-### 7.3 禁止项
+### 7.3 A-0 居中压线标签
+
+A-0 的控制/机制标签采用“文字压线”风格：
+
+- 标签居中压在自己的竖直源线上，线从标签上方进入、下方穿出；
+- 标签使用**无边框**的不透明遮罩（与纸面同色），只负责盖住自己的线，不显示框；
+- 同一组控制标签共用同一个中心 y，机制标签同理；单行/多行按文本块中心对齐；
+- 每行宽度由相邻源线的间距决定：`maxWidth = 最小相邻线间距 - 2 × 4px`（左右各留半间距再少 4px），不再使用固定字符数；
+- 英文单词不拆；超宽自动换行；尽量按宽度均衡分配，避免单字孤行；
+- 标签放在该源线最长纯竖直线段的中点，避开箭头、母线、分叉点；
+- 标签遮罩不能覆盖其他线、其他标签、活动框或信息条；
+- 碰撞时只沿本线上下错位，不横向漂移；
+- 控制/机制颜色不变；焦点高亮时文字和遮罩一起高亮。
+
+从 `v0.2.3` 起 A-0 使用该规则。实现：`layout-classic.mjs` 的 `wrapChipLabel`、`longestVerticalChip`、`label.chip`；`svg.mjs` 的 `.flow-label-bg`；`page-css.mjs`。
+
+### 7.4 禁止项
 
 - 禁止目标编号小箭头（`→ A2/A3`）和目标提示；
 - 禁止用长虚线把标签引到远处；
@@ -217,6 +233,7 @@
 | R-12 | 禁止目标编号/长虚线 | ✅ | 无 hint/leader 代码 | `channel labels carry no target-arrow hints` |
 | R-13 | 边界 output bundle + 内部复用去重 | ⚠ partial（边界 bundle 自身按边界端口标签；内部 bundle 已参与源组） | `sourceOutputGroups` | `one label per source output port`（普通单源完整） |
 | R-14 | 活动之间竖向按 1/2、1/3、1/4 分布，近源最下方 | ✅ | `gapGroups` / `gapLane` / input `sourceX` sort | `multiple flows into one input…` |
+| R-15 | A-0 控制/机制居中压线标签、按线间距宽度换行 | ✅ | `layout-classic.mjs` / `.flow-label-bg` | `A-0 control/mechanism labels are centered chips…` |
 
 ## 11. 修改流程
 
