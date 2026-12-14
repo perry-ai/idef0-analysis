@@ -2,7 +2,7 @@
 
 All notable changes to IDEF0 Analysis are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-15
 
 ### Added
 
@@ -118,7 +118,8 @@ Initial public release.
 - MIT license and community documentation.
 - Standalone Agent Skill zip with a SHA-256 checksum, built by a tag-driven GitHub Release workflow.
 
-[Unreleased]: https://github.com/perry-ai/idef0-analysis/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/perry-ai/idef0-analysis/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.3.0
 [0.2.3]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.2.3
 [0.2.2]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.2.2
 [0.2.1]: https://github.com/perry-ai/idef0-analysis/releases/tag/v0.2.1
