@@ -376,8 +376,34 @@ kbd {
 .info-value-strong { font-weight: 600; fill: var(--text-strong); }
 .status-chip-box { fill: transparent; stroke: var(--line); stroke-width: 0.8; }
 .status-chip-text { font: 600 7.5px var(--font-mono); fill: var(--muted); letter-spacing: 0.05em; }
+.status-chip { cursor: pointer; }
+.status-chip:hover .status-chip-box { fill: var(--panel-3); stroke: var(--line-strong); }
+.status-chip:focus-visible { outline: none; }
+.status-chip:focus-visible .status-chip-box { stroke: var(--accent); stroke-width: 1.8; }
 .status-chip.is-active .status-chip-box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
 .status-chip.is-active .status-chip-text { fill: var(--accent); font-weight: 700; }
+.status-rail { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
+.status-rail-item {
+  padding: 5px 9px; border-radius: 7px; border: 1px solid var(--line);
+  font: 600 10.5px/1 var(--font-mono); color: var(--muted); background: var(--panel-2);
+}
+.status-rail-item.is-current { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.status-rail-item.is-viewed { outline: 1px dashed var(--line-strong); outline-offset: 2px; }
+.status-facts {
+  display: grid; gap: 4px; margin: 4px 0 12px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 9px; background: var(--panel-2);
+}
+.status-facts p { margin: 0; font-size: 12.5px; }
+.status-history { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.status-history li {
+  display: grid; grid-template-columns: 86px 1fr; gap: 2px 10px;
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2);
+}
+.status-when { grid-row: 1 / span 2; font: 600 10.5px/1.4 var(--font-mono); color: var(--accent); }
+.status-move { font: 600 11px/1.4 var(--font-mono); color: var(--text-strong); }
+.status-by { color: var(--muted); font-size: 11px; }
+.status-note { grid-column: 2; color: var(--text); font-size: 12px; }
+.status-note::before { content: "· "; color: var(--line-strong); }
 .bottom-node { font: 700 14px var(--font-mono); fill: var(--text-strong); letter-spacing: 0.03em; }
 .bottom-title { font: 600 16px var(--font-sans); fill: var(--text-strong); }
 .bottom-number { font: 600 11px var(--font-mono); fill: var(--text); letter-spacing: 0.04em; }
@@ -432,6 +458,7 @@ kbd {
 .flow-label-mech { fill: var(--mech); }
 .flow-label-group { cursor: pointer; outline: none; }
 .flow-label-hit { fill: transparent; }
+.flow-label-bg { fill: var(--panel); stroke: none; }
 .flow-label-group:hover .flow-label-hit { fill: var(--panel); opacity: 0.72; }
 .flow-label-group:hover .flow-label,
 .flow-label-group.is-flow-selected .flow-label {
@@ -441,6 +468,7 @@ kbd {
 }
 .flow-label-group.is-flow-selected .flow-label {
   text-decoration-thickness: 2px;
+  font-weight: 700;
 }
 .flow-label-group:focus-visible .flow-label {
   stroke: var(--accent);
@@ -471,6 +499,28 @@ kbd {
 }
 .diagram.has-flow-focus .flow:not(.is-active) { opacity: 0.26; }
 .diagram.has-flow-focus .flow-label-group:not(.is-flow-selected) { opacity: 0.42; }
+
+/* Activity focus reuses the flow-focus recession values: 0.26 for unrelated
+   flows and activities, 0.42 for unrelated labels, 1 for the focused ICOM.
+   Flow labels connected to the focused activity get a stronger halo instead
+   of a different color, so the ICOM role color is preserved. */
+.activity { transition: opacity 0.16s ease; }
+.diagram.has-activity-focus .activity:not(.is-focused) { opacity: 0.26; }
+.diagram.has-activity-focus .activity.is-focused .activity-box {
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tone) 55%, transparent));
+}
+.diagram.has-activity-focus .flow:not(.is-active) { opacity: 0.26; }
+.diagram.has-activity-focus .flow.is-active .flow-segment:not(.is-active) { opacity: 0.2; }
+.diagram.has-activity-focus .flow-label-group:not(.is-activity-flow-label) { opacity: 0.42; }
+.diagram.has-activity-focus .flow-label-group.is-activity-flow-label { opacity: 1; }
+.diagram.has-activity-focus .flow-label-group.is-activity-flow-label .flow-label {
+  stroke-width: 5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1.5px;
+  font-weight: 700;
+}
 @keyframes idef0-flow {
   from { stroke-dashoffset: 0; }
   to { stroke-dashoffset: -30; }
@@ -560,6 +610,10 @@ kbd {
   .flow-motion { display: none !important; }
   .diagram.has-flow-focus .flow,
   .diagram.has-flow-focus .flow-label-group { opacity: 1 !important; }
+  .diagram.has-activity-focus .activity,
+  .diagram.has-activity-focus .flow,
+  .diagram.has-activity-focus .flow-segment,
+  .diagram.has-activity-focus .flow-label-group { opacity: 1 !important; }
   .flow-segment.is-active .flow-path { filter: none; stroke-width: 1.6; }
   #viewport { transform: none !important; }
   .sheet-bg { filter: none; }
@@ -672,6 +726,14 @@ kbd {
   </div>
 </div>
 
+<div class="modal" id="status-modal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="status-title">
+    <button type="button" class="dialog-close" data-close-status aria-label="关闭">×</button>
+    <div id="status-panel"></div>
+  </div>
+</div>
+
 <template data-node="A-0"><svg class="diagram" viewBox="0 0 1060 534" data-sheet-width="1060" data-sheet-height="534" data-idef0-node="A-0" role="img" aria-labelledby="idef0-title idef0-desc">
       <title id="idef0-title">A-0 论文结构拆解分析</title>
       <desc id="idef0-desc">IDEF0 功能分解图：论文结构拆解分析。1 个活动。双击可拆解的活动打开下一层。</desc>
@@ -733,16 +795,16 @@ kbd {
         </g>
         <line class="info-line" x1="24" y1="84" x2="1036" y2="84"/>
         <text class="info-key" x="34" y="97">STATUS</text>
-        <g class="status-chip" transform="translate(86 92)">
+        <g class="status-chip" data-status="WORKING" transform="translate(86 92)" role="button" tabindex="0" aria-label="状态 WORKING：查看定义与历史" aria-pressed="false">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">WORKING</text>
-          </g><g class="status-chip is-active" transform="translate(194 92)">
+          </g><g class="status-chip is-active" data-status="DRAFT" transform="translate(194 92)" role="button" tabindex="0" aria-label="状态 DRAFT：查看定义与历史" aria-pressed="true">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">DRAFT</text>
-          </g><g class="status-chip" transform="translate(302 92)">
+          </g><g class="status-chip" data-status="RECOMMENDED" transform="translate(302 92)" role="button" tabindex="0" aria-label="状态 RECOMMENDED：查看定义与历史" aria-pressed="false">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">RECOMMENDED</text>
-          </g><g class="status-chip" transform="translate(410 92)">
+          </g><g class="status-chip" data-status="PUBLICATION" transform="translate(410 92)" role="button" tabindex="0" aria-label="状态 PUBLICATION：查看定义与历史" aria-pressed="false">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">PUBLICATION</text>
           </g>
@@ -779,7 +841,7 @@ kbd {
           </g>
 
           <g class="flows">
-      <g class="flow flow-in" data-flow-id="boundary-input-manuscript" data-flow-mode="single" data-flow-to="a0">
+      <g class="flow flow-in" data-flow-id="boundary-input-manuscript" data-flow-mode="single" data-flow-boundary-from="manuscript" data-flow-to="a0">
         <g class="flow-segment" data-segment-role="shared">
           <path class="flow-path" d="M24 261.33 L320 261.33" marker-end="url(#arrow-in)"/>
           <path class="flow-motion" d="M24 261.33 L320 261.33"/>
@@ -787,9 +849,10 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="boundary-input-manuscript" data-flow-label="论文全文" role="button" tabindex="0" aria-label="高亮流：论文全文" aria-pressed="false">
         <rect class="flow-label-hit" x="146.08" y="241.33" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="172" y="252.33" text-anchor="middle">论文全文</text>
       </g>
-      <g class="flow flow-in" data-flow-id="boundary-input-reviews" data-flow-mode="single" data-flow-to="a0">
+      <g class="flow flow-in" data-flow-id="boundary-input-reviews" data-flow-mode="single" data-flow-boundary-from="reviews" data-flow-to="a0">
         <g class="flow-segment" data-segment-role="shared">
           <path class="flow-path" d="M24 314.67 L320 314.67" marker-end="url(#arrow-in)"/>
           <path class="flow-motion" d="M24 314.67 L320 314.67"/>
@@ -797,83 +860,91 @@ kbd {
       </g>
       <g class="flow-label-group" data-flow-id="boundary-input-reviews" data-flow-label="已有评审意见" role="button" tabindex="0" aria-label="高亮流：已有评审意见" aria-pressed="false">
         <rect class="flow-label-hit" x="134.12" y="294.67" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-in" x="172" y="305.67" text-anchor="middle">已有评审意见</text>
       </g>
-      <g class="flow flow-ctrl" data-flow-id="boundary-control-rubric" data-flow-mode="single" data-flow-to="a0">
+      <g class="flow flow-ctrl" data-flow-id="boundary-control-rubric" data-flow-mode="single" data-flow-boundary-from="rubric" data-flow-to="a0">
         <g class="flow-segment" data-segment-role="shared">
           <path class="flow-path" d="M460 128 L460 208" marker-end="url(#arrow-ctrl)"/>
           <path class="flow-motion" d="M460 128 L460 208"/>
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="boundary-control-rubric" data-flow-label="结构分析标准" role="button" tabindex="0" aria-label="高亮流：结构分析标准" aria-pressed="false">
-        <rect class="flow-label-hit" x="465" y="157" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-ctrl" x="467" y="168" text-anchor="start">结构分析标准</text>
+        <rect class="flow-label-hit" x="424.12" y="162.25" width="71.76" height="11.5" rx="3"/>
+<rect class="flow-label-bg" x="424.12" y="162.25" width="71.76" height="11.5" rx="4"/>
+<text class="flow-label flow-label-ctrl" x="460" y="171.22" text-anchor="middle">结构分析标准</text>
       </g>
-      <g class="flow flow-ctrl" data-flow-id="boundary-control-venue" data-flow-mode="single" data-flow-to="a0">
+      <g class="flow flow-ctrl" data-flow-id="boundary-control-venue" data-flow-mode="single" data-flow-boundary-from="venue" data-flow-to="a0">
         <g class="flow-segment" data-segment-role="shared">
           <path class="flow-path" d="M600 128 L600 208" marker-end="url(#arrow-ctrl)"/>
           <path class="flow-motion" d="M600 128 L600 208"/>
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="boundary-control-venue" data-flow-label="目标期刊规范" role="button" tabindex="0" aria-label="高亮流：目标期刊规范" aria-pressed="false">
-        <rect class="flow-label-hit" x="605" y="157" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-ctrl" x="607" y="168" text-anchor="start">目标期刊规范</text>
+        <rect class="flow-label-hit" x="564.12" y="162.25" width="71.76" height="11.5" rx="3"/>
+<rect class="flow-label-bg" x="564.12" y="162.25" width="71.76" height="11.5" rx="4"/>
+<text class="flow-label flow-label-ctrl" x="600" y="171.22" text-anchor="middle">目标期刊规范</text>
       </g>
-      <g class="flow flow-out" data-flow-id="boundary-output-structure_report" data-flow-mode="single" data-flow-from="a0">
+      <g class="flow flow-out" data-flow-id="boundary-output-structure_report" data-flow-group="a0:structure_report" data-flow-mode="single" data-flow-boundary-to="structure_report" data-flow-from="a0">
         <g class="flow-segment" data-segment-role="shared">
           <path class="flow-path" d="M740 248 L1036 248" marker-end="url(#arrow-out)"/>
           <path class="flow-motion" d="M740 248 L1036 248"/>
         </g>
       </g>
-      <g class="flow-label-group" data-flow-id="boundary-output-structure_report" data-flow-label="结构拆解报告" role="button" tabindex="0" aria-label="高亮流：结构拆解报告" aria-pressed="false">
+      <g class="flow-label-group" data-flow-id="boundary-output-structure_report" data-flow-group="a0:structure_report" data-flow-label="结构拆解报告" role="button" tabindex="0" aria-label="高亮流：结构拆解报告" aria-pressed="false">
         <rect class="flow-label-hit" x="850.12" y="228" width="75.76" height="16" rx="3"/>
+
 <text class="flow-label flow-label-out" x="888" y="239" text-anchor="middle">结构拆解报告</text>
       </g>
-      <g class="flow flow-out" data-flow-id="boundary-output-issues" data-flow-mode="single" data-flow-from="a0">
+      <g class="flow flow-out" data-flow-id="boundary-output-issues" data-flow-group="a0:issues" data-flow-mode="single" data-flow-boundary-to="issues" data-flow-from="a0">
         <g class="flow-segment" data-segment-role="shared">
           <path class="flow-path" d="M740 288 L1036 288" marker-end="url(#arrow-out)"/>
           <path class="flow-motion" d="M740 288 L1036 288"/>
         </g>
       </g>
-      <g class="flow-label-group" data-flow-id="boundary-output-issues" data-flow-label="问题清单" role="button" tabindex="0" aria-label="高亮流：问题清单" aria-pressed="false">
+      <g class="flow-label-group" data-flow-id="boundary-output-issues" data-flow-group="a0:issues" data-flow-label="问题清单" role="button" tabindex="0" aria-label="高亮流：问题清单" aria-pressed="false">
         <rect class="flow-label-hit" x="862.08" y="268" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-out" x="888" y="279" text-anchor="middle">问题清单</text>
       </g>
-      <g class="flow flow-out" data-flow-id="boundary-output-revision_plan" data-flow-mode="single" data-flow-from="a0">
+      <g class="flow flow-out" data-flow-id="boundary-output-revision_plan" data-flow-group="a0:revision_plan" data-flow-mode="single" data-flow-boundary-to="revision_plan" data-flow-from="a0">
         <g class="flow-segment" data-segment-role="shared">
           <path class="flow-path" d="M740 328 L1036 328" marker-end="url(#arrow-out)"/>
           <path class="flow-motion" d="M740 328 L1036 328"/>
         </g>
       </g>
-      <g class="flow-label-group" data-flow-id="boundary-output-revision_plan" data-flow-label="修改建议" role="button" tabindex="0" aria-label="高亮流：修改建议" aria-pressed="false">
+      <g class="flow-label-group" data-flow-id="boundary-output-revision_plan" data-flow-group="a0:revision_plan" data-flow-label="修改建议" role="button" tabindex="0" aria-label="高亮流：修改建议" aria-pressed="false">
         <rect class="flow-label-hit" x="862.08" y="308" width="51.84" height="16" rx="3"/>
+
 <text class="flow-label flow-label-out" x="888" y="319" text-anchor="middle">修改建议</text>
       </g>
-      <g class="flow flow-mech" data-flow-id="boundary-mechanism-analyst" data-flow-mode="single" data-flow-to="a0">
+      <g class="flow flow-mech" data-flow-id="boundary-mechanism-analyst" data-flow-mode="single" data-flow-boundary-from="analyst" data-flow-to="a0">
         <g class="flow-segment" data-segment-role="shared">
           <path class="flow-path" d="M460 444 L460 368" marker-end="url(#arrow-mech)"/>
           <path class="flow-motion" d="M460 444 L460 368"/>
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="boundary-mechanism-analyst" data-flow-label="分析者" role="button" tabindex="0" aria-label="高亮流：分析者" aria-pressed="false">
-        <rect class="flow-label-hit" x="465" y="395" width="39.88" height="16" rx="3"/>
-<text class="flow-label flow-label-mech" x="467" y="406" text-anchor="start">分析者</text>
+        <rect class="flow-label-hit" x="442.06" y="400.25" width="35.88" height="11.5" rx="3"/>
+<rect class="flow-label-bg" x="442.06" y="400.25" width="35.88" height="11.5" rx="4"/>
+<text class="flow-label flow-label-mech" x="460" y="409.22" text-anchor="middle">分析者</text>
       </g>
-      <g class="flow flow-mech" data-flow-id="boundary-mechanism-template" data-flow-mode="single" data-flow-to="a0">
+      <g class="flow flow-mech" data-flow-id="boundary-mechanism-template" data-flow-mode="single" data-flow-boundary-from="template" data-flow-to="a0">
         <g class="flow-segment" data-segment-role="shared">
           <path class="flow-path" d="M600 444 L600 368" marker-end="url(#arrow-mech)"/>
           <path class="flow-motion" d="M600 444 L600 368"/>
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="boundary-mechanism-template" data-flow-label="拆解模板" role="button" tabindex="0" aria-label="高亮流：拆解模板" aria-pressed="false">
-        <rect class="flow-label-hit" x="605" y="395" width="51.84" height="16" rx="3"/>
-<text class="flow-label flow-label-mech" x="607" y="406" text-anchor="start">拆解模板</text>
+        <rect class="flow-label-hit" x="576.08" y="400.25" width="47.84" height="11.5" rx="3"/>
+<rect class="flow-label-bg" x="576.08" y="400.25" width="47.84" height="11.5" rx="4"/>
+<text class="flow-label flow-label-mech" x="600" y="409.22" text-anchor="middle">拆解模板</text>
       </g>
           </g>
         </g>
       </g>
     </svg></template>
-<template data-node="A0"><svg class="diagram" viewBox="0 0 1430 896" data-sheet-width="1430" data-sheet-height="896" data-idef0-node="A0" role="img" aria-labelledby="idef0-title idef0-desc">
+<template data-node="A0"><svg class="diagram" viewBox="0 0 1430 940" data-sheet-width="1430" data-sheet-height="940" data-idef0-node="A0" role="img" aria-labelledby="idef0-title idef0-desc">
       <title id="idef0-title">A0 论文结构拆解</title>
       <desc id="idef0-desc">IDEF0 功能分解图：论文结构拆解。5 个活动。双击可拆解的活动打开下一层。</desc>
       <defs>
@@ -892,7 +963,7 @@ kbd {
       </defs>
       <g class="viewport" id="viewport">
         <g class="sheet">
-          <rect class="sheet-bg" x="12" y="12" width="1406" height="872" rx="8"/>
+          <rect class="sheet-bg" x="12" y="12" width="1406" height="916" rx="8"/>
           <g class="info-block top-info">
         <rect class="info-bg" x="24" y="24" width="1382" height="94"/>
         <line class="info-line" x1="24" y1="24" x2="24" y2="54"/><g class="info-cell">
@@ -934,404 +1005,420 @@ kbd {
         </g>
         <line class="info-line" x1="24" y1="84" x2="1406" y2="84"/>
         <text class="info-key" x="34" y="97">STATUS</text>
-        <g class="status-chip" transform="translate(86 92)">
+        <g class="status-chip" data-status="WORKING" transform="translate(86 92)" role="button" tabindex="0" aria-label="状态 WORKING：查看定义与历史" aria-pressed="false">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">WORKING</text>
-          </g><g class="status-chip is-active" transform="translate(194 92)">
+          </g><g class="status-chip is-active" data-status="DRAFT" transform="translate(194 92)" role="button" tabindex="0" aria-label="状态 DRAFT：查看定义与历史" aria-pressed="true">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">DRAFT</text>
-          </g><g class="status-chip" transform="translate(302 92)">
+          </g><g class="status-chip" data-status="RECOMMENDED" transform="translate(302 92)" role="button" tabindex="0" aria-label="状态 RECOMMENDED：查看定义与历史" aria-pressed="false">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">RECOMMENDED</text>
-          </g><g class="status-chip" transform="translate(410 92)">
+          </g><g class="status-chip" data-status="PUBLICATION" transform="translate(410 92)" role="button" tabindex="0" aria-label="状态 PUBLICATION：查看定义与历史" aria-pressed="false">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">PUBLICATION</text>
           </g>
         <text class="info-key" x="1396" y="97" text-anchor="end">SHEET 2 / 4</text>
       </g>
           <g class="info-block bottom-info">
-        <rect class="info-bg" x="24" y="816" width="1382" height="56"/>
-        <line class="info-line" x1="24" y1="816" x2="1406" y2="816"/>
-        <line class="info-line" x1="174" y1="816" x2="174" y2="872"/>
-        <line class="info-line" x1="1266" y1="816" x2="1266" y2="872"/>
-        <text class="info-key" x="34" y="832">NODE</text>
-        <text class="bottom-node" x="34" y="858">A0</text>
-        <text class="info-key" x="186" y="832">TITLE</text>
-        <text class="bottom-title" x="720" y="855" text-anchor="middle">论文结构拆解</text>
-        <text class="info-key" x="1278" y="832">NUMBER</text>
-        <text class="bottom-number" x="1278" y="856">2 / 4</text>
+        <rect class="info-bg" x="24" y="860" width="1382" height="56"/>
+        <line class="info-line" x1="24" y1="860" x2="1406" y2="860"/>
+        <line class="info-line" x1="174" y1="860" x2="174" y2="916"/>
+        <line class="info-line" x1="1266" y1="860" x2="1266" y2="916"/>
+        <text class="info-key" x="34" y="876">NODE</text>
+        <text class="bottom-node" x="34" y="902">A0</text>
+        <text class="info-key" x="186" y="876">TITLE</text>
+        <text class="bottom-title" x="720" y="899" text-anchor="middle">论文结构拆解</text>
+        <text class="info-key" x="1278" y="876">NUMBER</text>
+        <text class="bottom-number" x="1278" y="900">2 / 4</text>
       </g>
-          <rect class="frame-outer" x="18" y="18" width="1394" height="860"/>
-          <rect class="frame-inner" x="24" y="24" width="1382" height="848"/>
+          <rect class="frame-outer" x="18" y="18" width="1394" height="904"/>
+          <rect class="frame-inner" x="24" y="24" width="1382" height="892"/>
 
           <g class="activities">
       <g class="activity" data-tone="0" data-activity-id="extract" data-number="A1" data-label="提取论文主张" tabindex="0" role="button" aria-label="A1 提取论文主张，查看详情">
-        <rect class="activity-box" x="172" y="240" width="164" height="84" rx="3"/>
-        <rect class="activity-edge" x="172" y="240" width="3.5" height="84" rx="1.5"/>
-<text class="activity-label" x="254" y="271.5" text-anchor="middle">提取论文主张</text>
-<text class="activity-note" x="254" y="294.5" text-anchor="middle">读取题名、摘要、引言</text><text class="activity-note" x="254" y="306.5" text-anchor="middle">和结论，提取研究问</text>
-        <text class="activity-number" x="327" y="317" text-anchor="end">A1</text>
+        <rect class="activity-box" x="172" y="224" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="172" y="224" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="254" y="255.5" text-anchor="middle">提取论文主张</text>
+<text class="activity-note" x="254" y="278.5" text-anchor="middle">读取题名、摘要、引言</text><text class="activity-note" x="254" y="290.5" text-anchor="middle">和结论，提取研究问</text>
+        <text class="activity-number" x="327" y="301" text-anchor="end">A1</text>
 
         <title>A1 提取论文主张 — 读取题名、摘要、引言和结论，提取研究问题、主张与贡献。</title>
       </g>
       <g class="activity" data-tone="1" data-activity-id="position" data-number="A2" data-label="拆解问题与贡献" tabindex="0" role="button" aria-label="A2 拆解问题与贡献，查看详情">
-        <rect class="activity-box" x="400" y="332" width="164" height="84" rx="3"/>
-        <rect class="activity-edge" x="400" y="332" width="3.5" height="84" rx="1.5"/>
-<text class="activity-label" x="482" y="363.5" text-anchor="middle">拆解问题与贡献</text>
-<text class="activity-note" x="482" y="386.5" text-anchor="middle">核对研究问题、贡献声</text><text class="activity-note" x="482" y="398.5" text-anchor="middle">明与已有工作的定位是</text>
-        <text class="activity-number" x="555" y="409" text-anchor="end">A2</text>
+        <rect class="activity-box" x="400" y="316" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="400" y="316" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="482" y="347.5" text-anchor="middle">拆解问题与贡献</text>
+<text class="activity-note" x="482" y="370.5" text-anchor="middle">核对研究问题、贡献声</text><text class="activity-note" x="482" y="382.5" text-anchor="middle">明与已有工作的定位是</text>
+        <text class="activity-number" x="555" y="393" text-anchor="end">A2</text>
 
         <title>A2 拆解问题与贡献 — 核对研究问题、贡献声明与已有工作的定位是否一致。</title>
       </g>
       <g class="activity" data-tone="2" data-activity-id="evidence" data-number="A3" data-label="核对方法与证据" data-page="#/A3" tabindex="0" role="button" aria-label="A3 核对方法与证据，可拆解，双击或右键打开 A3 拆解图">
-        <rect class="activity-box" x="628" y="424" width="164" height="84" rx="3"/>
-        <rect class="activity-edge" x="628" y="424" width="3.5" height="84" rx="1.5"/>
-<text class="activity-label" x="710" y="455.5" text-anchor="middle">核对方法与证据</text>
-<text class="activity-note" x="710" y="478.5" text-anchor="middle">追踪研究设计、数据、</text><text class="activity-note" x="710" y="490.5" text-anchor="middle">评价与结论之间的证据</text>
-        <text class="activity-number" x="783" y="501" text-anchor="end">A3</text>
-<g class="decomp-badge" aria-hidden="true" transform="translate(774 431)">
+        <rect class="activity-box" x="628" y="408" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="628" y="408" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="710" y="439.5" text-anchor="middle">核对方法与证据</text>
+<text class="activity-note" x="710" y="462.5" text-anchor="middle">追踪研究设计、数据、</text><text class="activity-note" x="710" y="474.5" text-anchor="middle">评价与结论之间的证据</text>
+        <text class="activity-number" x="783" y="485" text-anchor="end">A3</text>
+<g class="decomp-badge" aria-hidden="true" transform="translate(774 415)">
           <rect class="badge-disc" width="11" height="11" rx="2.5"/>
           <path class="badge-plus" d="M5.5 2.4v6.2M2.4 5.5h6.2"/>
         </g>
         <title>A3 核对方法与证据 — 追踪研究设计、数据、评价与结论之间的证据链。（双击打开拆解图）</title>
       </g>
       <g class="activity" data-tone="3" data-activity-id="structure" data-number="A4" data-label="拆解章节结构" data-page="#/A4" tabindex="0" role="button" aria-label="A4 拆解章节结构，可拆解，双击或右键打开 A4 拆解图">
-        <rect class="activity-box" x="856" y="516" width="164" height="84" rx="3"/>
-        <rect class="activity-edge" x="856" y="516" width="3.5" height="84" rx="1.5"/>
-<text class="activity-label" x="938" y="547.5" text-anchor="middle">拆解章节结构</text>
-<text class="activity-note" x="938" y="570.5" text-anchor="middle">按摘要、引言、相关工</text><text class="activity-note" x="938" y="582.5" text-anchor="middle">作、方法、实验、结论</text>
-        <text class="activity-number" x="1011" y="593" text-anchor="end">A4</text>
-<g class="decomp-badge" aria-hidden="true" transform="translate(1002 523)">
+        <rect class="activity-box" x="856" y="500" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="856" y="500" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="938" y="531.5" text-anchor="middle">拆解章节结构</text>
+<text class="activity-note" x="938" y="554.5" text-anchor="middle">按摘要、引言、相关工</text><text class="activity-note" x="938" y="566.5" text-anchor="middle">作、方法、实验、结论</text>
+        <text class="activity-number" x="1011" y="577" text-anchor="end">A4</text>
+<g class="decomp-badge" aria-hidden="true" transform="translate(1002 507)">
           <rect class="badge-disc" width="11" height="11" rx="2.5"/>
           <path class="badge-plus" d="M5.5 2.4v6.2M2.4 5.5h6.2"/>
         </g>
         <title>A4 拆解章节结构 — 按摘要、引言、相关工作、方法、实验、结论拆解章节功能与衔接。（双击打开拆解图）</title>
       </g>
       <g class="activity" data-tone="4" data-activity-id="assess" data-number="A5" data-label="汇总评估与建议" tabindex="0" role="button" aria-label="A5 汇总评估与建议，查看详情">
-        <rect class="activity-box" x="1084" y="608" width="164" height="138" rx="3"/>
-        <rect class="activity-edge" x="1084" y="608" width="3.5" height="138" rx="1.5"/>
-<text class="activity-label" x="1166" y="666.5" text-anchor="middle">汇总评估与建议</text>
-<text class="activity-note" x="1166" y="689.5" text-anchor="middle">把问题、证据和章节结</text><text class="activity-note" x="1166" y="701.5" text-anchor="middle">构合成报告、问题清单</text>
-        <text class="activity-number" x="1239" y="739" text-anchor="end">A5</text>
+        <rect class="activity-box" x="1084" y="592" width="164" height="138" rx="3"/>
+        <rect class="activity-edge" x="1084" y="592" width="3.5" height="138" rx="1.5"/>
+<text class="activity-label" x="1166" y="650.5" text-anchor="middle">汇总评估与建议</text>
+<text class="activity-note" x="1166" y="673.5" text-anchor="middle">把问题、证据和章节结</text><text class="activity-note" x="1166" y="685.5" text-anchor="middle">构合成报告、问题清单</text>
+        <text class="activity-number" x="1239" y="723" text-anchor="end">A5</text>
 
         <title>A5 汇总评估与建议 — 把问题、证据和章节结构合成报告、问题清单与修改顺序。</title>
       </g>
           </g>
 
           <g class="flows">
-      <g class="flow flow-in" data-flow-id="A0-flow-4" data-flow-mode="single" data-flow-to="position">
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-rubric" data-flow-mode="fanout" data-flow-boundary-from="rubric" data-flow-targets="extract position evidence structure assess">
         <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M24 388 L400 388" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M24 388 L400 388"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A0-flow-4" data-flow-label="已有评审意见" role="button" tabindex="0" aria-label="高亮流：已有评审意见" aria-pressed="false">
-        <rect class="flow-label-hit" x="52" y="368" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="54" y="379" text-anchor="start">已有评审意见</text>
-      </g>
-      <g class="flow flow-out" data-flow-id="A0-flow-29" data-flow-mode="single" data-flow-from="assess">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M1248 642.5 L1406 642.5" marker-end="url(#arrow-out)"/>
-          <path class="flow-motion" d="M1248 642.5 L1406 642.5"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A0-flow-29" data-flow-label="结构拆解报告" role="button" tabindex="0" aria-label="高亮流：结构拆解报告" aria-pressed="false">
-        <rect class="flow-label-hit" x="1322.24" y="622.5" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-out" x="1396" y="633.5" text-anchor="end">结构拆解报告</text>
-      </g>
-      <g class="flow flow-out" data-flow-id="A0-flow-30" data-flow-mode="single" data-flow-from="assess">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M1248 677 L1406 677" marker-end="url(#arrow-out)"/>
-          <path class="flow-motion" d="M1248 677 L1406 677"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A0-flow-30" data-flow-label="问题清单" role="button" tabindex="0" aria-label="高亮流：问题清单" aria-pressed="false">
-        <rect class="flow-label-hit" x="1346.16" y="657" width="51.84" height="16" rx="3"/>
-<text class="flow-label flow-label-out" x="1396" y="668" text-anchor="end">问题清单</text>
-      </g>
-      <g class="flow flow-out" data-flow-id="A0-flow-31" data-flow-mode="single" data-flow-from="assess">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M1248 711.5 L1406 711.5" marker-end="url(#arrow-out)"/>
-          <path class="flow-motion" d="M1248 711.5 L1406 711.5"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A0-flow-31" data-flow-label="修改建议" role="button" tabindex="0" aria-label="高亮流：修改建议" aria-pressed="false">
-        <rect class="flow-label-hit" x="1346.16" y="691.5" width="51.84" height="16" rx="3"/>
-<text class="flow-label flow-label-out" x="1396" y="702.5" text-anchor="end">修改建议</text>
-      </g>
-      <g class="flow flow-in" data-flow-id="A0-flow-23" data-flow-mode="single" data-flow-from="extract" data-flow-to="structure">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M336 268 L348 268 L348 194 L844 194 L844 544 L856 544" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M336 268 L348 268 L348 194 L844 194 L844 544 L856 544"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A0-flow-23" data-flow-label="论文元信息" role="button" tabindex="0" aria-label="高亮流：论文元信息" aria-pressed="false">
-        <rect class="flow-label-hit" x="564.1" y="174" width="63.8" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="596" y="185" text-anchor="middle">论文元信息</text>
-      </g>
-      <g class="flow flow-in" data-flow-id="A0-flow-24" data-flow-mode="single" data-flow-from="position" data-flow-to="assess">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M564 374 L576 374 L576 266 L1072 266 L1072 631 L1084 631" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M564 374 L576 374 L576 266 L1072 266 L1072 631 L1084 631"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A0-flow-24" data-flow-label="问题-贡献图谱" role="button" tabindex="0" aria-label="高亮流：问题-贡献图谱" aria-pressed="false">
-        <rect class="flow-label-hit" x="763.13" y="246" width="81.74" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="804" y="257" text-anchor="middle">问题-贡献图谱</text>
-      </g>
-      <g class="flow flow-in" data-flow-id="A0-flow-25" data-flow-mode="single" data-flow-from="evidence" data-flow-to="assess">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M792 452 L804 452 L804 378 L1072 378 L1072 654 L1084 654" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M792 452 L804 452 L804 378 L1072 378 L1072 654 L1084 654"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A0-flow-25" data-flow-label="方法与证据链" role="button" tabindex="0" aria-label="高亮流：方法与证据链" aria-pressed="false">
-        <rect class="flow-label-hit" x="900.12" y="358" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="938" y="369" text-anchor="middle">方法与证据链</text>
-      </g>
-      <g class="flow flow-in" data-flow-id="A0-flow-26" data-flow-mode="single" data-flow-from="evidence" data-flow-to="assess">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M792 480 L810 480 L810 360 L1066 360 L1066 677 L1084 677" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M792 480 L810 480 L810 360 L1066 360 L1066 677 L1084 677"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A0-flow-26" data-flow-label="证据缺口" role="button" tabindex="0" aria-label="高亮流：证据缺口" aria-pressed="false">
-        <rect class="flow-label-hit" x="912.08" y="340" width="51.84" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="938" y="351" text-anchor="middle">证据缺口</text>
-      </g>
-      <g class="flow flow-in" data-flow-id="A0-flow-27" data-flow-mode="single" data-flow-from="structure" data-flow-to="assess">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M1020 544 L1038 544 L1038 700 L1084 700" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M1020 544 L1038 544 L1038 700 L1084 700"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A0-flow-27" data-flow-label="章节功能图" role="button" tabindex="0" aria-label="高亮流：章节功能图" aria-pressed="false">
-        <rect class="flow-label-hit" x="966.2" y="616" width="63.8" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="1028" y="627" text-anchor="end">章节功能图</text>
-      </g>
-      <g class="flow flow-in" data-flow-id="A0-flow-28" data-flow-mode="single" data-flow-from="structure" data-flow-to="assess">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M1020 572 L1038 572 L1038 723 L1084 723" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M1020 572 L1038 572 L1038 723 L1084 723"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A0-flow-28" data-flow-label="结构问题" role="button" tabindex="0" aria-label="高亮流：结构问题" aria-pressed="false">
-        <rect class="flow-label-hit" x="978.16" y="641.5" width="51.84" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="1028" y="652.5" text-anchor="end">结构问题</text>
-      </g>
-      <g class="flow flow-in" data-flow-id="bundle-input-manuscript" data-flow-mode="fanout" data-flow-targets="extract evidence structure">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M24 282 L42 282"/>
-          <path class="flow-motion" d="M24 282 L42 282"/>
-        </g>
-        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evidence structure">
-          <path class="flow-path" d="M42 282 L42 480"/>
-          <path class="flow-motion" d="M42 282 L42 480"/>
-        </g>
-        <g class="flow-segment" data-segment-role="bus" data-segment-targets="structure">
-          <path class="flow-path" d="M42 480 L42 572"/>
-          <path class="flow-motion" d="M42 480 L42 572"/>
-        </g>
-        <g class="flow-segment" data-segment-role="branch" data-segment-targets="extract">
-          <path class="flow-path" d="M42 282 L172 282" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M42 282 L172 282"/>
-        </g>
-        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evidence">
-          <path class="flow-path" d="M42 480 L628 480" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M42 480 L628 480"/>
-        </g>
-        <g class="flow-segment" data-segment-role="branch" data-segment-targets="structure">
-          <path class="flow-path" d="M42 572 L856 572" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M42 572 L856 572"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="bundle-input-manuscript" data-flow-label="论文全文" role="button" tabindex="0" aria-label="高亮流：论文全文" aria-pressed="false">
-        <rect class="flow-label-hit" x="32" y="261" width="51.84" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="34" y="272" text-anchor="start">论文全文</text>
-      </g>
-      <g class="flow flow-ctrl" data-flow-id="bundle-control-rubric" data-flow-mode="fanout" data-flow-targets="extract position evidence structure assess">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M254 128 L254 142"/>
-          <path class="flow-motion" d="M254 128 L254 142"/>
+          <path class="flow-path" d="M254 128 L254 180"/>
+          <path class="flow-motion" d="M254 128 L254 180"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="position evidence structure assess">
-          <path class="flow-path" d="M254 142 L454.67 142"/>
-          <path class="flow-motion" d="M254 142 L454.67 142"/>
+          <path class="flow-path" d="M254 180 L454.67 180"/>
+          <path class="flow-motion" d="M254 180 L454.67 180"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="evidence structure assess">
-          <path class="flow-path" d="M454.67 142 L710 142"/>
-          <path class="flow-motion" d="M454.67 142 L710 142"/>
+          <path class="flow-path" d="M454.67 180 L710 180"/>
+          <path class="flow-motion" d="M454.67 180 L710 180"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="structure assess">
-          <path class="flow-path" d="M710 142 L910.67 142"/>
-          <path class="flow-motion" d="M710 142 L910.67 142"/>
+          <path class="flow-path" d="M710 180 L910.67 180"/>
+          <path class="flow-motion" d="M710 180 L910.67 180"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="assess">
-          <path class="flow-path" d="M910.67 142 L1138.67 142"/>
-          <path class="flow-motion" d="M910.67 142 L1138.67 142"/>
+          <path class="flow-path" d="M910.67 180 L1138.67 180"/>
+          <path class="flow-motion" d="M910.67 180 L1138.67 180"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="extract">
-          <path class="flow-path" d="M254 142 L254 240" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M254 142 L254 240"/>
+          <path class="flow-path" d="M254 180 L254 224" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M254 180 L254 224"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="position">
-          <path class="flow-path" d="M454.67 142 L454.67 332" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M454.67 142 L454.67 332"/>
+          <path class="flow-path" d="M454.67 180 L454.67 316" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M454.67 180 L454.67 316"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="evidence">
-          <path class="flow-path" d="M710 142 L710 424" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M710 142 L710 424"/>
+          <path class="flow-path" d="M710 180 L710 408" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M710 180 L710 408"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="structure">
-          <path class="flow-path" d="M910.67 142 L910.67 516" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M910.67 142 L910.67 516"/>
+          <path class="flow-path" d="M910.67 180 L910.67 500" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M910.67 180 L910.67 500"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="assess">
-          <path class="flow-path" d="M1138.67 142 L1138.67 608" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M1138.67 142 L1138.67 608"/>
+          <path class="flow-path" d="M1138.67 180 L1138.67 592" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M1138.67 180 L1138.67 592"/>
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="bundle-control-rubric" data-flow-label="结构分析标准" role="button" tabindex="0" aria-label="高亮流：结构分析标准" aria-pressed="false">
-        <rect class="flow-label-hit" x="258" y="147" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-ctrl" x="260" y="158" text-anchor="start">结构分析标准</text>
+        <rect class="flow-label-hit" x="174.24" y="134" width="75.76" height="16" rx="3"/>
+
+<text class="flow-label flow-label-ctrl" x="248" y="145.5" text-anchor="end">结构分析标准</text>
       </g>
-      <g class="flow flow-ctrl" data-flow-id="bundle-control-venue" data-flow-mode="fanout" data-flow-targets="position structure assess">
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-venue" data-flow-mode="fanout" data-flow-boundary-from="venue" data-flow-targets="position structure assess">
         <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M509.33 128 L509.33 160"/>
-          <path class="flow-motion" d="M509.33 128 L509.33 160"/>
+          <path class="flow-path" d="M1193.33 128 L1193.33 198"/>
+          <path class="flow-motion" d="M1193.33 128 L1193.33 198"/>
         </g>
-        <g class="flow-segment" data-segment-role="bus" data-segment-targets="structure assess">
-          <path class="flow-path" d="M509.33 160 L965.33 160"/>
-          <path class="flow-motion" d="M509.33 160 L965.33 160"/>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="position structure">
+          <path class="flow-path" d="M1193.33 198 L965.33 198"/>
+          <path class="flow-motion" d="M1193.33 198 L965.33 198"/>
         </g>
-        <g class="flow-segment" data-segment-role="bus" data-segment-targets="assess">
-          <path class="flow-path" d="M965.33 160 L1193.33 160"/>
-          <path class="flow-motion" d="M965.33 160 L1193.33 160"/>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="position">
+          <path class="flow-path" d="M965.33 198 L509.33 198"/>
+          <path class="flow-motion" d="M965.33 198 L509.33 198"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="position">
-          <path class="flow-path" d="M509.33 160 L509.33 332" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M509.33 160 L509.33 332"/>
+          <path class="flow-path" d="M509.33 198 L509.33 316" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M509.33 198 L509.33 316"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="structure">
-          <path class="flow-path" d="M965.33 160 L965.33 516" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M965.33 160 L965.33 516"/>
+          <path class="flow-path" d="M965.33 198 L965.33 500" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M965.33 198 L965.33 500"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="assess">
-          <path class="flow-path" d="M1193.33 160 L1193.33 608" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M1193.33 160 L1193.33 608"/>
+          <path class="flow-path" d="M1193.33 198 L1193.33 592" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M1193.33 198 L1193.33 592"/>
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="bundle-control-venue" data-flow-label="目标期刊规范" role="button" tabindex="0" aria-label="高亮流：目标期刊规范" aria-pressed="false">
-        <rect class="flow-label-hit" x="513.33" y="145" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-ctrl" x="515.33" y="156" text-anchor="start">目标期刊规范</text>
+        <rect class="flow-label-hit" x="1113.57" y="134" width="75.76" height="16" rx="3"/>
+
+<text class="flow-label flow-label-ctrl" x="1187.33" y="145.5" text-anchor="end">目标期刊规范</text>
       </g>
-      <g class="flow flow-mech" data-flow-id="bundle-mechanism-analyst" data-flow-mode="fanout" data-flow-targets="extract position evidence structure assess">
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-analyst" data-flow-mode="fanout" data-flow-boundary-from="analyst" data-flow-targets="extract position evidence structure assess">
         <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M226.67 806 L226.67 768"/>
-          <path class="flow-motion" d="M226.67 806 L226.67 768"/>
+          <path class="flow-path" d="M226.67 850 L226.67 758"/>
+          <path class="flow-motion" d="M226.67 850 L226.67 758"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="position evidence structure assess">
-          <path class="flow-path" d="M226.67 768 L482 768"/>
-          <path class="flow-motion" d="M226.67 768 L482 768"/>
+          <path class="flow-path" d="M226.67 758 L482 758"/>
+          <path class="flow-motion" d="M226.67 758 L482 758"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="evidence structure assess">
-          <path class="flow-path" d="M482 768 L710 768"/>
-          <path class="flow-motion" d="M482 768 L710 768"/>
+          <path class="flow-path" d="M482 758 L710 758"/>
+          <path class="flow-motion" d="M482 758 L710 758"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="structure assess">
-          <path class="flow-path" d="M710 768 L910.67 768"/>
-          <path class="flow-motion" d="M710 768 L910.67 768"/>
+          <path class="flow-path" d="M710 758 L910.67 758"/>
+          <path class="flow-motion" d="M710 758 L910.67 758"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="assess">
-          <path class="flow-path" d="M910.67 768 L1138.67 768"/>
-          <path class="flow-motion" d="M910.67 768 L1138.67 768"/>
+          <path class="flow-path" d="M910.67 758 L1138.67 758"/>
+          <path class="flow-motion" d="M910.67 758 L1138.67 758"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="extract">
-          <path class="flow-path" d="M226.67 768 L226.67 324" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M226.67 768 L226.67 324"/>
+          <path class="flow-path" d="M226.67 758 L226.67 308" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M226.67 758 L226.67 308"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="position">
-          <path class="flow-path" d="M482 768 L482 416" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M482 768 L482 416"/>
+          <path class="flow-path" d="M482 758 L482 400" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M482 758 L482 400"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="evidence">
-          <path class="flow-path" d="M710 768 L710 508" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M710 768 L710 508"/>
+          <path class="flow-path" d="M710 758 L710 492" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M710 758 L710 492"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="structure">
-          <path class="flow-path" d="M910.67 768 L910.67 600" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M910.67 768 L910.67 600"/>
+          <path class="flow-path" d="M910.67 758 L910.67 584" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M910.67 758 L910.67 584"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="assess">
-          <path class="flow-path" d="M1138.67 768 L1138.67 746" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M1138.67 768 L1138.67 746"/>
+          <path class="flow-path" d="M1138.67 758 L1138.67 730" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M1138.67 758 L1138.67 730"/>
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="bundle-mechanism-analyst" data-flow-label="分析者" role="button" tabindex="0" aria-label="高亮流：分析者" aria-pressed="false">
-        <rect class="flow-label-hit" x="230.67" y="781" width="39.88" height="16" rx="3"/>
-<text class="flow-label flow-label-mech" x="232.67" y="792" text-anchor="start">分析者</text>
+        <rect class="flow-label-hit" x="182.79" y="826" width="39.88" height="16" rx="3"/>
+
+<text class="flow-label flow-label-mech" x="220.67" y="837.5" text-anchor="end">分析者</text>
       </g>
-      <g class="flow flow-mech" data-flow-id="bundle-mechanism-template" data-flow-mode="fanout" data-flow-targets="extract structure assess">
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-template" data-flow-mode="fanout" data-flow-boundary-from="template" data-flow-targets="extract structure assess">
         <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M281.33 806 L281.33 786"/>
-          <path class="flow-motion" d="M281.33 806 L281.33 786"/>
+          <path class="flow-path" d="M1193.33 850 L1193.33 776"/>
+          <path class="flow-motion" d="M1193.33 850 L1193.33 776"/>
         </g>
-        <g class="flow-segment" data-segment-role="bus" data-segment-targets="structure assess">
-          <path class="flow-path" d="M281.33 786 L965.33 786"/>
-          <path class="flow-motion" d="M281.33 786 L965.33 786"/>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="extract structure">
+          <path class="flow-path" d="M1193.33 776 L965.33 776"/>
+          <path class="flow-motion" d="M1193.33 776 L965.33 776"/>
         </g>
-        <g class="flow-segment" data-segment-role="bus" data-segment-targets="assess">
-          <path class="flow-path" d="M965.33 786 L1193.33 786"/>
-          <path class="flow-motion" d="M965.33 786 L1193.33 786"/>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="extract">
+          <path class="flow-path" d="M965.33 776 L281.33 776"/>
+          <path class="flow-motion" d="M965.33 776 L281.33 776"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="extract">
-          <path class="flow-path" d="M281.33 786 L281.33 324" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M281.33 786 L281.33 324"/>
+          <path class="flow-path" d="M281.33 776 L281.33 308" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M281.33 776 L281.33 308"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="structure">
-          <path class="flow-path" d="M965.33 786 L965.33 600" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M965.33 786 L965.33 600"/>
+          <path class="flow-path" d="M965.33 776 L965.33 584" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M965.33 776 L965.33 584"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="assess">
-          <path class="flow-path" d="M1193.33 786 L1193.33 746" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M1193.33 786 L1193.33 746"/>
+          <path class="flow-path" d="M1193.33 776 L1193.33 730" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M1193.33 776 L1193.33 730"/>
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="bundle-mechanism-template" data-flow-label="拆解模板" role="button" tabindex="0" aria-label="高亮流：拆解模板" aria-pressed="false">
-        <rect class="flow-label-hit" x="285.33" y="767" width="51.84" height="16" rx="3"/>
-<text class="flow-label flow-label-mech" x="287.33" y="778" text-anchor="start">拆解模板</text>
+        <rect class="flow-label-hit" x="1137.49" y="826" width="51.84" height="16" rx="3"/>
+
+<text class="flow-label flow-label-mech" x="1187.33" y="837.5" text-anchor="end">拆解模板</text>
       </g>
-      <g class="flow flow-in" data-flow-id="bundle-internal-extract.claims" data-flow-mode="fanout" data-flow-targets="position evidence" data-flow-sources="extract">
+      <g class="flow flow-in" data-flow-id="A0-flow-4" data-flow-mode="single" data-flow-boundary-from="reviews" data-flow-to="position">
         <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M336 296 L348 296 L348 176"/>
-          <path class="flow-motion" d="M336 296 L348 296 L348 176"/>
+          <path class="flow-path" d="M24 344 L400 344" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M24 344 L400 344"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-4" data-flow-label="已有评审意见" role="button" tabindex="0" aria-label="高亮流：已有评审意见" aria-pressed="false">
+        <rect class="flow-label-hit" x="54" y="325" width="75.76" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="56" y="336.5" text-anchor="start">已有评审意见</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="bundle-input-manuscript" data-flow-mode="fanout" data-flow-boundary-from="manuscript" data-flow-targets="extract evidence structure">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 266 L42 266"/>
+          <path class="flow-motion" d="M24 266 L42 266"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evidence structure">
+          <path class="flow-path" d="M42 266 L42 436"/>
+          <path class="flow-motion" d="M42 266 L42 436"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="structure">
+          <path class="flow-path" d="M42 436 L42 528"/>
+          <path class="flow-motion" d="M42 436 L42 528"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="extract">
+          <path class="flow-path" d="M42 266 L172 266" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 266 L172 266"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evidence">
+          <path class="flow-path" d="M42 436 L628 436" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 436 L628 436"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="structure">
+          <path class="flow-path" d="M42 528 L856 528" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 528 L856 528"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-input-manuscript" data-flow-label="论文全文" role="button" tabindex="0" aria-label="高亮流：论文全文" aria-pressed="false">
+        <rect class="flow-label-hit" x="30" y="247" width="51.84" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="32" y="258.5" text-anchor="start">论文全文</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A0-flow-29" data-flow-group="assess:structure_report" data-flow-mode="single" data-flow-boundary-to="structure_report" data-flow-from="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1248 626.5 L1406 626.5" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1248 626.5 L1406 626.5"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-29" data-flow-group="assess:structure_report" data-flow-label="结构拆解报告" role="button" tabindex="0" aria-label="高亮流：结构拆解报告" aria-pressed="false">
+        <rect class="flow-label-hit" x="1322.24" y="607.5" width="75.76" height="16" rx="3"/>
+
+<text class="flow-label flow-label-out" x="1396" y="619" text-anchor="end">结构拆解报告</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A0-flow-30" data-flow-group="assess:issues" data-flow-mode="single" data-flow-boundary-to="issues" data-flow-from="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1248 661 L1406 661" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1248 661 L1406 661"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-30" data-flow-group="assess:issues" data-flow-label="问题清单" role="button" tabindex="0" aria-label="高亮流：问题清单" aria-pressed="false">
+        <rect class="flow-label-hit" x="1346.16" y="642" width="51.84" height="16" rx="3"/>
+
+<text class="flow-label flow-label-out" x="1396" y="653.5" text-anchor="end">问题清单</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A0-flow-31" data-flow-group="assess:revision_plan" data-flow-mode="single" data-flow-boundary-to="revision_plan" data-flow-from="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1248 695.5 L1406 695.5" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1248 695.5 L1406 695.5"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-31" data-flow-group="assess:revision_plan" data-flow-label="修改建议" role="button" tabindex="0" aria-label="高亮流：修改建议" aria-pressed="false">
+        <rect class="flow-label-hit" x="1346.16" y="676.5" width="51.84" height="16" rx="3"/>
+
+<text class="flow-label flow-label-out" x="1396" y="688" text-anchor="end">修改建议</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-27" data-flow-group="structure:section_map" data-flow-mode="single" data-flow-from="structure" data-flow-to="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1020 528 L1041.33 528 L1041.33 684 L1084 684" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M1020 528 L1041.33 528 L1041.33 684 L1084 684"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-27" data-flow-group="structure:section_map" data-flow-label="章节功能图" role="button" tabindex="0" aria-label="高亮流：章节功能图" aria-pressed="false">
+        <rect class="flow-label-hit" x="1026" y="509" width="63.8" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="1028" y="520.5" text-anchor="start">章节功能图</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-28" data-flow-group="structure:structure_issues" data-flow-mode="single" data-flow-from="structure" data-flow-to="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1020 556 L1030.67 556 L1030.67 707 L1084 707" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M1020 556 L1030.67 556 L1030.67 707 L1084 707"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-28" data-flow-group="structure:structure_issues" data-flow-label="结构问题" role="button" tabindex="0" aria-label="高亮流：结构问题" aria-pressed="false">
+        <rect class="flow-label-hit" x="1084.67" y="537" width="51.84" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="1086.67" y="548.5" text-anchor="start">结构问题</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-23" data-flow-group="extract:metadata" data-flow-mode="single" data-flow-from="extract" data-flow-to="structure">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M336 252 L824 252 L824 556 L856 556" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M336 252 L824 252 L824 556 L856 556"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-23" data-flow-group="extract:metadata" data-flow-label="论文元信息" role="button" tabindex="0" aria-label="高亮流：论文元信息" aria-pressed="false">
+        <rect class="flow-label-hit" x="548.1" y="233" width="63.8" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="580" y="244.5" text-anchor="middle">论文元信息</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-24" data-flow-group="position:problem_map" data-flow-mode="single" data-flow-from="position" data-flow-to="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M564 358 L1073.33 358 L1073.33 615 L1084 615" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M564 358 L1073.33 358 L1073.33 615 L1084 615"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-24" data-flow-group="position:problem_map" data-flow-label="问题-贡献图谱" role="button" tabindex="0" aria-label="高亮流：问题-贡献图谱" aria-pressed="false">
+        <rect class="flow-label-hit" x="729.8" y="339" width="81.74" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="770.67" y="350.5" text-anchor="middle">问题-贡献图谱</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-25" data-flow-group="evidence:evidence_chain" data-flow-mode="single" data-flow-from="evidence" data-flow-to="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M792 436 L1062.67 436 L1062.67 638 L1084 638" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M792 436 L1062.67 436 L1062.67 638 L1084 638"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-25" data-flow-group="evidence:evidence_chain" data-flow-label="方法与证据链" role="button" tabindex="0" aria-label="高亮流：方法与证据链" aria-pressed="false">
+        <rect class="flow-label-hit" x="978.05" y="417" width="75.76" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="1015.93" y="428.5" text-anchor="middle">方法与证据链</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A0-flow-26" data-flow-group="evidence:evidence_gaps" data-flow-mode="single" data-flow-from="evidence" data-flow-to="assess">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M792 464 L1052 464 L1052 661 L1084 661" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M792 464 L1052 464 L1052 661 L1084 661"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A0-flow-26" data-flow-group="evidence:evidence_gaps" data-flow-label="证据缺口" role="button" tabindex="0" aria-label="高亮流：证据缺口" aria-pressed="false">
+        <rect class="flow-label-hit" x="848.08" y="445" width="51.84" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="874" y="456.5" text-anchor="middle">证据缺口</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="bundle-internal-extract.claims" data-flow-group="extract:claims" data-flow-mode="fanout" data-flow-targets="position evidence" data-flow-sources="extract">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M336 280 L352 280"/>
+          <path class="flow-motion" d="M336 280 L352 280"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="position evidence">
-          <path class="flow-path" d="M348 176 L388 176"/>
-          <path class="flow-motion" d="M348 176 L388 176"/>
+          <path class="flow-path" d="M352 280 L368 280"/>
+          <path class="flow-motion" d="M352 280 L368 280"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="evidence">
-          <path class="flow-path" d="M388 176 L616 176"/>
-          <path class="flow-motion" d="M388 176 L616 176"/>
+          <path class="flow-path" d="M368 280 L596 280"/>
+          <path class="flow-motion" d="M368 280 L596 280"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="position" data-segment-sources="extract">
-          <path class="flow-path" d="M388 176 L388 360 L400 360" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M388 176 L388 360 L400 360"/>
+          <path class="flow-path" d="M368 280 L368 372 L400 372" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M368 280 L368 372 L400 372"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="evidence" data-segment-sources="extract">
-          <path class="flow-path" d="M616 176 L616 452 L628 452" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M616 176 L616 452 L628 452"/>
+          <path class="flow-path" d="M596 280 L596 464 L628 464" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M596 280 L596 464 L628 464"/>
         </g>
       </g>
-      <g class="flow-label-group" data-flow-id="bundle-internal-extract.claims" data-flow-label="主张与贡献" role="button" tabindex="0" aria-label="高亮流：主张与贡献" aria-pressed="false">
-        <rect class="flow-label-hit" x="352" y="156" width="63.8" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="354" y="167" text-anchor="start">主张与贡献</text>
+      <g class="flow-label-group" data-flow-id="bundle-internal-extract.claims" data-flow-group="extract:claims" data-flow-label="主张与贡献" role="button" tabindex="0" aria-label="高亮流：主张与贡献" aria-pressed="false">
+        <rect class="flow-label-hit" x="344.1" y="261" width="63.8" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="376" y="272.5" text-anchor="middle">主张与贡献</text>
       </g>
           </g>
         </g>
       </g>
     </svg></template>
-<template data-node="A3"><svg class="diagram" viewBox="0 0 1202 726" data-sheet-width="1202" data-sheet-height="726" data-idef0-node="A3" role="img" aria-labelledby="idef0-title idef0-desc">
+<template data-node="A3"><svg class="diagram" viewBox="0 0 1202 788" data-sheet-width="1202" data-sheet-height="788" data-idef0-node="A3" role="img" aria-labelledby="idef0-title idef0-desc">
       <title id="idef0-title">A3 方法与证据拆解</title>
       <desc id="idef0-desc">IDEF0 功能分解图：方法与证据拆解。4 个活动。双击可拆解的活动打开下一层。</desc>
       <defs>
@@ -1350,7 +1437,7 @@ kbd {
       </defs>
       <g class="viewport" id="viewport">
         <g class="sheet">
-          <rect class="sheet-bg" x="12" y="12" width="1178" height="702" rx="8"/>
+          <rect class="sheet-bg" x="12" y="12" width="1178" height="764" rx="8"/>
           <g class="info-block top-info">
         <rect class="info-bg" x="24" y="24" width="1154" height="94"/>
         <line class="info-line" x1="24" y1="24" x2="24" y2="54"/><g class="info-cell">
@@ -1392,293 +1479,301 @@ kbd {
         </g>
         <line class="info-line" x1="24" y1="84" x2="1178" y2="84"/>
         <text class="info-key" x="34" y="97">STATUS</text>
-        <g class="status-chip" transform="translate(86 92)">
+        <g class="status-chip" data-status="WORKING" transform="translate(86 92)" role="button" tabindex="0" aria-label="状态 WORKING：查看定义与历史" aria-pressed="false">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">WORKING</text>
-          </g><g class="status-chip is-active" transform="translate(194 92)">
+          </g><g class="status-chip is-active" data-status="DRAFT" transform="translate(194 92)" role="button" tabindex="0" aria-label="状态 DRAFT：查看定义与历史" aria-pressed="true">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">DRAFT</text>
-          </g><g class="status-chip" transform="translate(302 92)">
+          </g><g class="status-chip" data-status="RECOMMENDED" transform="translate(302 92)" role="button" tabindex="0" aria-label="状态 RECOMMENDED：查看定义与历史" aria-pressed="false">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">RECOMMENDED</text>
-          </g><g class="status-chip" transform="translate(410 92)">
+          </g><g class="status-chip" data-status="PUBLICATION" transform="translate(410 92)" role="button" tabindex="0" aria-label="状态 PUBLICATION：查看定义与历史" aria-pressed="false">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">PUBLICATION</text>
           </g>
         <text class="info-key" x="1168" y="97" text-anchor="end">SHEET 3 / 4</text>
       </g>
           <g class="info-block bottom-info">
-        <rect class="info-bg" x="24" y="646" width="1154" height="56"/>
-        <line class="info-line" x1="24" y1="646" x2="1178" y2="646"/>
-        <line class="info-line" x1="174" y1="646" x2="174" y2="702"/>
-        <line class="info-line" x1="1038" y1="646" x2="1038" y2="702"/>
-        <text class="info-key" x="34" y="662">NODE</text>
-        <text class="bottom-node" x="34" y="688">A3</text>
-        <text class="info-key" x="186" y="662">TITLE</text>
-        <text class="bottom-title" x="606" y="685" text-anchor="middle">方法与证据拆解</text>
-        <text class="info-key" x="1050" y="662">NUMBER</text>
-        <text class="bottom-number" x="1050" y="686">3 / 4</text>
+        <rect class="info-bg" x="24" y="708" width="1154" height="56"/>
+        <line class="info-line" x1="24" y1="708" x2="1178" y2="708"/>
+        <line class="info-line" x1="174" y1="708" x2="174" y2="764"/>
+        <line class="info-line" x1="1038" y1="708" x2="1038" y2="764"/>
+        <text class="info-key" x="34" y="724">NODE</text>
+        <text class="bottom-node" x="34" y="750">A3</text>
+        <text class="info-key" x="186" y="724">TITLE</text>
+        <text class="bottom-title" x="606" y="747" text-anchor="middle">方法与证据拆解</text>
+        <text class="info-key" x="1050" y="724">NUMBER</text>
+        <text class="bottom-number" x="1050" y="748">3 / 4</text>
       </g>
-          <rect class="frame-outer" x="18" y="18" width="1166" height="690"/>
-          <rect class="frame-inner" x="24" y="24" width="1154" height="678"/>
+          <rect class="frame-outer" x="18" y="18" width="1166" height="752"/>
+          <rect class="frame-inner" x="24" y="24" width="1154" height="740"/>
 
           <g class="activities">
       <g class="activity" data-tone="0" data-activity-id="design" data-number="A31" data-label="识别研究设计" tabindex="0" role="button" aria-label="A31 识别研究设计，查看详情">
-        <rect class="activity-box" x="172" y="204" width="164" height="84" rx="3"/>
-        <rect class="activity-edge" x="172" y="204" width="3.5" height="84" rx="1.5"/>
-<text class="activity-label" x="254" y="235.5" text-anchor="middle">识别研究设计</text>
-<text class="activity-note" x="254" y="258.5" text-anchor="middle">明确研究问题、假设、</text><text class="activity-note" x="254" y="270.5" text-anchor="middle">实验设计或论证路线。</text>
-        <text class="activity-number" x="327" y="281" text-anchor="end">A31</text>
+        <rect class="activity-box" x="172" y="206" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="172" y="206" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="254" y="237.5" text-anchor="middle">识别研究设计</text>
+<text class="activity-note" x="254" y="260.5" text-anchor="middle">明确研究问题、假设、</text><text class="activity-note" x="254" y="272.5" text-anchor="middle">实验设计或论证路线。</text>
+        <text class="activity-number" x="327" y="283" text-anchor="end">A31</text>
 
         <title>A31 识别研究设计 — 明确研究问题、假设、实验设计或论证路线。</title>
       </g>
       <g class="activity" data-tone="1" data-activity-id="data" data-number="A32" data-label="追踪数据与样本" tabindex="0" role="button" aria-label="A32 追踪数据与样本，查看详情">
-        <rect class="activity-box" x="400" y="296" width="164" height="84" rx="3"/>
-        <rect class="activity-edge" x="400" y="296" width="3.5" height="84" rx="1.5"/>
-<text class="activity-label" x="482" y="327.5" text-anchor="middle">追踪数据与样本</text>
-<text class="activity-note" x="482" y="350.5" text-anchor="middle">核对数据来源、样本范</text><text class="activity-note" x="482" y="362.5" text-anchor="middle">围、预处理与统计口</text>
-        <text class="activity-number" x="555" y="373" text-anchor="end">A32</text>
+        <rect class="activity-box" x="400" y="298" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="400" y="298" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="482" y="329.5" text-anchor="middle">追踪数据与样本</text>
+<text class="activity-note" x="482" y="352.5" text-anchor="middle">核对数据来源、样本范</text><text class="activity-note" x="482" y="364.5" text-anchor="middle">围、预处理与统计口</text>
+        <text class="activity-number" x="555" y="375" text-anchor="end">A32</text>
 
         <title>A32 追踪数据与样本 — 核对数据来源、样本范围、预处理与统计口径。</title>
       </g>
       <g class="activity" data-tone="2" data-activity-id="evaluate" data-number="A33" data-label="核对结果与证据" tabindex="0" role="button" aria-label="A33 核对结果与证据，查看详情">
-        <rect class="activity-box" x="628" y="388" width="164" height="114" rx="3"/>
-        <rect class="activity-edge" x="628" y="388" width="3.5" height="114" rx="1.5"/>
-<text class="activity-label" x="710" y="434.5" text-anchor="middle">核对结果与证据</text>
-<text class="activity-note" x="710" y="457.5" text-anchor="middle">检查结果、图表和结论</text><text class="activity-note" x="710" y="469.5" text-anchor="middle">是否真正支撑主张，记</text>
-        <text class="activity-number" x="783" y="495" text-anchor="end">A33</text>
+        <rect class="activity-box" x="628" y="390" width="164" height="114" rx="3"/>
+        <rect class="activity-edge" x="628" y="390" width="3.5" height="114" rx="1.5"/>
+<text class="activity-label" x="710" y="436.5" text-anchor="middle">核对结果与证据</text>
+<text class="activity-note" x="710" y="459.5" text-anchor="middle">检查结果、图表和结论</text><text class="activity-note" x="710" y="471.5" text-anchor="middle">是否真正支撑主张，记</text>
+        <text class="activity-number" x="783" y="497" text-anchor="end">A33</text>
 
         <title>A33 核对结果与证据 — 检查结果、图表和结论是否真正支撑主张，记录缺口。</title>
       </g>
       <g class="activity" data-tone="3" data-activity-id="repro" data-number="A34" data-label="评估可复现性" tabindex="0" role="button" aria-label="A34 评估可复现性，查看详情">
-        <rect class="activity-box" x="856" y="510" width="164" height="84" rx="3"/>
-        <rect class="activity-edge" x="856" y="510" width="3.5" height="84" rx="1.5"/>
-<text class="activity-label" x="938" y="541.5" text-anchor="middle">评估可复现性</text>
-<text class="activity-note" x="938" y="564.5" text-anchor="middle">检查代码、数据、超参</text><text class="activity-note" x="938" y="576.5" text-anchor="middle">数与实验设置是否足以</text>
-        <text class="activity-number" x="1011" y="587" text-anchor="end">A34</text>
+        <rect class="activity-box" x="856" y="512" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="856" y="512" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="938" y="543.5" text-anchor="middle">评估可复现性</text>
+<text class="activity-note" x="938" y="566.5" text-anchor="middle">检查代码、数据、超参</text><text class="activity-note" x="938" y="578.5" text-anchor="middle">数与实验设置是否足以</text>
+        <text class="activity-number" x="1011" y="589" text-anchor="end">A34</text>
 
         <title>A34 评估可复现性 — 检查代码、数据、超参数与实验设置是否足以复现。</title>
       </g>
           </g>
 
           <g class="flows">
-      <g class="flow flow-out" data-flow-id="A3-flow-18" data-flow-mode="single" data-flow-from="evaluate">
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-rubric" data-flow-mode="fanout" data-flow-boundary-from="rubric" data-flow-targets="design data evaluate repro">
         <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M792 426 L1178 426" marker-end="url(#arrow-out)"/>
-          <path class="flow-motion" d="M792 426 L1178 426"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A3-flow-18" data-flow-label="方法与证据链" role="button" tabindex="0" aria-label="高亮流：方法与证据链" aria-pressed="false">
-        <rect class="flow-label-hit" x="1094.24" y="406" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-out" x="1168" y="417" text-anchor="end">方法与证据链</text>
-      </g>
-      <g class="flow flow-in" data-flow-id="bundle-input-manuscript" data-flow-mode="fanout" data-flow-targets="design data evaluate">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M24 232 L42 232"/>
-          <path class="flow-motion" d="M24 232 L42 232"/>
-        </g>
-        <g class="flow-segment" data-segment-role="bus" data-segment-targets="data evaluate">
-          <path class="flow-path" d="M42 232 L42 338"/>
-          <path class="flow-motion" d="M42 232 L42 338"/>
-        </g>
-        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evaluate">
-          <path class="flow-path" d="M42 338 L42 456.4"/>
-          <path class="flow-motion" d="M42 338 L42 456.4"/>
-        </g>
-        <g class="flow-segment" data-segment-role="branch" data-segment-targets="design">
-          <path class="flow-path" d="M42 232 L172 232" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M42 232 L172 232"/>
-        </g>
-        <g class="flow-segment" data-segment-role="branch" data-segment-targets="data">
-          <path class="flow-path" d="M42 338 L400 338" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M42 338 L400 338"/>
-        </g>
-        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evaluate">
-          <path class="flow-path" d="M42 456.4 L628 456.4" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M42 456.4 L628 456.4"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="bundle-input-manuscript" data-flow-label="论文全文" role="button" tabindex="0" aria-label="高亮流：论文全文" aria-pressed="false">
-        <rect class="flow-label-hit" x="32" y="211" width="51.84" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="34" y="222" text-anchor="start">论文全文</text>
-      </g>
-      <g class="flow flow-in" data-flow-id="bundle-input-claims" data-flow-mode="fanout" data-flow-targets="design evaluate">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M24 260 L58 260"/>
-          <path class="flow-motion" d="M24 260 L58 260"/>
-        </g>
-        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evaluate">
-          <path class="flow-path" d="M58 260 L58 479.2"/>
-          <path class="flow-motion" d="M58 260 L58 479.2"/>
-        </g>
-        <g class="flow-segment" data-segment-role="branch" data-segment-targets="design">
-          <path class="flow-path" d="M58 260 L172 260" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M58 260 L172 260"/>
-        </g>
-        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evaluate">
-          <path class="flow-path" d="M58 479.2 L628 479.2" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M58 479.2 L628 479.2"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="bundle-input-claims" data-flow-label="主张与贡献" role="button" tabindex="0" aria-label="高亮流：主张与贡献" aria-pressed="false">
-        <rect class="flow-label-hit" x="52" y="239" width="63.8" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="54" y="250" text-anchor="start">主张与贡献</text>
-      </g>
-      <g class="flow flow-ctrl" data-flow-id="bundle-control-rubric" data-flow-mode="fanout" data-flow-targets="design data evaluate repro">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M254 128 L254 142"/>
-          <path class="flow-motion" d="M254 128 L254 142"/>
+          <path class="flow-path" d="M254 128 L254 180"/>
+          <path class="flow-motion" d="M254 128 L254 180"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="data evaluate repro">
-          <path class="flow-path" d="M254 142 L482 142"/>
-          <path class="flow-motion" d="M254 142 L482 142"/>
+          <path class="flow-path" d="M254 180 L482 180"/>
+          <path class="flow-motion" d="M254 180 L482 180"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="evaluate repro">
-          <path class="flow-path" d="M482 142 L710 142"/>
-          <path class="flow-motion" d="M482 142 L710 142"/>
+          <path class="flow-path" d="M482 180 L710 180"/>
+          <path class="flow-motion" d="M482 180 L710 180"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="repro">
-          <path class="flow-path" d="M710 142 L938 142"/>
-          <path class="flow-motion" d="M710 142 L938 142"/>
+          <path class="flow-path" d="M710 180 L938 180"/>
+          <path class="flow-motion" d="M710 180 L938 180"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="design">
-          <path class="flow-path" d="M254 142 L254 204" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M254 142 L254 204"/>
+          <path class="flow-path" d="M254 180 L254 206" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M254 180 L254 206"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="data">
-          <path class="flow-path" d="M482 142 L482 296" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M482 142 L482 296"/>
+          <path class="flow-path" d="M482 180 L482 298" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M482 180 L482 298"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="evaluate">
-          <path class="flow-path" d="M710 142 L710 388" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M710 142 L710 388"/>
+          <path class="flow-path" d="M710 180 L710 390" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M710 180 L710 390"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="repro">
-          <path class="flow-path" d="M938 142 L938 510" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M938 142 L938 510"/>
+          <path class="flow-path" d="M938 180 L938 512" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M938 180 L938 512"/>
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="bundle-control-rubric" data-flow-label="结构分析标准" role="button" tabindex="0" aria-label="高亮流：结构分析标准" aria-pressed="false">
-        <rect class="flow-label-hit" x="258" y="147" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-ctrl" x="260" y="158" text-anchor="start">结构分析标准</text>
+        <rect class="flow-label-hit" x="174.24" y="134" width="75.76" height="16" rx="3"/>
+
+<text class="flow-label flow-label-ctrl" x="248" y="145.5" text-anchor="end">结构分析标准</text>
       </g>
-      <g class="flow flow-mech" data-flow-id="bundle-mechanism-analyst" data-flow-mode="fanout" data-flow-targets="design data evaluate repro">
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-analyst" data-flow-mode="fanout" data-flow-boundary-from="analyst" data-flow-targets="design data evaluate repro">
         <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M254 636 L254 616"/>
-          <path class="flow-motion" d="M254 636 L254 616"/>
+          <path class="flow-path" d="M254 698 L254 624"/>
+          <path class="flow-motion" d="M254 698 L254 624"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="data evaluate repro">
-          <path class="flow-path" d="M254 616 L482 616"/>
-          <path class="flow-motion" d="M254 616 L482 616"/>
+          <path class="flow-path" d="M254 624 L482 624"/>
+          <path class="flow-motion" d="M254 624 L482 624"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="evaluate repro">
-          <path class="flow-path" d="M482 616 L710 616"/>
-          <path class="flow-motion" d="M482 616 L710 616"/>
+          <path class="flow-path" d="M482 624 L710 624"/>
+          <path class="flow-motion" d="M482 624 L710 624"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="repro">
-          <path class="flow-path" d="M710 616 L938 616"/>
-          <path class="flow-motion" d="M710 616 L938 616"/>
+          <path class="flow-path" d="M710 624 L938 624"/>
+          <path class="flow-motion" d="M710 624 L938 624"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="design">
-          <path class="flow-path" d="M254 616 L254 288" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M254 616 L254 288"/>
+          <path class="flow-path" d="M254 624 L254 290" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M254 624 L254 290"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="data">
-          <path class="flow-path" d="M482 616 L482 380" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M482 616 L482 380"/>
+          <path class="flow-path" d="M482 624 L482 382" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M482 624 L482 382"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="evaluate">
-          <path class="flow-path" d="M710 616 L710 502" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M710 616 L710 502"/>
+          <path class="flow-path" d="M710 624 L710 504" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M710 624 L710 504"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="repro">
-          <path class="flow-path" d="M938 616 L938 594" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M938 616 L938 594"/>
+          <path class="flow-path" d="M938 624 L938 596" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M938 624 L938 596"/>
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="bundle-mechanism-analyst" data-flow-label="分析者" role="button" tabindex="0" aria-label="高亮流：分析者" aria-pressed="false">
-        <rect class="flow-label-hit" x="258" y="595" width="39.88" height="16" rx="3"/>
-<text class="flow-label flow-label-mech" x="260" y="606" text-anchor="start">分析者</text>
+        <rect class="flow-label-hit" x="210.12" y="674" width="39.88" height="16" rx="3"/>
+
+<text class="flow-label flow-label-mech" x="248" y="685.5" text-anchor="end">分析者</text>
       </g>
-      <g class="flow flow-out" data-flow-id="bundle-output-evidence_gaps" data-flow-mode="join" data-flow-sources="evaluate repro">
+      <g class="flow flow-in" data-flow-id="bundle-input-manuscript" data-flow-mode="fanout" data-flow-boundary-from="manuscript" data-flow-targets="design data evaluate">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 234 L42 234"/>
+          <path class="flow-motion" d="M24 234 L42 234"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="data evaluate">
+          <path class="flow-path" d="M42 234 L42 340"/>
+          <path class="flow-motion" d="M42 234 L42 340"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evaluate">
+          <path class="flow-path" d="M42 340 L42 412.8"/>
+          <path class="flow-motion" d="M42 340 L42 412.8"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="design">
+          <path class="flow-path" d="M42 234 L172 234" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 234 L172 234"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="data">
+          <path class="flow-path" d="M42 340 L400 340" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 340 L400 340"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evaluate">
+          <path class="flow-path" d="M42 412.8 L628 412.8" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 412.8 L628 412.8"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-input-manuscript" data-flow-label="论文全文" role="button" tabindex="0" aria-label="高亮流：论文全文" aria-pressed="false">
+        <rect class="flow-label-hit" x="30" y="215" width="51.84" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="32" y="226.5" text-anchor="start">论文全文</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="bundle-input-claims" data-flow-mode="fanout" data-flow-boundary-from="claims" data-flow-targets="design evaluate">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 262 L58 262"/>
+          <path class="flow-motion" d="M24 262 L58 262"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="evaluate">
+          <path class="flow-path" d="M58 262 L58 435.6"/>
+          <path class="flow-motion" d="M58 262 L58 435.6"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="design">
+          <path class="flow-path" d="M58 262 L172 262" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M58 262 L172 262"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="evaluate">
+          <path class="flow-path" d="M58 435.6 L628 435.6" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M58 435.6 L628 435.6"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-input-claims" data-flow-label="主张与贡献" role="button" tabindex="0" aria-label="高亮流：主张与贡献" aria-pressed="false">
+        <rect class="flow-label-hit" x="54" y="243" width="63.8" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="56" y="254.5" text-anchor="start">主张与贡献</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A3-flow-18" data-flow-group="evaluate:evidence_chain" data-flow-mode="single" data-flow-boundary-to="evidence_chain" data-flow-from="evaluate">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M792 428 L1178 428" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M792 428 L1178 428"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A3-flow-18" data-flow-group="evaluate:evidence_chain" data-flow-label="方法与证据链" role="button" tabindex="0" aria-label="高亮流：方法与证据链" aria-pressed="false">
+        <rect class="flow-label-hit" x="1094.24" y="409" width="75.76" height="16" rx="3"/>
+
+<text class="flow-label flow-label-out" x="1168" y="420.5" text-anchor="end">方法与证据链</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="bundle-output-evidence_gaps" data-flow-group="evaluate:evidence_gaps" data-flow-mode="join" data-flow-boundary-to="evidence_gaps" data-flow-sources="evaluate repro">
         <g class="flow-segment" data-segment-role="branch" data-segment-sources="evaluate">
-          <path class="flow-path" d="M792 464 L1160 464"/>
-          <path class="flow-motion" d="M792 464 L1160 464"/>
+          <path class="flow-path" d="M792 466 L1160 466"/>
+          <path class="flow-motion" d="M792 466 L1160 466"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-sources="repro">
-          <path class="flow-path" d="M1020 552 L1160 552"/>
-          <path class="flow-motion" d="M1020 552 L1160 552"/>
+          <path class="flow-path" d="M1020 554 L1160 554"/>
+          <path class="flow-motion" d="M1020 554 L1160 554"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-sources="repro">
-          <path class="flow-path" d="M1160 464 L1160 552"/>
-          <path class="flow-motion" d="M1160 464 L1160 552"/>
+          <path class="flow-path" d="M1160 554 L1160 466"/>
+          <path class="flow-motion" d="M1160 554 L1160 466"/>
         </g>
         <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M1160 464 L1178 464" marker-end="url(#arrow-out)"/>
-          <path class="flow-motion" d="M1160 464 L1178 464"/>
+          <path class="flow-path" d="M1160 466 L1178 466" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1160 466 L1178 466"/>
         </g>
       </g>
-      <g class="flow-label-group" data-flow-id="bundle-output-evidence_gaps" data-flow-label="证据缺口" role="button" tabindex="0" aria-label="高亮流：证据缺口" aria-pressed="false">
-        <rect class="flow-label-hit" x="1118.16" y="444" width="51.84" height="16" rx="3"/>
-<text class="flow-label flow-label-out" x="1168" y="455" text-anchor="end">证据缺口</text>
+      <g class="flow-label-group" data-flow-id="bundle-output-evidence_gaps" data-flow-group="evaluate:evidence_gaps" data-flow-label="证据缺口" role="button" tabindex="0" aria-label="高亮流：证据缺口" aria-pressed="false">
+        <rect class="flow-label-hit" x="1118.16" y="447" width="51.84" height="16" rx="3"/>
+
+<text class="flow-label flow-label-out" x="1168" y="458.5" text-anchor="end">证据缺口</text>
       </g>
-      <g class="flow flow-in" data-flow-id="bundle-internal-design.design_summary" data-flow-mode="fanout" data-flow-targets="evaluate repro" data-flow-sources="design">
+      <g class="flow flow-in" data-flow-id="bundle-internal-design.design_summary" data-flow-group="design:design_summary" data-flow-mode="fanout" data-flow-targets="evaluate repro" data-flow-sources="design">
         <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M336 246 L348 246 L348 158"/>
-          <path class="flow-motion" d="M336 246 L348 246 L348 158"/>
+          <path class="flow-path" d="M336 248 L352 248"/>
+          <path class="flow-motion" d="M336 248 L352 248"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="evaluate repro">
-          <path class="flow-path" d="M348 158 L616 158"/>
-          <path class="flow-motion" d="M348 158 L616 158"/>
+          <path class="flow-path" d="M352 248 L606.67 248"/>
+          <path class="flow-motion" d="M352 248 L606.67 248"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="repro">
-          <path class="flow-path" d="M616 158 L844 158"/>
-          <path class="flow-motion" d="M616 158 L844 158"/>
+          <path class="flow-path" d="M606.67 248 L834.67 248"/>
+          <path class="flow-motion" d="M606.67 248 L834.67 248"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="evaluate" data-segment-sources="design">
-          <path class="flow-path" d="M616 158 L616 410.8 L628 410.8" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M616 158 L616 410.8 L628 410.8"/>
+          <path class="flow-path" d="M606.67 248 L606.67 458.4 L628 458.4" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M606.67 248 L606.67 458.4 L628 458.4"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="repro" data-segment-sources="design">
-          <path class="flow-path" d="M844 158 L844 538 L856 538" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M844 158 L844 538 L856 538"/>
+          <path class="flow-path" d="M834.67 248 L834.67 540 L856 540" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M834.67 248 L834.67 540 L856 540"/>
         </g>
       </g>
-      <g class="flow-label-group" data-flow-id="bundle-internal-design.design_summary" data-flow-label="研究设计摘要" role="button" tabindex="0" aria-label="高亮流：研究设计摘要" aria-pressed="false">
-        <rect class="flow-label-hit" x="558.12" y="138" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="596" y="149" text-anchor="middle">研究设计摘要</text>
+      <g class="flow-label-group" data-flow-id="bundle-internal-design.design_summary" data-flow-group="design:design_summary" data-flow-label="研究设计摘要" role="button" tabindex="0" aria-label="高亮流：研究设计摘要" aria-pressed="false">
+        <rect class="flow-label-hit" x="362.12" y="229" width="75.76" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="400" y="240.5" text-anchor="middle">研究设计摘要</text>
       </g>
-      <g class="flow flow-in" data-flow-id="bundle-internal-data.data_profile" data-flow-mode="fanout" data-flow-targets="evaluate repro" data-flow-sources="data">
+      <g class="flow flow-in" data-flow-id="bundle-internal-data.data_profile" data-flow-group="data:data_profile" data-flow-mode="fanout" data-flow-targets="evaluate repro" data-flow-sources="data">
         <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M564 338 L576 338 L576 250"/>
-          <path class="flow-motion" d="M564 338 L576 338 L576 250"/>
+          <path class="flow-path" d="M564 340 L580 340"/>
+          <path class="flow-motion" d="M564 340 L580 340"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="evaluate repro">
-          <path class="flow-path" d="M576 250 L616 250"/>
-          <path class="flow-motion" d="M576 250 L616 250"/>
+          <path class="flow-path" d="M580 340 L585.33 340"/>
+          <path class="flow-motion" d="M580 340 L585.33 340"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="repro">
-          <path class="flow-path" d="M616 250 L844 250"/>
-          <path class="flow-motion" d="M616 250 L844 250"/>
+          <path class="flow-path" d="M585.33 340 L813.33 340"/>
+          <path class="flow-motion" d="M585.33 340 L813.33 340"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="evaluate" data-segment-sources="data">
-          <path class="flow-path" d="M616 250 L616 433.6 L628 433.6" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M616 250 L616 433.6 L628 433.6"/>
+          <path class="flow-path" d="M585.33 340 L585.33 481.2 L628 481.2" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M585.33 340 L585.33 481.2 L628 481.2"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="repro" data-segment-sources="data">
-          <path class="flow-path" d="M844 250 L844 566 L856 566" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M844 250 L844 566 L856 566"/>
+          <path class="flow-path" d="M813.33 340 L813.33 568 L856 568" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M813.33 340 L813.33 568 L856 568"/>
         </g>
       </g>
-      <g class="flow-label-group" data-flow-id="bundle-internal-data.data_profile" data-flow-label="数据与样本画像" role="button" tabindex="0" aria-label="高亮流：数据与样本画像" aria-pressed="false">
-        <rect class="flow-label-hit" x="666.14" y="230" width="87.72" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="710" y="241" text-anchor="middle">数据与样本画像</text>
+      <g class="flow-label-group" data-flow-id="bundle-internal-data.data_profile" data-flow-group="data:data_profile" data-flow-label="数据与样本画像" role="button" tabindex="0" aria-label="高亮流：数据与样本画像" aria-pressed="false">
+        <rect class="flow-label-hit" x="610" y="321" width="87.72" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="612" y="332.5" text-anchor="start">数据与样本画像</text>
       </g>
           </g>
         </g>
       </g>
     </svg></template>
-<template data-node="A4"><svg class="diagram" viewBox="0 0 1202 720" data-sheet-width="1202" data-sheet-height="720" data-idef0-node="A4" role="img" aria-labelledby="idef0-title idef0-desc">
+<template data-node="A4"><svg class="diagram" viewBox="0 0 1202 800" data-sheet-width="1202" data-sheet-height="800" data-idef0-node="A4" role="img" aria-labelledby="idef0-title idef0-desc">
       <title id="idef0-title">A4 章节结构拆解</title>
       <desc id="idef0-desc">IDEF0 功能分解图：章节结构拆解。4 个活动。双击可拆解的活动打开下一层。</desc>
       <defs>
@@ -1697,7 +1792,7 @@ kbd {
       </defs>
       <g class="viewport" id="viewport">
         <g class="sheet">
-          <rect class="sheet-bg" x="12" y="12" width="1178" height="696" rx="8"/>
+          <rect class="sheet-bg" x="12" y="12" width="1178" height="776" rx="8"/>
           <g class="info-block top-info">
         <rect class="info-bg" x="24" y="24" width="1154" height="94"/>
         <line class="info-line" x1="24" y1="24" x2="24" y2="54"/><g class="info-cell">
@@ -1739,256 +1834,271 @@ kbd {
         </g>
         <line class="info-line" x1="24" y1="84" x2="1178" y2="84"/>
         <text class="info-key" x="34" y="97">STATUS</text>
-        <g class="status-chip" transform="translate(86 92)">
+        <g class="status-chip" data-status="WORKING" transform="translate(86 92)" role="button" tabindex="0" aria-label="状态 WORKING：查看定义与历史" aria-pressed="false">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">WORKING</text>
-          </g><g class="status-chip is-active" transform="translate(194 92)">
+          </g><g class="status-chip is-active" data-status="DRAFT" transform="translate(194 92)" role="button" tabindex="0" aria-label="状态 DRAFT：查看定义与历史" aria-pressed="true">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">DRAFT</text>
-          </g><g class="status-chip" transform="translate(302 92)">
+          </g><g class="status-chip" data-status="RECOMMENDED" transform="translate(302 92)" role="button" tabindex="0" aria-label="状态 RECOMMENDED：查看定义与历史" aria-pressed="false">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">RECOMMENDED</text>
-          </g><g class="status-chip" transform="translate(410 92)">
+          </g><g class="status-chip" data-status="PUBLICATION" transform="translate(410 92)" role="button" tabindex="0" aria-label="状态 PUBLICATION：查看定义与历史" aria-pressed="false">
             <rect class="status-chip-box" width="100" height="19" rx="3"/>
             <text class="status-chip-text" x="50" y="13" text-anchor="middle">PUBLICATION</text>
           </g>
         <text class="info-key" x="1168" y="97" text-anchor="end">SHEET 4 / 4</text>
       </g>
           <g class="info-block bottom-info">
-        <rect class="info-bg" x="24" y="640" width="1154" height="56"/>
-        <line class="info-line" x1="24" y1="640" x2="1178" y2="640"/>
-        <line class="info-line" x1="174" y1="640" x2="174" y2="696"/>
-        <line class="info-line" x1="1038" y1="640" x2="1038" y2="696"/>
-        <text class="info-key" x="34" y="656">NODE</text>
-        <text class="bottom-node" x="34" y="682">A4</text>
-        <text class="info-key" x="186" y="656">TITLE</text>
-        <text class="bottom-title" x="606" y="679" text-anchor="middle">章节结构拆解</text>
-        <text class="info-key" x="1050" y="656">NUMBER</text>
-        <text class="bottom-number" x="1050" y="680">4 / 4</text>
+        <rect class="info-bg" x="24" y="720" width="1154" height="56"/>
+        <line class="info-line" x1="24" y1="720" x2="1178" y2="720"/>
+        <line class="info-line" x1="174" y1="720" x2="174" y2="776"/>
+        <line class="info-line" x1="1038" y1="720" x2="1038" y2="776"/>
+        <text class="info-key" x="34" y="736">NODE</text>
+        <text class="bottom-node" x="34" y="762">A4</text>
+        <text class="info-key" x="186" y="736">TITLE</text>
+        <text class="bottom-title" x="606" y="759" text-anchor="middle">章节结构拆解</text>
+        <text class="info-key" x="1050" y="736">NUMBER</text>
+        <text class="bottom-number" x="1050" y="760">4 / 4</text>
       </g>
-          <rect class="frame-outer" x="18" y="18" width="1166" height="684"/>
-          <rect class="frame-inner" x="24" y="24" width="1154" height="672"/>
+          <rect class="frame-outer" x="18" y="18" width="1166" height="764"/>
+          <rect class="frame-inner" x="24" y="24" width="1154" height="752"/>
 
           <g class="activities">
       <g class="activity" data-tone="0" data-activity-id="intro" data-number="A41" data-label="拆解摘要与引言" tabindex="0" role="button" aria-label="A41 拆解摘要与引言，查看详情">
-        <rect class="activity-box" x="172" y="204" width="164" height="84" rx="3"/>
-        <rect class="activity-edge" x="172" y="204" width="3.5" height="84" rx="1.5"/>
-<text class="activity-label" x="254" y="235.5" text-anchor="middle">拆解摘要与引言</text>
-<text class="activity-note" x="254" y="258.5" text-anchor="middle">检查问题、缺口、贡献</text><text class="activity-note" x="254" y="270.5" text-anchor="middle">和路线图是否在引言中</text>
-        <text class="activity-number" x="327" y="281" text-anchor="end">A41</text>
+        <rect class="activity-box" x="172" y="224" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="172" y="224" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="254" y="255.5" text-anchor="middle">拆解摘要与引言</text>
+<text class="activity-note" x="254" y="278.5" text-anchor="middle">检查问题、缺口、贡献</text><text class="activity-note" x="254" y="290.5" text-anchor="middle">和路线图是否在引言中</text>
+        <text class="activity-number" x="327" y="301" text-anchor="end">A41</text>
 
         <title>A41 拆解摘要与引言 — 检查问题、缺口、贡献和路线图是否在引言中闭合。</title>
       </g>
       <g class="activity" data-tone="1" data-activity-id="related" data-number="A42" data-label="拆解相关工作与定位" tabindex="0" role="button" aria-label="A42 拆解相关工作与定位，查看详情">
-        <rect class="activity-box" x="400" y="296" width="164" height="84" rx="3"/>
-        <rect class="activity-edge" x="400" y="296" width="3.5" height="84" rx="1.5"/>
-<text class="activity-label" x="482" y="327.5" text-anchor="middle">拆解相关工作与定位</text>
-<text class="activity-note" x="482" y="350.5" text-anchor="middle">检查相关工作是否覆盖</text><text class="activity-note" x="482" y="362.5" text-anchor="middle">关键文献，并清楚标出</text>
-        <text class="activity-number" x="555" y="373" text-anchor="end">A42</text>
+        <rect class="activity-box" x="400" y="316" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="400" y="316" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="482" y="347.5" text-anchor="middle">拆解相关工作与定位</text>
+<text class="activity-note" x="482" y="370.5" text-anchor="middle">检查相关工作是否覆盖</text><text class="activity-note" x="482" y="382.5" text-anchor="middle">关键文献，并清楚标出</text>
+        <text class="activity-number" x="555" y="393" text-anchor="end">A42</text>
 
         <title>A42 拆解相关工作与定位 — 检查相关工作是否覆盖关键文献，并清楚标出本文差异。</title>
       </g>
       <g class="activity" data-tone="2" data-activity-id="body" data-number="A43" data-label="拆解主体章节与结论" tabindex="0" role="button" aria-label="A43 拆解主体章节与结论，查看详情">
-        <rect class="activity-box" x="628" y="388" width="164" height="84" rx="3"/>
-        <rect class="activity-edge" x="628" y="388" width="3.5" height="84" rx="1.5"/>
-<text class="activity-label" x="710" y="419.5" text-anchor="middle">拆解主体章节与结论</text>
-<text class="activity-note" x="710" y="442.5" text-anchor="middle">检查方法、实验、讨</text><text class="activity-note" x="710" y="454.5" text-anchor="middle">论、结论的章节职责与</text>
-        <text class="activity-number" x="783" y="465" text-anchor="end">A43</text>
+        <rect class="activity-box" x="628" y="408" width="164" height="84" rx="3"/>
+        <rect class="activity-edge" x="628" y="408" width="3.5" height="84" rx="1.5"/>
+<text class="activity-label" x="710" y="439.5" text-anchor="middle">拆解主体章节与结论</text>
+<text class="activity-note" x="710" y="462.5" text-anchor="middle">检查方法、实验、讨</text><text class="activity-note" x="710" y="474.5" text-anchor="middle">论、结论的章节职责与</text>
+        <text class="activity-number" x="783" y="485" text-anchor="end">A43</text>
 
         <title>A43 拆解主体章节与结论 — 检查方法、实验、讨论、结论的章节职责与证据落点。</title>
       </g>
       <g class="activity" data-tone="3" data-activity-id="coherence" data-number="A44" data-label="检查章节衔接" tabindex="0" role="button" aria-label="A44 检查章节衔接，查看详情">
-        <rect class="activity-box" x="856" y="480" width="164" height="90" rx="3"/>
-        <rect class="activity-edge" x="856" y="480" width="3.5" height="90" rx="1.5"/>
-<text class="activity-label" x="938" y="514.5" text-anchor="middle">检查章节衔接</text>
-<text class="activity-note" x="938" y="537.5" text-anchor="middle">检查章节之间的过渡、</text><text class="activity-note" x="938" y="549.5" text-anchor="middle">回收和论证连贯性。</text>
-        <text class="activity-number" x="1011" y="563" text-anchor="end">A44</text>
+        <rect class="activity-box" x="856" y="500" width="164" height="90" rx="3"/>
+        <rect class="activity-edge" x="856" y="500" width="3.5" height="90" rx="1.5"/>
+<text class="activity-label" x="938" y="534.5" text-anchor="middle">检查章节衔接</text>
+<text class="activity-note" x="938" y="557.5" text-anchor="middle">检查章节之间的过渡、</text><text class="activity-note" x="938" y="569.5" text-anchor="middle">回收和论证连贯性。</text>
+        <text class="activity-number" x="1011" y="583" text-anchor="end">A44</text>
 
         <title>A44 检查章节衔接 — 检查章节之间的过渡、回收和论证连贯性。</title>
       </g>
           </g>
 
           <g class="flows">
-      <g class="flow flow-in" data-flow-id="A4-flow-4" data-flow-mode="single" data-flow-to="intro">
+      <g class="flow flow-ctrl" data-flow-id="bundle-control-venue" data-flow-mode="fanout" data-flow-boundary-from="venue" data-flow-targets="intro related body">
         <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M24 260 L172 260" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M24 260 L172 260"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A4-flow-4" data-flow-label="论文元信息" role="button" tabindex="0" aria-label="高亮流：论文元信息" aria-pressed="false">
-        <rect class="flow-label-hit" x="52" y="240" width="63.8" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="54" y="251" text-anchor="start">论文元信息</text>
-      </g>
-      <g class="flow flow-ctrl" data-flow-id="A4-flow-12" data-flow-mode="single" data-flow-to="coherence">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M938 128 L938 480" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M938 128 L938 480"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A4-flow-12" data-flow-label="结构分析标准" role="button" tabindex="0" aria-label="高亮流：结构分析标准" aria-pressed="false">
-        <rect class="flow-label-hit" x="943" y="131" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-ctrl" x="945" y="142" text-anchor="start">结构分析标准</text>
-      </g>
-      <g class="flow flow-out" data-flow-id="A4-flow-16" data-flow-mode="single" data-flow-from="coherence">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M1020 510 L1178 510" marker-end="url(#arrow-out)"/>
-          <path class="flow-motion" d="M1020 510 L1178 510"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A4-flow-16" data-flow-label="章节功能图" role="button" tabindex="0" aria-label="高亮流：章节功能图" aria-pressed="false">
-        <rect class="flow-label-hit" x="1106.2" y="490" width="63.8" height="16" rx="3"/>
-<text class="flow-label flow-label-out" x="1168" y="501" text-anchor="end">章节功能图</text>
-      </g>
-      <g class="flow flow-out" data-flow-id="A4-flow-17" data-flow-mode="single" data-flow-from="coherence">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M1020 540 L1178 540" marker-end="url(#arrow-out)"/>
-          <path class="flow-motion" d="M1020 540 L1178 540"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A4-flow-17" data-flow-label="结构问题" role="button" tabindex="0" aria-label="高亮流：结构问题" aria-pressed="false">
-        <rect class="flow-label-hit" x="1118.16" y="520" width="51.84" height="16" rx="3"/>
-<text class="flow-label flow-label-out" x="1168" y="531" text-anchor="end">结构问题</text>
-      </g>
-      <g class="flow flow-in" data-flow-id="A4-flow-13" data-flow-mode="single" data-flow-from="intro" data-flow-to="coherence">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M336 246 L348 246 L348 158 L844 158 L844 502.5 L856 502.5" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M336 246 L348 246 L348 158 L844 158 L844 502.5 L856 502.5"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A4-flow-13" data-flow-label="引言功能图" role="button" tabindex="0" aria-label="高亮流：引言功能图" aria-pressed="false">
-        <rect class="flow-label-hit" x="564.1" y="170" width="63.8" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="596" y="181" text-anchor="middle">引言功能图</text>
-      </g>
-      <g class="flow flow-in" data-flow-id="A4-flow-14" data-flow-mode="single" data-flow-from="related" data-flow-to="coherence">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M564 338 L576 338 L576 250 L844 250 L844 525 L856 525" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M564 338 L576 338 L576 250 L844 250 L844 525 L856 525"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A4-flow-14" data-flow-label="相关工作定位图" role="button" tabindex="0" aria-label="高亮流：相关工作定位图" aria-pressed="false">
-        <rect class="flow-label-hit" x="580" y="318" width="87.72" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="582" y="329" text-anchor="start">相关工作定位图</text>
-      </g>
-      <g class="flow flow-in" data-flow-id="A4-flow-15" data-flow-mode="single" data-flow-from="body" data-flow-to="coherence">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M792 430 L810 430 L810 547.5 L856 547.5" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M792 430 L810 430 L810 547.5 L856 547.5"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="A4-flow-15" data-flow-label="主体章节功能图" role="button" tabindex="0" aria-label="高亮流：主体章节功能图" aria-pressed="false">
-        <rect class="flow-label-hit" x="714.28" y="482.75" width="87.72" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="800" y="493.75" text-anchor="end">主体章节功能图</text>
-      </g>
-      <g class="flow flow-in" data-flow-id="bundle-input-manuscript" data-flow-mode="fanout" data-flow-targets="intro related body">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M24 232 L42 232"/>
-          <path class="flow-motion" d="M24 232 L42 232"/>
+          <path class="flow-path" d="M254 128 L254 180"/>
+          <path class="flow-motion" d="M254 128 L254 180"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="related body">
-          <path class="flow-path" d="M42 232 L42 338"/>
-          <path class="flow-motion" d="M42 232 L42 338"/>
+          <path class="flow-path" d="M254 180 L482 180"/>
+          <path class="flow-motion" d="M254 180 L482 180"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="body">
-          <path class="flow-path" d="M42 338 L42 430"/>
-          <path class="flow-motion" d="M42 338 L42 430"/>
+          <path class="flow-path" d="M482 180 L710 180"/>
+          <path class="flow-motion" d="M482 180 L710 180"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="intro">
-          <path class="flow-path" d="M42 232 L172 232" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M42 232 L172 232"/>
+          <path class="flow-path" d="M254 180 L254 224" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M254 180 L254 224"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="related">
-          <path class="flow-path" d="M42 338 L400 338" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M42 338 L400 338"/>
+          <path class="flow-path" d="M482 180 L482 316" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M482 180 L482 316"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="body">
-          <path class="flow-path" d="M42 430 L628 430" marker-end="url(#arrow-in)"/>
-          <path class="flow-motion" d="M42 430 L628 430"/>
-        </g>
-      </g>
-      <g class="flow-label-group" data-flow-id="bundle-input-manuscript" data-flow-label="论文全文" role="button" tabindex="0" aria-label="高亮流：论文全文" aria-pressed="false">
-        <rect class="flow-label-hit" x="32" y="211" width="51.84" height="16" rx="3"/>
-<text class="flow-label flow-label-in" x="34" y="222" text-anchor="start">论文全文</text>
-      </g>
-      <g class="flow flow-ctrl" data-flow-id="bundle-control-venue" data-flow-mode="fanout" data-flow-targets="intro related body">
-        <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M254 128 L254 142"/>
-          <path class="flow-motion" d="M254 128 L254 142"/>
-        </g>
-        <g class="flow-segment" data-segment-role="bus" data-segment-targets="related body">
-          <path class="flow-path" d="M254 142 L482 142"/>
-          <path class="flow-motion" d="M254 142 L482 142"/>
-        </g>
-        <g class="flow-segment" data-segment-role="bus" data-segment-targets="body">
-          <path class="flow-path" d="M482 142 L710 142"/>
-          <path class="flow-motion" d="M482 142 L710 142"/>
-        </g>
-        <g class="flow-segment" data-segment-role="branch" data-segment-targets="intro">
-          <path class="flow-path" d="M254 142 L254 204" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M254 142 L254 204"/>
-        </g>
-        <g class="flow-segment" data-segment-role="branch" data-segment-targets="related">
-          <path class="flow-path" d="M482 142 L482 296" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M482 142 L482 296"/>
-        </g>
-        <g class="flow-segment" data-segment-role="branch" data-segment-targets="body">
-          <path class="flow-path" d="M710 142 L710 388" marker-end="url(#arrow-ctrl)"/>
-          <path class="flow-motion" d="M710 142 L710 388"/>
+          <path class="flow-path" d="M710 180 L710 408" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M710 180 L710 408"/>
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="bundle-control-venue" data-flow-label="目标期刊规范" role="button" tabindex="0" aria-label="高亮流：目标期刊规范" aria-pressed="false">
-        <rect class="flow-label-hit" x="258" y="147" width="75.76" height="16" rx="3"/>
-<text class="flow-label flow-label-ctrl" x="260" y="158" text-anchor="start">目标期刊规范</text>
+        <rect class="flow-label-hit" x="174.24" y="134" width="75.76" height="16" rx="3"/>
+
+<text class="flow-label flow-label-ctrl" x="248" y="145.5" text-anchor="end">目标期刊规范</text>
       </g>
-      <g class="flow flow-mech" data-flow-id="bundle-mechanism-template" data-flow-mode="fanout" data-flow-targets="intro body">
+      <g class="flow flow-ctrl" data-flow-id="A4-flow-12" data-flow-mode="single" data-flow-boundary-from="rubric" data-flow-to="coherence">
         <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M254 630 L254 592"/>
-          <path class="flow-motion" d="M254 630 L254 592"/>
+          <path class="flow-path" d="M938 128 L938 198"/>
+          <path class="flow-motion" d="M938 128 L938 198"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="coherence">
+          <path class="flow-path" d="M938 198 L938 500" marker-end="url(#arrow-ctrl)"/>
+          <path class="flow-motion" d="M938 198 L938 500"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-12" data-flow-label="结构分析标准" role="button" tabindex="0" aria-label="高亮流：结构分析标准" aria-pressed="false">
+        <rect class="flow-label-hit" x="858.24" y="134" width="75.76" height="16" rx="3"/>
+
+<text class="flow-label flow-label-ctrl" x="932" y="145.5" text-anchor="end">结构分析标准</text>
+      </g>
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-template" data-flow-mode="fanout" data-flow-boundary-from="template" data-flow-targets="intro body">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M254 710 L254 618"/>
+          <path class="flow-motion" d="M254 710 L254 618"/>
         </g>
         <g class="flow-segment" data-segment-role="bus" data-segment-targets="body">
-          <path class="flow-path" d="M254 592 L710 592"/>
-          <path class="flow-motion" d="M254 592 L710 592"/>
+          <path class="flow-path" d="M254 618 L710 618"/>
+          <path class="flow-motion" d="M254 618 L710 618"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="intro">
-          <path class="flow-path" d="M254 592 L254 288" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M254 592 L254 288"/>
+          <path class="flow-path" d="M254 618 L254 308" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M254 618 L254 308"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="body">
-          <path class="flow-path" d="M710 592 L710 472" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M710 592 L710 472"/>
+          <path class="flow-path" d="M710 618 L710 492" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M710 618 L710 492"/>
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="bundle-mechanism-template" data-flow-label="拆解模板" role="button" tabindex="0" aria-label="高亮流：拆解模板" aria-pressed="false">
-        <rect class="flow-label-hit" x="258" y="605" width="51.84" height="16" rx="3"/>
-<text class="flow-label flow-label-mech" x="260" y="616" text-anchor="start">拆解模板</text>
+        <rect class="flow-label-hit" x="198.16" y="686" width="51.84" height="16" rx="3"/>
+
+<text class="flow-label flow-label-mech" x="248" y="697.5" text-anchor="end">拆解模板</text>
       </g>
-      <g class="flow flow-mech" data-flow-id="bundle-mechanism-analyst" data-flow-mode="fanout" data-flow-targets="related coherence">
+      <g class="flow flow-mech" data-flow-id="bundle-mechanism-analyst" data-flow-mode="fanout" data-flow-boundary-from="analyst" data-flow-targets="related coherence">
         <g class="flow-segment" data-segment-role="shared">
-          <path class="flow-path" d="M482 630 L482 610"/>
-          <path class="flow-motion" d="M482 630 L482 610"/>
+          <path class="flow-path" d="M938 710 L938 636"/>
+          <path class="flow-motion" d="M938 710 L938 636"/>
         </g>
-        <g class="flow-segment" data-segment-role="bus" data-segment-targets="coherence">
-          <path class="flow-path" d="M482 610 L938 610"/>
-          <path class="flow-motion" d="M482 610 L938 610"/>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="related">
+          <path class="flow-path" d="M938 636 L482 636"/>
+          <path class="flow-motion" d="M938 636 L482 636"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="related">
-          <path class="flow-path" d="M482 610 L482 380" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M482 610 L482 380"/>
+          <path class="flow-path" d="M482 636 L482 400" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M482 636 L482 400"/>
         </g>
         <g class="flow-segment" data-segment-role="branch" data-segment-targets="coherence">
-          <path class="flow-path" d="M938 610 L938 570" marker-end="url(#arrow-mech)"/>
-          <path class="flow-motion" d="M938 610 L938 570"/>
+          <path class="flow-path" d="M938 636 L938 590" marker-end="url(#arrow-mech)"/>
+          <path class="flow-motion" d="M938 636 L938 590"/>
         </g>
       </g>
       <g class="flow-label-group" data-flow-id="bundle-mechanism-analyst" data-flow-label="分析者" role="button" tabindex="0" aria-label="高亮流：分析者" aria-pressed="false">
-        <rect class="flow-label-hit" x="486" y="591" width="39.88" height="16" rx="3"/>
-<text class="flow-label flow-label-mech" x="488" y="602" text-anchor="start">分析者</text>
+        <rect class="flow-label-hit" x="894.12" y="686" width="39.88" height="16" rx="3"/>
+
+<text class="flow-label flow-label-mech" x="932" y="697.5" text-anchor="end">分析者</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A4-flow-4" data-flow-mode="single" data-flow-boundary-from="metadata" data-flow-to="intro">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 280 L172 280" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M24 280 L172 280"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-4" data-flow-label="论文元信息" role="button" tabindex="0" aria-label="高亮流：论文元信息" aria-pressed="false">
+        <rect class="flow-label-hit" x="54" y="261" width="63.8" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="56" y="272.5" text-anchor="start">论文元信息</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="bundle-input-manuscript" data-flow-mode="fanout" data-flow-boundary-from="manuscript" data-flow-targets="intro related body">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M24 252 L42 252"/>
+          <path class="flow-motion" d="M24 252 L42 252"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="related body">
+          <path class="flow-path" d="M42 252 L42 358"/>
+          <path class="flow-motion" d="M42 252 L42 358"/>
+        </g>
+        <g class="flow-segment" data-segment-role="bus" data-segment-targets="body">
+          <path class="flow-path" d="M42 358 L42 450"/>
+          <path class="flow-motion" d="M42 358 L42 450"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="intro">
+          <path class="flow-path" d="M42 252 L172 252" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 252 L172 252"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="related">
+          <path class="flow-path" d="M42 358 L400 358" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 358 L400 358"/>
+        </g>
+        <g class="flow-segment" data-segment-role="branch" data-segment-targets="body">
+          <path class="flow-path" d="M42 450 L628 450" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M42 450 L628 450"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="bundle-input-manuscript" data-flow-label="论文全文" role="button" tabindex="0" aria-label="高亮流：论文全文" aria-pressed="false">
+        <rect class="flow-label-hit" x="30" y="233" width="51.84" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="32" y="244.5" text-anchor="start">论文全文</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A4-flow-16" data-flow-group="coherence:section_map" data-flow-mode="single" data-flow-boundary-to="section_map" data-flow-from="coherence">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1020 530 L1178 530" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1020 530 L1178 530"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-16" data-flow-group="coherence:section_map" data-flow-label="章节功能图" role="button" tabindex="0" aria-label="高亮流：章节功能图" aria-pressed="false">
+        <rect class="flow-label-hit" x="1106.2" y="511" width="63.8" height="16" rx="3"/>
+
+<text class="flow-label flow-label-out" x="1168" y="522.5" text-anchor="end">章节功能图</text>
+      </g>
+      <g class="flow flow-out" data-flow-id="A4-flow-17" data-flow-group="coherence:structure_issues" data-flow-mode="single" data-flow-boundary-to="structure_issues" data-flow-from="coherence">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M1020 560 L1178 560" marker-end="url(#arrow-out)"/>
+          <path class="flow-motion" d="M1020 560 L1178 560"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-17" data-flow-group="coherence:structure_issues" data-flow-label="结构问题" role="button" tabindex="0" aria-label="高亮流：结构问题" aria-pressed="false">
+        <rect class="flow-label-hit" x="1118.16" y="541" width="51.84" height="16" rx="3"/>
+
+<text class="flow-label flow-label-out" x="1168" y="552.5" text-anchor="end">结构问题</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A4-flow-15" data-flow-group="body:body_map" data-flow-mode="single" data-flow-from="body" data-flow-to="coherence">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M792 450 L808 450 L808 567.5 L856 567.5" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M792 450 L808 450 L808 567.5 L856 567.5"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-15" data-flow-group="body:body_map" data-flow-label="主体章节功能图" role="button" tabindex="0" aria-label="高亮流：主体章节功能图" aria-pressed="false">
+        <rect class="flow-label-hit" x="846" y="431" width="87.72" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="848" y="442.5" text-anchor="start">主体章节功能图</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A4-flow-13" data-flow-group="intro:intro_map" data-flow-mode="single" data-flow-from="intro" data-flow-to="coherence">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M336 266 L840 266 L840 522.5 L856 522.5" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M336 266 L840 266 L840 522.5 L856 522.5"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-13" data-flow-group="intro:intro_map" data-flow-label="引言功能图" role="button" tabindex="0" aria-label="高亮流：引言功能图" aria-pressed="false">
+        <rect class="flow-label-hit" x="556.1" y="247" width="63.8" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="588" y="258.5" text-anchor="middle">引言功能图</text>
+      </g>
+      <g class="flow flow-in" data-flow-id="A4-flow-14" data-flow-group="related:related_map" data-flow-mode="single" data-flow-from="related" data-flow-to="coherence">
+        <g class="flow-segment" data-segment-role="shared">
+          <path class="flow-path" d="M564 358 L824 358 L824 545 L856 545" marker-end="url(#arrow-in)"/>
+          <path class="flow-motion" d="M564 358 L824 358 L824 545 L856 545"/>
+        </g>
+      </g>
+      <g class="flow-label-group" data-flow-id="A4-flow-14" data-flow-group="related:related_map" data-flow-label="相关工作定位图" role="button" tabindex="0" aria-label="高亮流：相关工作定位图" aria-pressed="false">
+        <rect class="flow-label-hit" x="602.14" y="339" width="87.72" height="16" rx="3"/>
+
+<text class="flow-label flow-label-in" x="646" y="350.5" text-anchor="middle">相关工作定位图</text>
       </g>
           </g>
         </g>
       </g>
     </svg></template>
 
-<script type="application/json" id="idef0-bundle-data">{"modelTitle":"论文结构拆解分析","meta":{"title":"论文结构拆解分析","subtitle":"从投稿作者视角拆解论文的论证与章节结构","locale":"zh-CN","project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true,"node":"A-0","pageCount":4,"activityCount":13,"depth":3},"stats":{"pages":4,"activities":13,"diagrams":3},"initial":"A-0","tree":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","depth":0,"activities":1,"decomposed":1},{"node":"A0","title":"论文结构拆解","file":"#/A0","depth":1,"activities":5,"decomposed":2},{"node":"A3","title":"方法与证据拆解","file":"#/A3","depth":2,"activities":4,"decomposed":0},{"node":"A4","title":"章节结构拆解","file":"#/A4","depth":2,"activities":4,"decomposed":0}],"pages":{"A-0":{"schema":"idef0-page/1","file":"#/A-0","node":"A-0","title":"论文结构拆解分析","note":"从投稿作者视角拆解论文的论证与章节结构","modelTitle":"论文结构拆解分析","meta":{"project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","href":"#/A-0","current":true}],"parent":null,"tree":[],"stats":{"pages":4,"activities":13,"diagrams":3},"layout":{"width":1060,"height":534,"activities":1,"flows":9},"activities":[{"id":"a0","number":"A0","label":"论文结构拆解分析","note":"以目标期刊规范和结构分析标准为约束，把论文拆成可检查的结构单元。","page":"#/A0","pageNode":"A0","ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"reviews","label":"已有评审意见","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]},{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"structure_report","label":"结构拆解报告","note":"","links":["输出到上层边界"]},{"id":"issues","label":"问题清单","note":"","links":["输出到上层边界"]},{"id":"revision_plan","label":"修改建议","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]},{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}}]},"A0":{"schema":"idef0-page/1","file":"#/A0","node":"A0","title":"论文结构拆解","note":"五个活动：提取主张、拆解问题与贡献、核对方法与证据、拆解章节结构、汇总评估。","modelTitle":"论文结构拆解分析","meta":{"project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","href":"#/A-0","current":false},{"node":"A0","title":"论文结构拆解","file":"#/A0","href":"#/A0","current":true}],"parent":{"file":"#/A-0","href":"#/A-0","node":"A-0","title":"论文结构拆解分析"},"tree":[],"stats":{"pages":4,"activities":13,"diagrams":3},"layout":{"width":1430,"height":896,"activities":5,"flows":31},"activities":[{"id":"extract","number":"A1","label":"提取论文主张","note":"读取题名、摘要、引言和结论，提取研究问题、主张与贡献。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"claims","label":"主张与贡献","note":"","links":["去往 A2 · 主张与贡献","去往 A3 · 主张与贡献"]},{"id":"metadata","label":"论文元信息","note":"","links":["去往 A4 · 论文元信息"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]},{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"position","number":"A2","label":"拆解问题与贡献","note":"核对研究问题、贡献声明与已有工作的定位是否一致。","page":null,"pageNode":null,"ports":{"input":[{"id":"claims","label":"主张与贡献","note":"","links":["来自 A1 · 主张与贡献"]},{"id":"reviews","label":"已有评审意见","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]},{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"problem_map","label":"问题-贡献图谱","note":"","links":["去往 A5 · 问题-贡献图谱"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"evidence","number":"A3","label":"核对方法与证据","note":"追踪研究设计、数据、评价与结论之间的证据链。","page":"#/A3","pageNode":"A3","ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"claims","label":"主张与贡献","note":"","links":["来自 A1 · 主张与贡献"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"evidence_chain","label":"方法与证据链","note":"","links":["去往 A5 · 方法与证据链"]},{"id":"evidence_gaps","label":"证据缺口","note":"","links":["去往 A5 · 证据缺口"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"structure","number":"A4","label":"拆解章节结构","note":"按摘要、引言、相关工作、方法、实验、结论拆解章节功能与衔接。","page":"#/A4","pageNode":"A4","ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"metadata","label":"论文元信息","note":"","links":["来自 A1 · 论文元信息"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]},{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"section_map","label":"章节功能图","note":"","links":["去往 A5 · 章节功能图"]},{"id":"structure_issues","label":"结构问题","note":"","links":["去往 A5 · 结构问题"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]},{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"assess","number":"A5","label":"汇总评估与建议","note":"把问题、证据和章节结构合成报告、问题清单与修改顺序。","page":null,"pageNode":null,"ports":{"input":[{"id":"problem_map","label":"问题-贡献图谱","note":"","links":["来自 A2 · 问题-贡献图谱"]},{"id":"evidence_chain","label":"方法与证据链","note":"","links":["来自 A3 · 方法与证据链"]},{"id":"evidence_gaps","label":"证据缺口","note":"","links":["来自 A3 · 证据缺口"]},{"id":"section_map","label":"章节功能图","note":"","links":["来自 A4 · 章节功能图"]},{"id":"structure_issues","label":"结构问题","note":"","links":["来自 A4 · 结构问题"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]},{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"structure_report","label":"结构拆解报告","note":"","links":["输出到上层边界"]},{"id":"issues","label":"问题清单","note":"","links":["输出到上层边界"]},{"id":"revision_plan","label":"修改建议","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]},{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}}]},"A3":{"schema":"idef0-page/1","file":"#/A3","node":"A3","title":"方法与证据拆解","note":"识别研究设计，追踪数据与样本，核对结果是否支撑主张，并检查可复现性。","modelTitle":"论文结构拆解分析","meta":{"project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","href":"#/A-0","current":false},{"node":"A0","title":"论文结构拆解","file":"#/A0","href":"#/A0","current":false},{"node":"A3","title":"方法与证据拆解","file":"#/A3","href":"#/A3","current":true}],"parent":{"file":"#/A0","href":"#/A0","node":"A0","title":"论文结构拆解"},"tree":[],"stats":{"pages":4,"activities":13,"diagrams":3},"layout":{"width":1202,"height":726,"activities":4,"flows":20},"activities":[{"id":"design","number":"A31","label":"识别研究设计","note":"明确研究问题、假设、实验设计或论证路线。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"claims","label":"主张与贡献","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"design_summary","label":"研究设计摘要","note":"","links":["去往 A33 · 研究设计摘要","去往 A34 · 研究设计摘要"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"data","number":"A32","label":"追踪数据与样本","note":"核对数据来源、样本范围、预处理与统计口径。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"data_profile","label":"数据与样本画像","note":"","links":["去往 A33 · 数据与样本画像","去往 A34 · 数据与样本画像"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"evaluate","number":"A33","label":"核对结果与证据","note":"检查结果、图表和结论是否真正支撑主张，记录缺口。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"claims","label":"主张与贡献","note":"","links":["来自上层边界 · 输入"]},{"id":"design_summary","label":"研究设计摘要","note":"","links":["来自 A31 · 研究设计摘要"]},{"id":"data_profile","label":"数据与样本画像","note":"","links":["来自 A32 · 数据与样本画像"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"evidence_chain","label":"方法与证据链","note":"","links":["输出到上层边界"]},{"id":"evidence_gaps","label":"证据缺口","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"repro","number":"A34","label":"评估可复现性","note":"检查代码、数据、超参数与实验设置是否足以复现。","page":null,"pageNode":null,"ports":{"input":[{"id":"design_summary","label":"研究设计摘要","note":"","links":["来自 A31 · 研究设计摘要"]},{"id":"data_profile","label":"数据与样本画像","note":"","links":["来自 A32 · 数据与样本画像"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"reproducibility_note","label":"可复现性说明","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}}]},"A4":{"schema":"idef0-page/1","file":"#/A4","node":"A4","title":"章节结构拆解","note":"分别拆解摘要/引言、相关工作、主体章节，再检查章节之间的衔接。","modelTitle":"论文结构拆解分析","meta":{"project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","href":"#/A-0","current":false},{"node":"A0","title":"论文结构拆解","file":"#/A0","href":"#/A0","current":false},{"node":"A4","title":"章节结构拆解","file":"#/A4","href":"#/A4","current":true}],"parent":{"file":"#/A0","href":"#/A0","node":"A0","title":"论文结构拆解"},"tree":[],"stats":{"pages":4,"activities":13,"diagrams":3},"layout":{"width":1202,"height":720,"activities":4,"flows":17},"activities":[{"id":"intro","number":"A41","label":"拆解摘要与引言","note":"检查问题、缺口、贡献和路线图是否在引言中闭合。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"metadata","label":"论文元信息","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"intro_map","label":"引言功能图","note":"","links":["去往 A44 · 引言功能图"]}],"mechanism":[{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"related","number":"A42","label":"拆解相关工作与定位","note":"检查相关工作是否覆盖关键文献，并清楚标出本文差异。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"related_map","label":"相关工作定位图","note":"","links":["去往 A44 · 相关工作定位图"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"body","number":"A43","label":"拆解主体章节与结论","note":"检查方法、实验、讨论、结论的章节职责与证据落点。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"body_map","label":"主体章节功能图","note":"","links":["去往 A44 · 主体章节功能图"]}],"mechanism":[{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"coherence","number":"A44","label":"检查章节衔接","note":"检查章节之间的过渡、回收和论证连贯性。","page":null,"pageNode":null,"ports":{"input":[{"id":"intro_map","label":"引言功能图","note":"","links":["来自 A41 · 引言功能图"]},{"id":"related_map","label":"相关工作定位图","note":"","links":["来自 A42 · 相关工作定位图"]},{"id":"body_map","label":"主体章节功能图","note":"","links":["来自 A43 · 主体章节功能图"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"section_map","label":"章节功能图","note":"","links":["输出到上层边界"]},{"id":"structure_issues","label":"结构问题","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}}]}}}</script>
+<script type="application/json" id="idef0-bundle-data">{"modelTitle":"论文结构拆解分析","meta":{"title":"论文结构拆解分析","subtitle":"从投稿作者视角拆解论文的论证与章节结构","locale":"zh-CN","project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","statusHistory":[],"revision":1,"purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true,"node":"A-0","pageCount":4,"activityCount":13,"depth":3},"statusInfo":{"WORKING":{"label":"WORKING","title":"工作中","definition":"新图、作者新建，或发生了全局性修改；仍在工作中，尚未进入正式评审。","next":"内容稳定后提交评审，状态推进到 DRAFT，并记录作者、日期与说明。"},"DRAFT":{"label":"DRAFT","title":"草稿 / 待评审","definition":"已达到读者可接受的程度，准备提交评审委员会；可供评审，但不是最终批准稿。","next":"评审通过后推进到 RECOMMENDED，并记录评审人、评审日期与结论。"},"RECOMMENDED":{"label":"RECOMMENDED","title":"已推荐","definition":"图和支撑文字已经评审、批准，预计不再有重大修改；已获推荐，可进入最终出版准备。","next":"完成发布批准并冻结模型后推进到 PUBLICATION，记录发布人与模型 hash。"},"PUBLICATION":{"label":"PUBLICATION","title":"已发布 / 冻结","definition":"准备最终印刷/发布；发布状态，应视为冻结版本。","next":"如需修改，先回退到 WORKING 生成新修订，不得静默改写已发布版本。"}},"stats":{"pages":4,"activities":13,"diagrams":3},"initial":"A-0","tree":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","depth":0,"activities":1,"decomposed":1},{"node":"A0","title":"论文结构拆解","file":"#/A0","depth":1,"activities":5,"decomposed":2},{"node":"A3","title":"方法与证据拆解","file":"#/A3","depth":2,"activities":4,"decomposed":0},{"node":"A4","title":"章节结构拆解","file":"#/A4","depth":2,"activities":4,"decomposed":0}],"pages":{"A-0":{"schema":"idef0-page/1","file":"#/A-0","node":"A-0","title":"论文结构拆解分析","note":"从投稿作者视角拆解论文的论证与章节结构","modelTitle":"论文结构拆解分析","statusInfo":{"WORKING":{"label":"WORKING","title":"工作中","definition":"新图、作者新建，或发生了全局性修改；仍在工作中，尚未进入正式评审。","next":"内容稳定后提交评审，状态推进到 DRAFT，并记录作者、日期与说明。"},"DRAFT":{"label":"DRAFT","title":"草稿 / 待评审","definition":"已达到读者可接受的程度，准备提交评审委员会；可供评审，但不是最终批准稿。","next":"评审通过后推进到 RECOMMENDED，并记录评审人、评审日期与结论。"},"RECOMMENDED":{"label":"RECOMMENDED","title":"已推荐","definition":"图和支撑文字已经评审、批准，预计不再有重大修改；已获推荐，可进入最终出版准备。","next":"完成发布批准并冻结模型后推进到 PUBLICATION，记录发布人与模型 hash。"},"PUBLICATION":{"label":"PUBLICATION","title":"已发布 / 冻结","definition":"准备最终印刷/发布；发布状态，应视为冻结版本。","next":"如需修改，先回退到 WORKING 生成新修订，不得静默改写已发布版本。"}},"meta":{"project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","statusHistory":[],"revision":1,"purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","href":"#/A-0","current":true}],"parent":null,"tree":[],"stats":{"pages":4,"activities":13,"diagrams":3},"layout":{"width":1060,"height":534,"activities":1,"flows":9},"activities":[{"id":"a0","number":"A0","label":"论文结构拆解分析","note":"以目标期刊规范和结构分析标准为约束，把论文拆成可检查的结构单元。","page":"#/A0","pageNode":"A0","ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"reviews","label":"已有评审意见","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]},{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"structure_report","label":"结构拆解报告","note":"","links":["输出到上层边界"]},{"id":"issues","label":"问题清单","note":"","links":["输出到上层边界"]},{"id":"revision_plan","label":"修改建议","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]},{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}}]},"A0":{"schema":"idef0-page/1","file":"#/A0","node":"A0","title":"论文结构拆解","note":"五个活动：提取主张、拆解问题与贡献、核对方法与证据、拆解章节结构、汇总评估。","modelTitle":"论文结构拆解分析","statusInfo":{"WORKING":{"label":"WORKING","title":"工作中","definition":"新图、作者新建，或发生了全局性修改；仍在工作中，尚未进入正式评审。","next":"内容稳定后提交评审，状态推进到 DRAFT，并记录作者、日期与说明。"},"DRAFT":{"label":"DRAFT","title":"草稿 / 待评审","definition":"已达到读者可接受的程度，准备提交评审委员会；可供评审，但不是最终批准稿。","next":"评审通过后推进到 RECOMMENDED，并记录评审人、评审日期与结论。"},"RECOMMENDED":{"label":"RECOMMENDED","title":"已推荐","definition":"图和支撑文字已经评审、批准，预计不再有重大修改；已获推荐，可进入最终出版准备。","next":"完成发布批准并冻结模型后推进到 PUBLICATION，记录发布人与模型 hash。"},"PUBLICATION":{"label":"PUBLICATION","title":"已发布 / 冻结","definition":"准备最终印刷/发布；发布状态，应视为冻结版本。","next":"如需修改，先回退到 WORKING 生成新修订，不得静默改写已发布版本。"}},"meta":{"project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","statusHistory":[],"revision":1,"purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","href":"#/A-0","current":false},{"node":"A0","title":"论文结构拆解","file":"#/A0","href":"#/A0","current":true}],"parent":{"file":"#/A-0","href":"#/A-0","node":"A-0","title":"论文结构拆解分析"},"tree":[],"stats":{"pages":4,"activities":13,"diagrams":3},"layout":{"width":1430,"height":940,"activities":5,"flows":31},"activities":[{"id":"extract","number":"A1","label":"提取论文主张","note":"读取题名、摘要、引言和结论，提取研究问题、主张与贡献。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"claims","label":"主张与贡献","note":"","links":["去往 A2 · 主张与贡献","去往 A3 · 主张与贡献"]},{"id":"metadata","label":"论文元信息","note":"","links":["去往 A4 · 论文元信息"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]},{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"position","number":"A2","label":"拆解问题与贡献","note":"核对研究问题、贡献声明与已有工作的定位是否一致。","page":null,"pageNode":null,"ports":{"input":[{"id":"claims","label":"主张与贡献","note":"","links":["来自 A1 · 主张与贡献"]},{"id":"reviews","label":"已有评审意见","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]},{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"problem_map","label":"问题-贡献图谱","note":"","links":["去往 A5 · 问题-贡献图谱"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"evidence","number":"A3","label":"核对方法与证据","note":"追踪研究设计、数据、评价与结论之间的证据链。","page":"#/A3","pageNode":"A3","ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"claims","label":"主张与贡献","note":"","links":["来自 A1 · 主张与贡献"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"evidence_chain","label":"方法与证据链","note":"","links":["去往 A5 · 方法与证据链"]},{"id":"evidence_gaps","label":"证据缺口","note":"","links":["去往 A5 · 证据缺口"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"structure","number":"A4","label":"拆解章节结构","note":"按摘要、引言、相关工作、方法、实验、结论拆解章节功能与衔接。","page":"#/A4","pageNode":"A4","ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"metadata","label":"论文元信息","note":"","links":["来自 A1 · 论文元信息"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]},{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"section_map","label":"章节功能图","note":"","links":["去往 A5 · 章节功能图"]},{"id":"structure_issues","label":"结构问题","note":"","links":["去往 A5 · 结构问题"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]},{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"assess","number":"A5","label":"汇总评估与建议","note":"把问题、证据和章节结构合成报告、问题清单与修改顺序。","page":null,"pageNode":null,"ports":{"input":[{"id":"problem_map","label":"问题-贡献图谱","note":"","links":["来自 A2 · 问题-贡献图谱"]},{"id":"evidence_chain","label":"方法与证据链","note":"","links":["来自 A3 · 方法与证据链"]},{"id":"evidence_gaps","label":"证据缺口","note":"","links":["来自 A3 · 证据缺口"]},{"id":"section_map","label":"章节功能图","note":"","links":["来自 A4 · 章节功能图"]},{"id":"structure_issues","label":"结构问题","note":"","links":["来自 A4 · 结构问题"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]},{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"structure_report","label":"结构拆解报告","note":"","links":["输出到上层边界"]},{"id":"issues","label":"问题清单","note":"","links":["输出到上层边界"]},{"id":"revision_plan","label":"修改建议","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]},{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}}]},"A3":{"schema":"idef0-page/1","file":"#/A3","node":"A3","title":"方法与证据拆解","note":"识别研究设计，追踪数据与样本，核对结果是否支撑主张，并检查可复现性。","modelTitle":"论文结构拆解分析","statusInfo":{"WORKING":{"label":"WORKING","title":"工作中","definition":"新图、作者新建，或发生了全局性修改；仍在工作中，尚未进入正式评审。","next":"内容稳定后提交评审，状态推进到 DRAFT，并记录作者、日期与说明。"},"DRAFT":{"label":"DRAFT","title":"草稿 / 待评审","definition":"已达到读者可接受的程度，准备提交评审委员会；可供评审，但不是最终批准稿。","next":"评审通过后推进到 RECOMMENDED，并记录评审人、评审日期与结论。"},"RECOMMENDED":{"label":"RECOMMENDED","title":"已推荐","definition":"图和支撑文字已经评审、批准，预计不再有重大修改；已获推荐，可进入最终出版准备。","next":"完成发布批准并冻结模型后推进到 PUBLICATION，记录发布人与模型 hash。"},"PUBLICATION":{"label":"PUBLICATION","title":"已发布 / 冻结","definition":"准备最终印刷/发布；发布状态，应视为冻结版本。","next":"如需修改，先回退到 WORKING 生成新修订，不得静默改写已发布版本。"}},"meta":{"project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","statusHistory":[],"revision":1,"purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","href":"#/A-0","current":false},{"node":"A0","title":"论文结构拆解","file":"#/A0","href":"#/A0","current":false},{"node":"A3","title":"方法与证据拆解","file":"#/A3","href":"#/A3","current":true}],"parent":{"file":"#/A0","href":"#/A0","node":"A0","title":"论文结构拆解"},"tree":[],"stats":{"pages":4,"activities":13,"diagrams":3},"layout":{"width":1202,"height":788,"activities":4,"flows":20},"activities":[{"id":"design","number":"A31","label":"识别研究设计","note":"明确研究问题、假设、实验设计或论证路线。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"claims","label":"主张与贡献","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"design_summary","label":"研究设计摘要","note":"","links":["去往 A33 · 研究设计摘要","去往 A34 · 研究设计摘要"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"data","number":"A32","label":"追踪数据与样本","note":"核对数据来源、样本范围、预处理与统计口径。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"data_profile","label":"数据与样本画像","note":"","links":["去往 A33 · 数据与样本画像","去往 A34 · 数据与样本画像"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"evaluate","number":"A33","label":"核对结果与证据","note":"检查结果、图表和结论是否真正支撑主张，记录缺口。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"claims","label":"主张与贡献","note":"","links":["来自上层边界 · 输入"]},{"id":"design_summary","label":"研究设计摘要","note":"","links":["来自 A31 · 研究设计摘要"]},{"id":"data_profile","label":"数据与样本画像","note":"","links":["来自 A32 · 数据与样本画像"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"evidence_chain","label":"方法与证据链","note":"","links":["输出到上层边界"]},{"id":"evidence_gaps","label":"证据缺口","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"repro","number":"A34","label":"评估可复现性","note":"检查代码、数据、超参数与实验设置是否足以复现。","page":null,"pageNode":null,"ports":{"input":[{"id":"design_summary","label":"研究设计摘要","note":"","links":["来自 A31 · 研究设计摘要"]},{"id":"data_profile","label":"数据与样本画像","note":"","links":["来自 A32 · 数据与样本画像"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"reproducibility_note","label":"可复现性说明","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}}]},"A4":{"schema":"idef0-page/1","file":"#/A4","node":"A4","title":"章节结构拆解","note":"分别拆解摘要/引言、相关工作、主体章节，再检查章节之间的衔接。","modelTitle":"论文结构拆解分析","statusInfo":{"WORKING":{"label":"WORKING","title":"工作中","definition":"新图、作者新建，或发生了全局性修改；仍在工作中，尚未进入正式评审。","next":"内容稳定后提交评审，状态推进到 DRAFT，并记录作者、日期与说明。"},"DRAFT":{"label":"DRAFT","title":"草稿 / 待评审","definition":"已达到读者可接受的程度，准备提交评审委员会；可供评审，但不是最终批准稿。","next":"评审通过后推进到 RECOMMENDED，并记录评审人、评审日期与结论。"},"RECOMMENDED":{"label":"RECOMMENDED","title":"已推荐","definition":"图和支撑文字已经评审、批准，预计不再有重大修改；已获推荐，可进入最终出版准备。","next":"完成发布批准并冻结模型后推进到 PUBLICATION，记录发布人与模型 hash。"},"PUBLICATION":{"label":"PUBLICATION","title":"已发布 / 冻结","definition":"准备最终印刷/发布；发布状态，应视为冻结版本。","next":"如需修改，先回退到 WORKING 生成新修订，不得静默改写已发布版本。"}},"meta":{"project":"论文结构工作台","author":"示例作者","date":"","status":"DRAFT","statusHistory":[],"revision":1,"purpose":"检查论文的问题、贡献、方法、证据和章节结构是否形成闭环，并给出可执行的修改建议。","viewpoint":"论文作者（准备投稿）","theme":"light","themeToggle":true},"crumbs":[{"node":"A-0","title":"论文结构拆解分析","file":"#/A-0","href":"#/A-0","current":false},{"node":"A0","title":"论文结构拆解","file":"#/A0","href":"#/A0","current":false},{"node":"A4","title":"章节结构拆解","file":"#/A4","href":"#/A4","current":true}],"parent":{"file":"#/A0","href":"#/A0","node":"A0","title":"论文结构拆解"},"tree":[],"stats":{"pages":4,"activities":13,"diagrams":3},"layout":{"width":1202,"height":800,"activities":4,"flows":17},"activities":[{"id":"intro","number":"A41","label":"拆解摘要与引言","note":"检查问题、缺口、贡献和路线图是否在引言中闭合。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]},{"id":"metadata","label":"论文元信息","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"intro_map","label":"引言功能图","note":"","links":["去往 A44 · 引言功能图"]}],"mechanism":[{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"related","number":"A42","label":"拆解相关工作与定位","note":"检查相关工作是否覆盖关键文献，并清楚标出本文差异。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"related_map","label":"相关工作定位图","note":"","links":["去往 A44 · 相关工作定位图"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"body","number":"A43","label":"拆解主体章节与结论","note":"检查方法、实验、讨论、结论的章节职责与证据落点。","page":null,"pageNode":null,"ports":{"input":[{"id":"manuscript","label":"论文全文","note":"","links":["来自上层边界 · 输入"]}],"control":[{"id":"venue","label":"目标期刊规范","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"body_map","label":"主体章节功能图","note":"","links":["去往 A44 · 主体章节功能图"]}],"mechanism":[{"id":"template","label":"拆解模板","note":"","links":["来自上层边界 · 机制"]}]}},{"id":"coherence","number":"A44","label":"检查章节衔接","note":"检查章节之间的过渡、回收和论证连贯性。","page":null,"pageNode":null,"ports":{"input":[{"id":"intro_map","label":"引言功能图","note":"","links":["来自 A41 · 引言功能图"]},{"id":"related_map","label":"相关工作定位图","note":"","links":["来自 A42 · 相关工作定位图"]},{"id":"body_map","label":"主体章节功能图","note":"","links":["来自 A43 · 主体章节功能图"]}],"control":[{"id":"rubric","label":"结构分析标准","note":"","links":["来自上层边界 · 控制"]}],"output":[{"id":"section_map","label":"章节功能图","note":"","links":["输出到上层边界"]},{"id":"structure_issues","label":"结构问题","note":"","links":["输出到上层边界"]}],"mechanism":[{"id":"analyst","label":"分析者","note":"","links":["来自上层边界 · 机制"]}]}}]}}}</script>
 <script>
 
 (function () {
@@ -2065,10 +2175,13 @@ kbd {
   function applyMotion() {
     if (!host) return;
     var id = selected ? selected.getAttribute('data-activity-id') : '';
+    var activityFocus = Boolean(id) && !highlightedFlowId;
+    var flowElements = {};
     Array.prototype.forEach.call(host.querySelectorAll('.flow'), function (flow) {
       var flowSelected = Boolean(highlightedFlowId && flow.getAttribute('data-flow-id') === highlightedFlowId);
       var match = Boolean(liveMotion || flowSelected || flowMatchesSelection(flow, id));
       flow.classList.toggle('is-active', match);
+      flowElements[flow.getAttribute('data-flow-id')] = flow;
       var from = flow.getAttribute('data-flow-from') || '';
       var to = flow.getAttribute('data-flow-to') || '';
       var mode = flow.getAttribute('data-flow-mode') || 'single';
@@ -2099,12 +2212,26 @@ kbd {
         segment.classList.toggle('is-active', active);
       });
     });
+    Array.prototype.forEach.call(host.querySelectorAll('.activity'), function (node) {
+      var focused = Boolean(selected) && node === selected;
+      node.classList.toggle('is-focused', focused);
+      if (focused) node.setAttribute('aria-pressed', 'true');
+      else node.removeAttribute('aria-pressed');
+    });
+    var selectedFlow = highlightedFlowId ? flowElements[highlightedFlowId] : null;
+    var selectedGroup = selectedFlow ? (selectedFlow.getAttribute('data-flow-group') || '') : '';
     Array.prototype.forEach.call(host.querySelectorAll('.flow-label-group'), function (group) {
-      var on = Boolean(highlightedFlowId && group.getAttribute('data-flow-id') === highlightedFlowId);
+      var on = Boolean(highlightedFlowId && (group.getAttribute('data-flow-id') === highlightedFlowId
+        || (selectedGroup && group.getAttribute('data-flow-group') === selectedGroup)));
       group.classList.toggle('is-flow-selected', on);
+      var flow = flowElements[group.getAttribute('data-flow-id')];
+      group.classList.toggle('is-activity-flow-label', Boolean(activityFocus && flow && flow.classList.contains('is-active')));
       group.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    if (svg) svg.classList.toggle('has-flow-focus', Boolean(highlightedFlowId));
+    if (svg) {
+      svg.classList.toggle('has-flow-focus', Boolean(highlightedFlowId));
+      svg.classList.toggle('has-activity-focus', activityFocus);
+    }
     if (motionButton) {
       motionButton.classList.toggle('is-on', liveMotion);
       motionButton.setAttribute('aria-pressed', liveMotion ? 'true' : 'false');
@@ -2379,6 +2506,7 @@ kbd {
     inspector.setAttribute('aria-hidden', 'false');
   }
   function select(activityEl) {
+    if (selected === activityEl) { closeInspector(); return; }
     clearSelection();
     selected = activityEl;
     activityEl.classList.add('is-selected');
@@ -2519,6 +2647,78 @@ kbd {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(value).then(done).catch(fallback);
     } else fallback();
+  }
+
+  /* ---------- status rail (read-only) ---------- */
+  var statusModal = document.getElementById('status-modal');
+  var statusPanel = document.getElementById('status-panel');
+  var STATUS_ORDER = ['WORKING', 'DRAFT', 'RECOMMENDED', 'PUBLICATION'];
+  function statusHistory() {
+    return Array.isArray(DATA.meta && DATA.meta.statusHistory) ? DATA.meta.statusHistory : [];
+  }
+  function openStatus(status) {
+    if (!statusModal || !statusPanel) return;
+    statusPanel.textContent = '';
+    var current = String((DATA.meta && DATA.meta.status) || 'DRAFT').toUpperCase();
+    var info = (DATA.statusInfo && DATA.statusInfo[status]) || {};
+    var currentInfo = (DATA.statusInfo && DATA.statusInfo[current]) || {};
+    var title = el('h2', null, '状态 · ' + status + ' · ' + (info.title || ''));
+    title.id = 'status-title';
+    statusPanel.appendChild(title);
+    statusPanel.appendChild(el('p', 'lead', info.definition || ''));
+    var rail = el('div', 'status-rail');
+    STATUS_ORDER.forEach(function (name) {
+      var chip = el('span', 'status-rail-item' + (name === current ? ' is-current' : '') + (name === status ? ' is-viewed' : ''), name);
+      rail.appendChild(chip);
+    });
+    statusPanel.appendChild(rail);
+    var facts = el('div', 'status-facts');
+    facts.appendChild(el('p', null, '当前状态：' + current));
+    facts.appendChild(el('p', null, '当前下一步：' + (currentInfo.next || '—')));
+    facts.appendChild(el('p', null, '修订：' + ((DATA.meta && DATA.meta.revision) || 1)));
+    statusPanel.appendChild(facts);
+    statusPanel.appendChild(el('h3', null, '状态历史'));
+    var history = statusHistory();
+    if (!history.length) {
+      statusPanel.appendChild(el('p', 'hint', '尚无状态变更记录。阅读器只展示状态，请在 CLI 用 idef0 status 推进。'));
+    } else {
+      var list = el('ul', 'status-history');
+      history.forEach(function (entry) {
+        var item = el('li');
+        item.appendChild(el('span', 'status-when', entry.at || '—'));
+        item.appendChild(el('span', 'status-move', (entry.from || '—') + ' → ' + entry.to));
+        item.appendChild(el('span', 'status-by', entry.by || '—'));
+        item.appendChild(el('span', 'status-note', entry.note || ''));
+        list.appendChild(item);
+      });
+      statusPanel.appendChild(list);
+    }
+    statusPanel.appendChild(el('p', 'hint', '阅读器是只读产物，不会在这里改状态；请在 CLI 用 idef0 status 推进并写回模型 JSON。'));
+    statusModal.hidden = false;
+  }
+  function closeStatus() {
+    if (statusModal) statusModal.hidden = true;
+  }
+  if (statusModal) {
+    statusModal.querySelector('.modal-backdrop').addEventListener('click', closeStatus);
+    statusModal.querySelectorAll('[data-close-status]').forEach(function (button) {
+      button.addEventListener('click', closeStatus);
+    });
+    document.addEventListener('click', function (event) {
+      var chip = event.target.closest && event.target.closest('.status-chip');
+      if (!chip) return;
+      event.stopPropagation();
+      openStatus(chip.getAttribute('data-status'));
+    }, true);
+    document.addEventListener('keydown', function (event) {
+      var chip = event.target.closest && event.target.closest('.status-chip');
+      if (chip && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        event.stopPropagation();
+        openStatus(chip.getAttribute('data-status'));
+      }
+      if (event.key === 'Escape') closeStatus();
+    });
   }
 
   /* ---------- modal / actions ---------- */
